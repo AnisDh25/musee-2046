@@ -24,6 +24,9 @@ import { clearSave, readSave, serverSave, shake, stableShuffle, subscribeSave, w
 import { Enigma } from "./Enigma";
 import { Portrait } from "./Portrait";
 import { TunisiaMap, type StageState } from "./TunisiaMap";
+import { imageFor } from "@/data/images";
+
+const ARCHIVE_IMG = imageFor("page-escape");
 
 type Screen = "home" | "characters" | "map" | "enigma" | "victory";
 
@@ -88,11 +91,15 @@ export function EscapeGame({ lang }: { lang: Locale }) {
   };
 
   return (
-    <div className="bg-zellige relative min-h-[70vh] overflow-x-clip">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full bg-lune/90 opacity-20 blur-[2px] shadow-[0_0_120px_40px_rgba(246,201,69,0.25)]"
-      />
+    <div className="dark-zone relative isolate min-h-[70vh] overflow-x-clip">
+      {ARCHIVE_IMG && (
+        <>
+          {/* Salle d'archives du musée (photo) : fond discret, l'interface reste lisible */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ARCHIVE_IMG} alt="" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] w-full object-cover opacity-35" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] bg-gradient-to-b from-navy-900/40 via-navy-900/80 to-navy-900" />
+        </>
+      )}
       {screen === "home" && (
         <Home
           t={t}

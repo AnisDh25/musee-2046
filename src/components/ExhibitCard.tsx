@@ -2,8 +2,10 @@ import Link from "next/link";
 import type { Exhibit, Locale, Salle } from "@/data/museum";
 import type { Dict } from "@/i18n/dict";
 import { FadingMemory } from "./FadingMemory";
+import { ClassificationBadge } from "./ClassificationBadge";
 import { imageFor } from "@/data/images";
 
+/** Carte d'exposition : photo 4:3, année en mono, titre serif. */
 export function ExhibitCard({
   exhibit,
   salle,
@@ -17,47 +19,35 @@ export function ExhibitCard({
 }) {
   const img = imageFor(exhibit.id);
   return (
-    <FadingMemory id={exhibit.id} className="h-full rounded-3xl">
+    <FadingMemory id={exhibit.id} className="h-full rounded-lg">
       <Link
         href={`/${lang}/expo/${exhibit.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-nuit-2 transition hover:-translate-y-1 hover:border-lune/60"
+        className="group flex h-full flex-col overflow-hidden rounded-lg border border-stone-200 bg-white transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(16,29,42,0.45)]"
       >
-        <div
-          className="bg-zellige relative flex h-40 items-end justify-between overflow-hidden p-5"
-          style={{ backgroundColor: `${salle?.couleur ?? "#f6c945"}22` }}
-        >
+        <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
           {img && (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-nuit via-nuit/40 to-transparent" />
-            </>
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={img}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            />
           )}
-          <span
-            className="relative font-display text-5xl font-bold tabular-nums drop-shadow-[0_2px_6px_rgba(0,0,0,.8)]"
-            style={{ color: salle?.couleur ?? "#f6c945" }}
-          >
-            {exhibit.annee}
-          </span>
-          <span className="relative text-3xl" aria-hidden="true">
-            {salle?.icone}
+          <span className="absolute start-3 top-3">
+            <ClassificationBadge futur={exhibit.futur} labels={t.expo} />
           </span>
         </div>
-        <div className="flex flex-1 flex-col gap-3 p-5">
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span
-              className={`rounded-full px-2.5 py-1 font-semibold ${exhibit.futur ? "bg-carthage/25 text-pink-200" : "bg-sidi/20 text-sky-200"}`}
-            >
-              {exhibit.futur ? t.expo.future : t.expo.real}
-            </span>
-            <span className="rounded-full bg-white/5 px-2.5 py-1 text-brume">
-              {exhibit.type === "permanente" ? t.salle.permanente : t.salle.ephemere}
-            </span>
-          </div>
-          <h3 className="font-display text-xl leading-snug font-bold group-hover:text-lune">
+        <div className="flex flex-1 flex-col gap-2 p-5">
+          <p className="flex items-center justify-between font-mono text-xs text-grey-500">
+            <span dir="ltr">{exhibit.annee}</span>
+            <span>{exhibit.type === "permanente" ? t.salle.permanente : t.salle.ephemere}</span>
+          </p>
+          <h3 className="font-display text-2xl leading-tight font-semibold text-charcoal group-hover:text-museum-blue">
             {exhibit.titre[lang]}
           </h3>
-          <p className="text-sm leading-relaxed text-brume">{exhibit.resume[lang]}</p>
+          <p className="line-clamp-3 text-sm leading-relaxed text-charcoal/70">{exhibit.resume[lang]}</p>
+          {salle && <p className="mt-auto pt-2 text-xs text-grey-500">{salle.nom[lang]}</p>}
         </div>
       </Link>
     </FadingMemory>

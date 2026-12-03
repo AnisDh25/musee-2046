@@ -121,7 +121,7 @@ export function TunisianDoor({ t }: { t: Dict }) {
 
   return (
     <div
-      className="door-intro isolate fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 overflow-hidden bg-nuit px-4 py-6 text-center"
+      className="door-intro isolate fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 overflow-hidden bg-navy-900 px-4 py-6 text-center"
       data-state={state}
       role="dialog"
       aria-modal="true"
@@ -131,15 +131,15 @@ export function TunisianDoor({ t }: { t: Dict }) {
       <button
         type="button"
         onClick={open}
-        className="absolute end-4 top-4 rounded-full px-3 py-1.5 text-sm text-brume underline-offset-4 hover:text-lune hover:underline"
+        className="absolute end-4 top-4 rounded-full px-3 py-1.5 text-sm text-stone-200 underline-offset-4 hover:text-white hover:underline"
       >
         {t.door.skip}
       </button>
 
-      <h2 id="door-title" className="door-text font-display text-4xl font-bold text-lune sm:text-6xl" dir="auto">
+      <h2 id="door-title" className="door-text font-display text-5xl font-medium text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.5)] sm:text-7xl" dir="auto">
         {t.door.welcome}
       </h2>
-      <p className="door-text max-w-xl text-base text-sable sm:text-lg">{t.door.subtitle}</p>
+      <p className="door-text max-w-xl text-base text-stone-100 drop-shadow-[0_1px_6px_rgba(0,0,0,.6)] sm:text-lg">{t.door.subtitle}</p>
 
       {/* La porte */}
       <div className="door-enter">
@@ -198,7 +198,7 @@ export function TunisianDoor({ t }: { t: Dict }) {
         type="button"
         onClick={open}
         aria-label={`${t.door.push} — ${t.door.label}`}
-        className="door-text rounded-full bg-lune px-8 py-3.5 text-lg font-bold text-nuit shadow-lg shadow-lune/30 hover:brightness-110"
+        className="door-text rounded-full bg-brass-500 px-8 py-3.5 text-lg font-semibold text-navy-900 shadow-lg shadow-black/30 transition hover:bg-[#c7ad7d]"
       >
         {t.door.push}{" "}
         <span aria-hidden="true" className="inline-block rtl:rotate-180">

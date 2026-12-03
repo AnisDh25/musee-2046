@@ -22,21 +22,21 @@ export async function ComingSoon({
   if (!isLocale(lang)) notFound();
   const t = getDict(lang);
   return (
-    <section className="bg-zellige">
+    <section>
       <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
         <p className="text-5xl" aria-hidden="true">
           🚧
         </p>
-        <h1 className="mt-6 font-display text-4xl font-bold">{title[lang]}</h1>
-        <p className="mt-2 inline-block rounded-full bg-lune/15 px-4 py-1 text-sm text-lune">{t.soon}</p>
-        <p className="mt-6 text-lg text-brume">{t.soonLead}</p>
+        <h1 className="mt-6 font-display text-5xl font-semibold">{title[lang]}</h1>
+        <p className="mt-2 inline-block rounded-full bg-stone-200 px-4 py-1 text-sm text-charcoal">{t.soon}</p>
+        <p className="mt-6 text-lg text-charcoal/75">{t.soonLead}</p>
         {children}
-        <p className="mt-6 text-xs text-brume/70" lang="fr">
+        <p className="mt-6 text-xs text-grey-500" lang="fr">
           Défi : {owner}
         </p>
         <Link
           href={`/${lang}`}
-          className="mt-8 inline-block rounded-full bg-lune px-6 py-3 font-bold text-nuit hover:brightness-110"
+          className="mt-8 inline-block rounded-full bg-navy-900 px-6 py-3 font-semibold text-stone-100 hover:bg-navy-700"
         >
           {t.backHome}
         </Link>

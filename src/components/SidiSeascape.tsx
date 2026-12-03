@@ -18,7 +18,7 @@ export function SidiSeascape() {
         className="sea-anim absolute inset-0 h-full w-full object-cover object-[40%_center]"
       />
       {/* voile pour la lisibilité du titre et du bouton */}
-      <span className="absolute inset-0 bg-gradient-to-b from-nuit/80 via-nuit/20 to-nuit/70" />
+      <span className="absolute inset-0 bg-gradient-to-b from-navy-900/80 via-navy-900/20 to-navy-900/75" />
     </div>
   );
 }

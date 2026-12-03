@@ -13,12 +13,11 @@ export function RestoredCounter({ total, label }: { total: number; label: string
 
   return (
     <p
-      className="hidden items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs text-brume md:flex"
+      className="me-2 hidden items-center gap-2 rounded-full border border-white/10 px-3 py-1 font-mono text-xs text-stone-200/80 2xl:flex"
       aria-live="polite"
     >
-      <span aria-hidden="true">✨</span>
-      <span>
-        <strong className="text-lune">{Math.min(n, total)}</strong> / {total} {label}
+            <span>
+        <strong className="text-brass-500">{Math.min(n, total)}</strong> / {total} {label}
       </span>
     </p>
   );

@@ -5,6 +5,9 @@ import { signer, type LivreState } from "@/app/actions";
 import type { Dict } from "@/i18n/dict";
 import type { Locale } from "@/data/museum";
 
+const field =
+  "w-full rounded-md border border-sand-400 bg-white px-4 py-3 text-charcoal placeholder:text-grey-500 focus:border-museum-blue focus:outline-none focus-visible:outline-3 focus-visible:outline-museum-blue";
+
 export function LivreForm({ t, lang }: { t: Dict["livre"]; lang: Locale }) {
   const [state, action, pending] = useActionState<LivreState, FormData>(signer, { status: "idle" });
   const form = useRef<HTMLFormElement>(null);
@@ -14,45 +17,32 @@ export function LivreForm({ t, lang }: { t: Dict["livre"]; lang: Locale }) {
   }, [state]);
 
   return (
-    <form ref={form} action={action} className="space-y-4 rounded-3xl border border-white/10 bg-nuit-2 p-6">
+    <form ref={form} action={action} className="space-y-4 rounded-lg border border-stone-200 bg-stone-200/50 p-6">
       <input type="hidden" name="lang" value={lang} />
       <div>
-        <label htmlFor="pseudo" className="mb-1 block font-semibold">
+        <label htmlFor="pseudo" className="mb-1.5 block text-sm font-semibold">
           {t.pseudo}
         </label>
-        <input
-          id="pseudo"
-          name="pseudo"
-          required
-          maxLength={40}
-          autoComplete="nickname"
-          className="w-full rounded-xl border border-white/15 bg-nuit px-4 py-3 focus:border-lune"
-        />
+        <input id="pseudo" name="pseudo" required maxLength={40} autoComplete="nickname" className={field} />
       </div>
       <div>
-        <label htmlFor="message" className="mb-1 block font-semibold">
+        <label htmlFor="message" className="mb-1.5 block text-sm font-semibold">
           {t.message}
         </label>
-        <textarea
-          id="message"
-          name="message"
-          required
-          maxLength={500}
-          rows={4}
-          className="w-full rounded-xl border border-white/15 bg-nuit px-4 py-3 focus:border-lune"
-        />
+        <textarea id="message" name="message" required maxLength={500} rows={5} className={field} />
       </div>
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full bg-lune px-6 py-3 font-bold text-nuit hover:brightness-110 disabled:opacity-60"
+        className="rounded-full bg-brass-500 px-6 py-3 font-semibold text-navy-900 transition hover:bg-[#c7ad7d] disabled:opacity-60"
       >
         {t.send}
       </button>
       <p role="status" className="text-sm">
-        {state.status === "ok" && <span className="text-emerald-300">{t.thanks}</span>}
-        {state.status === "error" && <span className="text-rose-300">{t.error}</span>}
+        {state.status === "ok" && <span className="text-[#2f5a3d]">{t.thanks}</span>}
+        {state.status === "error" && <span className="text-[#a3322a]">{t.error}</span>}
       </p>
+      <p className="text-xs leading-relaxed text-grey-500">{t.privacy}</p>
     </form>
   );
 }

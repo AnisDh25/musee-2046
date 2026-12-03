@@ -4,6 +4,7 @@ import { getDict, isLocale } from "@/i18n/dict";
 import { getExhibits, getSalles } from "@/lib/museum";
 import { PageHeader } from "@/components/PageHeader";
 import { Timeline } from "@/components/Timeline";
+import { imageFor } from "@/data/images";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/frise">): Promise<Metadata> {
   const { lang } = await params;
@@ -18,12 +19,30 @@ export default async function FrisePage({ params }: PageProps<"/[lang]/frise">) 
 
   return (
     <>
-      <PageHeader title={t.frise.title} lead={t.frise.lead} />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <PageHeader
+        dark
+        image={imageFor("page-frise") ?? imageFor("salle-espace")}
+        eyebrow={t.frise.eyebrow}
+        title={t.frise.title}
+        lead={t.frise.lead}
+      />
+      <div className="mx-auto max-w-[90rem] px-4 py-12 sm:px-6 lg:px-10">
         <Timeline
           lang={lang}
-          labels={{ allHalls: t.frise.allHalls, now: t.frise.now, future: t.expo.future, real: t.expo.real }}
-          salles={salles.map((s) => ({ slug: s.slug, nom: s.nom[lang], couleur: s.couleur, icone: s.icone }))}
+          labels={{
+            allHalls: t.frise.allHalls,
+            now: t.frise.now,
+            future: t.expo.future,
+            real: t.expo.real,
+            filterAll: t.frise.filterAll,
+            filterReal: t.frise.filterReal,
+            filterFuture: t.frise.filterFuture,
+            filterKind: t.frise.filterKind,
+            filterHall: t.frise.filterHall,
+            empty: t.frise.empty,
+            open: t.frise.open,
+          }}
+          salles={salles.map((s) => ({ slug: s.slug, nom: s.nom[lang] }))}
           items={exhibits.map((e) => ({
             id: e.id,
             annee: e.annee,
@@ -31,6 +50,7 @@ export default async function FrisePage({ params }: PageProps<"/[lang]/frise">) 
             resume: e.resume[lang],
             salle: e.salle,
             futur: e.futur,
+            image: imageFor(e.id),
           }))}
         />
       </div>

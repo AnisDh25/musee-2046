@@ -1,14 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Atkinson_Hyperlegible, Cairo, Space_Grotesk } from "next/font/google";
+import { Atkinson_Hyperlegible, Cormorant_Garamond, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
 import "../globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { dirOf, getDict, isLocale, locales } from "@/i18n/dict";
 import { getExhibits } from "@/lib/museum";
 
-const space = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "swap" });
-const cairo = Cairo({ subsets: ["latin", "arabic"], variable: "--font-cairo", display: "swap" });
+const serif = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-serif",
+  display: "swap",
+});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic",
+  display: "swap",
+});
 const atkinson = Atkinson_Hyperlegible({
   subsets: ["latin"],
   weight: ["400", "700"],
@@ -41,7 +53,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={lang}
       dir={dirOf(lang)}
-      className={`${space.variable} ${cairo.variable} ${atkinson.variable} h-full antialiased`}
+      className={`${serif.variable} ${inter.variable} ${plexMono.variable} ${arabic.variable} ${atkinson.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -55,7 +67,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
       <body className="flex min-h-full flex-col">
         <a
           href="#contenu"
-          className="sr-only z-50 rounded-lg bg-lune px-4 py-2 font-semibold text-nuit focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+          className="sr-only z-50 rounded-lg bg-brass-500 px-4 py-2 font-semibold text-navy-900 focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
         >
           {t.skip}
         </a>
