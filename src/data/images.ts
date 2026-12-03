@@ -1,12 +1,38 @@
 // Généré par scripts/optimize-images.ts — ne pas modifier à la main.
 export const imageIds = new Set<string>([
+  "accessibilite",
+  "accord-paris",
+  "algues-co2",
+  "alphafold",
+  "alphago",
+  "arnm",
+  "challenge-one",
+  "constitution-2014",
+  "couche-ozone",
+  "crispr",
+  "ecole-kairouan",
+  "ia-conversationnelle",
+  "jwst",
+  "loi-anti-discrimination",
+  "loi-restauration-nature",
+  "microcredit",
+  "ondes-gravitationnelles",
+  "open-source",
+  "phages",
+  "philae",
+  "quartet-nobel",
+  "renouvelables-charbon",
   "salle-climat",
   "salle-energie",
   "salle-espace",
   "salle-ia",
   "salle-sante",
   "salle-societe",
-  "salle-tunisie"
+  "salle-tunisie",
+  "smartphone",
+  "solaire-pas-cher",
+  "trou-noir",
+  "vaccin-hpv"
 ]);
 
 export const imageFor = (id: string) => (imageIds.has(id) ? `/images/opt/${id}.webp` : null);
