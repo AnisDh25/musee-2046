@@ -1,26 +1,155 @@
 @import "tailwindcss";
 
+@theme {
+  --color-nuit: #0b1630;
+  --color-nuit-2: #13224a;
+  --color-nuit-3: #1c2f60;
+  --color-lune: #f6c945;
+  --color-sidi: #5b9cf0;
+  --color-carthage: #b0468c;
+  --color-terre: #e07a52;
+  --color-sable: #f4ead5;
+  --color-brume: #b9c2d8;
+  --font-display: var(--font-space), var(--font-cairo), system-ui, sans-serif;
+  --font-sans: var(--font-cairo), system-ui, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --zellige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f6c945' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M32 4l8 20 20 8-20 8-8 20-8-20-20-8 20-8z'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-nuit);
+  color: var(--color-sable);
+  font-family: var(--font-sans);
+}
+
+.bg-zellige {
+  background-image: var(--zellige);
+  background-size: 64px 64px;
+}
+
+/* Focus visible partout */
+:focus-visible {
+  outline: 3px solid var(--color-lune);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ——— Souvenirs qui s'effacent */
+.memory {
+  transition:
+    filter 0.4s ease,
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+.memory[data-faded="true"] {
+  filter: blur(3px) grayscale(0.9);
+  opacity: 0.55;
+  transition:
+    filter 4s ease,
+    opacity 4s ease;
+}
+.memory[data-restored="true"] {
+  animation: memory-flash 0.8s ease;
+}
+@keyframes memory-flash {
+  0% { box-shadow: 0 0 0 0 rgb(246 201 69 / 0.7); }
+  100% { box-shadow: 0 0 0 18px rgb(246 201 69 / 0); }
+}
+
+/* ——— Glitch du titre */
+.glitch {
+  position: relative;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.glitch::before {
+  color: var(--color-sidi);
+  animation: glitch 6s infinite steps(1);
+  clip-path: inset(0 0 60% 0);
+}
+.glitch::after {
+  color: var(--color-carthage);
+  animation: glitch 6s infinite steps(1) reverse;
+  clip-path: inset(55% 0 0 0);
+}
+@keyframes glitch {
+  0%, 92%, 100% { transform: translate(0); opacity: 0; }
+  93% { transform: translate(-3px, 1px); opacity: 0.7; }
+  95% { transform: translate(3px, -1px); opacity: 0.7; }
+  97% { transform: translate(-1px, 2px); opacity: 0.7; }
+}
+
+/* ——— Modes d'accessibilité (classes sur <html>) */
+html.a11y-large {
+  font-size: 125%;
+}
+html.a11y-readable body {
+  font-family: var(--font-atkinson), var(--font-cairo), sans-serif;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+html.a11y-readable .font-display {
+  font-family: var(--font-atkinson), var(--font-cairo), sans-serif;
+}
+html.a11y-contrast body {
+  background: #000;
+  color: #fff;
+}
+html.a11y-contrast .bg-nuit-2,
+html.a11y-contrast .bg-nuit-3,
+html.a11y-contrast .bg-nuit {
+  background: #000 !important;
+}
+html.a11y-contrast .text-brume {
+  color: #fff !important;
+}
+html.a11y-contrast a {
+  color: #ffeb3b;
+}
+html.a11y-contrast .bg-zellige {
+  background-image: none;
+}
+html.a11y-contrast .border-white\/10,
+html.a11y-contrast .border-white\/15 {
+  border-color: #fff !important;
+}
+
+html.a11y-motion *,
+html.a11y-motion *::before,
+html.a11y-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html.a11y-motion .memory[data-faded="true"],
+html.a11y-contrast .memory[data-faded="true"] {
+  filter: none;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  .memory[data-faded="true"] {
+    filter: none;
+    opacity: 0.75;
+    transition: opacity 0.2s;
+  }
 }
