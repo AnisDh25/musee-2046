@@ -128,11 +128,6 @@ export function TunisianDoor({ t }: { t: Dict }) {
       aria-labelledby="door-title"
     >
       <SidiSeascape />
-      {/* croissant de lune (petits écrans ; sur grand écran il est dans le paysage) */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none sm:hidden absolute end-[8%] top-[6%] h-24 w-24 rounded-full shadow-[inset_-22px_10px_0_0_#f6c945] [filter:drop-shadow(0_0_24px_rgba(246,201,69,0.55))] sm:h-32 sm:w-32 sm:shadow-[inset_-30px_14px_0_0_#f6c945]"
-      />
       <button
         type="button"
         onClick={open}
