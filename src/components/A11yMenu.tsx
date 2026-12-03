@@ -17,13 +17,9 @@ function load(): Opt[] {
 
 export function A11yMenu({ t }: { t: Dict["a11y"] }) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<Opt[]>([]);
+  // Le panneau est fermé au premier rendu : lire le stockage ici ne crée pas d'écart d'hydratation.
+  const [active, setActive] = useState<Opt[]>(() => (typeof window === "undefined" ? [] : load()));
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const saved = load();
-    setActive(saved);
-  }, []);
 
   useEffect(() => {
     const root = document.documentElement;

@@ -46,10 +46,11 @@ export function Timeline({
   const onKey = (e: KeyboardEvent, index: number) => {
     const fwd = rtl ? "ArrowLeft" : "ArrowRight";
     const back = rtl ? "ArrowRight" : "ArrowLeft";
-    if (e.key === fwd) (e.preventDefault(), focusAt(index + 1));
-    else if (e.key === back) (e.preventDefault(), focusAt(index - 1));
-    else if (e.key === "Home") (e.preventDefault(), focusAt(0));
-    else if (e.key === "End") (e.preventDefault(), focusAt(visible.length - 1));
+    const target =
+      e.key === fwd ? index + 1 : e.key === back ? index - 1 : e.key === "Home" ? 0 : e.key === "End" ? visible.length - 1 : null;
+    if (target === null) return;
+    e.preventDefault();
+    focusAt(target);
   };
 
   const pct = (year: number) => ((year - START) / (END - START)) * 100;

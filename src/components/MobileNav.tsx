@@ -1,13 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function MobileNav({ links }: { links: { href: string; label: string }[]; label: string }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
 
   return (
     <div className="lg:hidden">
@@ -26,7 +23,7 @@ export function MobileNav({ links }: { links: { href: string; label: string }[];
           <ul className="mx-auto max-w-7xl px-4 py-3">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="block rounded-lg px-3 py-3 hover:bg-white/5 hover:text-lune">
+                <Link href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 hover:bg-white/5 hover:text-lune">
                   {l.label}
                 </Link>
               </li>

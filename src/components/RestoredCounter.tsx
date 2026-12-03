@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { getRestored, RESTORED_EVENT } from "./memory-store";
 
-export function RestoredCounter({ total, label }: { total: number; label: string }) {
-  const [n, setN] = useState(0);
+function subscribe(cb: () => void) {
+  window.addEventListener(RESTORED_EVENT, cb);
+  return () => window.removeEventListener(RESTORED_EVENT, cb);
+}
 
-  useEffect(() => {
-    setN(getRestored().length);
-    const on = (e: Event) => setN((e as CustomEvent<number>).detail);
-    window.addEventListener(RESTORED_EVENT, on);
-    return () => window.removeEventListener(RESTORED_EVENT, on);
-  }, []);
+export function RestoredCounter({ total, label }: { total: number; label: string }) {
+  const n = useSyncExternalStore(subscribe, () => getRestored().length, () => 0);
 
   return (
     <p

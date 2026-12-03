@@ -108,7 +108,7 @@ export const salles: Salle[] = [
       fr: "De Carthage aux étoiles : les réussites tunisiennes, d'hier et de demain.",
       ar: "من قرطاج إلى النجوم: نجاحات تونسية، من الأمس والغد.",
     },
-    couleur: "#8a2f6b",
+    couleur: "#e07bc0",
     icone: "🌙",
     ordre: 7,
   },

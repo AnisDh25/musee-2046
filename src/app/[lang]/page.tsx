@@ -1,22 +1,19 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getDict, isLocale } from "@/i18n/dict";
 import { getExhibits, getSalles, getTopVues } from "@/lib/museum";
+import type { Exhibit, Locale, Salle } from "@/data/museum";
+import type { Dict } from "@/i18n/dict";
 import { ExhibitCard } from "@/components/ExhibitCard";
 import { FadingMemory } from "@/components/FadingMemory";
-
-export const revalidate = 60;
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDict(lang);
-  const [salles, exhibits, top] = await Promise.all([getSalles(), getExhibits(), getTopVues(4)]);
-  const salleBySlug = new Map(salles.map((s) => [s.slug, s]));
-  const topExhibits = top
-    .map((v) => exhibits.find((e) => e.id === v.exhibit_id))
-    .filter((e) => e !== undefined);
-  const featured = topExhibits.length ? topExhibits : exhibits.filter((e) => e.futur).slice(0, 4);
+  const [salles, exhibits] = await Promise.all([getSalles(), getExhibits()]);
 
   return (
     <>
@@ -31,7 +28,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {t.home.kicker}
           </p>
           <p
-            className="glitch font-display text-6xl font-bold tracking-tight text-lune tabular-nums sm:text-8xl"
+            className="glitch w-fit font-display text-6xl font-bold tracking-tight text-lune tabular-nums sm:text-8xl"
             data-text="2026 → 2046"
             aria-hidden="true"
             dir="ltr"
@@ -118,15 +115,42 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <h2 id="top-title" className="font-display text-3xl font-bold">
           {t.home.topTitle}
         </h2>
-        {!topExhibits.length && <p className="mt-2 text-brume">{t.home.topEmpty}</p>}
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((e) => (
-            <li key={e.id}>
-              <ExhibitCard exhibit={e} salle={salleBySlug.get(e.salle)} lang={lang} t={t} />
-            </li>
-          ))}
-        </ul>
+        <Suspense fallback={<div className="mt-8 h-72 animate-pulse rounded-3xl bg-nuit-2" />}>
+          <TopVisited lang={lang} t={t} salles={salles} exhibits={exhibits} />
+        </Suspense>
       </section>
+    </>
+  );
+}
+
+async function TopVisited({
+  lang,
+  t,
+  salles,
+  exhibits,
+}: {
+  lang: Locale;
+  t: Dict;
+  salles: Salle[];
+  exhibits: Exhibit[];
+}) {
+  await connection();
+  const top = await getTopVues(4);
+  const salleBySlug = new Map(salles.map((s) => [s.slug, s]));
+  const topExhibits = top
+    .map((v) => exhibits.find((e) => e.id === v.exhibit_id))
+    .filter((e) => e !== undefined);
+  const featured = topExhibits.length ? topExhibits : exhibits.filter((e) => e.futur).slice(0, 4);
+  return (
+    <>
+      {!topExhibits.length && <p className="mt-2 text-brume">{t.home.topEmpty}</p>}
+      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {featured.map((e) => (
+          <li key={e.id}>
+            <ExhibitCard exhibit={e} salle={salleBySlug.get(e.salle)} lang={lang} t={t} />
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

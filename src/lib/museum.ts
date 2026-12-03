@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { getSupabase } from "./supabase";
 import {
   salles as localSalles,
@@ -13,6 +14,9 @@ import {
 // Lit Supabase si configuré, sinon les données locales (src/data/museum.ts).
 
 async function fromDb<R>(table: string, order: string, fallback: R[]): Promise<R[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("museum");
   const db = getSupabase();
   if (!db) return fallback;
   const { data, error } = await db.from(table).select("*").order(order);

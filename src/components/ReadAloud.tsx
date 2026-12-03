@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/data/museum";
+
+const noopSubscribe = () => () => {};
 
 export function ReadAloud({
   text,
@@ -12,11 +14,14 @@ export function ReadAloud({
   lang: Locale;
   labels: { listen: string; stop: string };
 }) {
-  const [supported, setSupported] = useState(false);
+  const supported = useSyncExternalStore(
+    noopSubscribe,
+    () => "speechSynthesis" in window,
+    () => false,
+  );
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
-    setSupported(typeof window !== "undefined" && "speechSynthesis" in window);
     return () => {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     };

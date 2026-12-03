@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import type { Locale } from "@/data/museum";
 import type { Metadata } from "next";
 import { getDict, isLocale, locales } from "@/i18n/dict";
 import { getExhibits, getSalles, getVisite, getVisites } from "@/lib/museum";
@@ -26,9 +28,32 @@ export default async function VisitePage({
   if (!isLocale(lang)) notFound();
   const visite = await getVisite(slug);
   if (!visite) notFound();
+
+  return (
+    <>
+      <PageHeader title={visite.titre[lang]} lead={visite.description[lang]} />
+      <Suspense fallback={<div className="mx-auto mt-12 h-96 max-w-4xl animate-pulse rounded-3xl bg-nuit-2" />}>
+        <Step lang={lang} slug={slug} etapes={visite.etapes} searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Step({
+  lang,
+  slug,
+  etapes,
+  searchParams,
+}: {
+  lang: Locale;
+  slug: string;
+  etapes: string[];
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const t = getDict(lang);
   const [exhibits, salles] = await Promise.all([getExhibits(), getSalles()]);
-  const steps = visite.etapes.map((id) => exhibits.find((e) => e.id === id)).filter((e) => e !== undefined);
+  const steps = etapes.map((id) => exhibits.find((e) => e.id === id)).filter((e) => e !== undefined);
+  if (!steps.length) notFound();
 
   const raw = Number((await searchParams).etape ?? 1);
   const n = Number.isInteger(raw) ? Math.min(Math.max(raw, 1), steps.length) : 1;
@@ -37,8 +62,6 @@ export default async function VisitePage({
   const base = `/${lang}/visites/${slug}`;
 
   return (
-    <>
-      <PageHeader title={visite.titre[lang]} lead={visite.description[lang]} />
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         {/* Progression */}
         <p className="text-sm text-brume" aria-live="polite">
@@ -107,6 +130,5 @@ export default async function VisitePage({
           )}
         </nav>
       </div>
-    </>
   );
 }
