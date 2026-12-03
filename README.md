@@ -31,6 +31,12 @@ npm run dev                  # http://localhost:3000 → redirige vers /fr ou /a
 
 Production : https://musee-2046-navy.vercel.app
 
+## Cyber Escape Challenge « La route des souvenirs »
+
+Mini-jeu de 24 étapes (Tataouine → Bizerte) et 3 grandes énigmes (forensics, cryptographie, sécurité web), dans la Salle des Archives Corrompues : `/fr/archives`. Accès par le menu « Cyber Escape » ou depuis la salle « Tunisie 2046 ». Réponses vérifiées côté serveur (`/api/escape`).
+
+Présentation, fonctionnement et solutions détaillées : [docs/cyber-escape.md](docs/cyber-escape.md).
+
 ## MCP — Défi Cyberg « IA, qu'à demander ? »
 
 Le musée expose un serveur [MCP](https://modelcontextprotocol.io/) branché sur les vraies données du site (pas une démo séparée). Une IA peut chercher des expositions, lire des détails, explorer les salles/visites, restaurer un « souvenir qui s'efface », ou signer le livre d'or **après confirmation humaine explicite**.

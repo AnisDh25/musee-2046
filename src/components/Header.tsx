@@ -12,6 +12,7 @@ export function Header({ lang, t, total }: { lang: Locale; t: Dict; total: numbe
     { href: `/${lang}/frise`, label: t.nav.frise },
     { href: `/${lang}/visites`, label: t.nav.visites },
     { href: `/${lang}/livre-or`, label: t.nav.livre },
+    { href: `/${lang}/archives`, label: t.nav.escape },
     { href: `/${lang}/a-propos`, label: t.nav.apropos },
   ];
   return (
