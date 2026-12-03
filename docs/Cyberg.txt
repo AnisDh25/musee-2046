@@ -1,0 +1,52 @@
+Cyberg
+Basé sur Annonay, Valence et Stiring-Wendel, nous accompagnons toutes les organisations, quelles que soient leurs spécificités, avec des solutions justes, adaptées et évolutives. 3 agences, 30 experts, 450 clients depuis plus de 10 ans.
+
+Infrastructure IT & Infogérance clé en main
+Cybersécurité, campagne d'hameçonnage & tests d'intrusion
+Développement et maintenance de logiciels sur mesure : ERP, CRM
+Téléphonie & Internet professionnels pour votre entreprise
+Formation informatique sur mesure
+Photocopieurs, impression et dématérialisation pour entreprises
+Intelligence Artificielle & Automatisation pour PME
+Le défi: IA qu'à demander 🙋
+Theme:
+IA, interopérabilité, API, MCP
+
+Lot:
+Une seule équipe vainqueur
+🏆 Carte cadeau Fnac d'une valeur de 600 € répartis équitablement entre vous.
+
+Apporté par le hub : Campus Saint Denis
+
+Et si une IA pouvait utiliser votre site comme un vrai visiteur ?
+Votre mission
+Ajouter un serveur MCP (Model Context Protocol) au site que vous développez pour le sujet national. MCP est un standard ouvert qui permet à un assistant IA (Claude, ChatGPT, Copilot, Cursor, un modèle local…) d'utiliser les fonctions d'une application : chercher, consulter, ajouter, lancer une action…
+
+Le résultat
+On demande quelque chose à une IA en langage naturel, et elle utilise votre site pour répondre ou agir.
+
+Pas besoin d'être expert. Avec les SDK officiels (TypeScript, Python, Java, C#, Go…), un premier outil tient en quelques dizaines de lignes. Le défi s'adapte à n'importe quel sujet national.
+
+L'utilisation de l'IA est autorisée pour ce défis. Le tout est que vous ayez appris une nouvelle compétence utile !
+No pressure !
+
+Lien externe : https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro
+
+Elements attendus
+Ce que l'on attend de vous
+Un serveur MCP branché sur votre site du sujet national (pas une démo à part)
+Au moins 3 tools qui se servent vraiment de votre site, idéalement dont un qui agit au lieu de seulement lire
+Des noms et descriptions de tools clairs : c'est ce que l'IA lit pour choisir quoi appeler
+Un README qui permet de brancher un client MCP facilement.
+Bonus qui font la différence
+Un serveur en ligne (transport HTTP), pas seulement en local dans la mesure du possible
+La sécurité : l'IA ne doit pas pouvoir tout casser (l'authentification, la vérification des entrées, la confirmation avant une action sensible, la protection contre l'injection de prompt)
+Un usage malin ou drôle qu'on n'attendait pas
+Ce qu'on évalue
+L'intégration au site, l'utilité des tools, la sécurité et l'effet « waouh » de la démo. Montrez nous de quoi vous êtes capable !!
+
+Mode de restitution
+Comment nous montrer votre beau projet ?
+Le lien vers le dépôt Git public (code du serveur MCP et README). Si le serveur est en ligne, ajoutez l'URL de l'endpoint MCP, avec des identifiants de test si besoin. Vous pouvez même faire une courte vidéo (3 min max) où l'on voit une IA utiliser votre site.
+
+L'idée étant qu'on puisse facilement tester votre travail... et le voir marcher même si votre serveur fait la sieste au petit matin.

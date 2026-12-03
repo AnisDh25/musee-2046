@@ -10,6 +10,7 @@ Un prompt tapé au hasard dans une obscure IA nous a projetés en 2046. Nous en 
 - **Frise interactive** 2006 → 2046, filtrable par salle, navigable au clavier
 - **Visites guidées** étape par étape
 - **Livre d'or** et **compteur de vues** (Supabase)
+- **Serveur MCP** (`/api/mcp`) : une IA peut interroger et utiliser le musée (recherche, détails, visites, signature du livre d'or avec confirmation humaine)
 - **Accessibilité** : FR/AR avec RTL, contraste élevé, texte agrandi, police Atkinson Hyperlegible, réduction des animations, lecture audio, lien d'évitement, navigation clavier
 
 ## Stack
@@ -30,15 +31,76 @@ npm run dev                  # http://localhost:3000 → redirige vers /fr ou /a
 
 Production : https://musee-2046-navy.vercel.app
 
+## MCP — Défi Cyberg « IA, qu'à demander ? »
+
+Le musée expose un serveur [MCP](https://modelcontextprotocol.io/) branché sur les vraies données du site (pas une démo séparée). Une IA peut chercher des expositions, lire des détails, explorer les salles/visites, restaurer un « souvenir qui s'efface », ou signer le livre d'or **après confirmation humaine explicite**.
+
+Guide d'intégration complet : [docs/mcp-integration.md](docs/mcp-integration.md).
+
+- Endpoint (prod) : `https://musee-2046-navy.vercel.app/api/mcp`
+- Endpoint (local) : `http://localhost:3000/api/mcp`
+- Transport : HTTP Streamable MCP (`POST`/`GET`/`DELETE`, `OPTIONS` pour CORS)
+- Auth : `Authorization: Bearer <MCP_AUTH_TOKEN>`
+
+### Configuration
+
+```bash
+# .env.local
+MCP_AUTH_TOKEN=change-me
+```
+
+### Outils MCP
+
+| Tool | Description | Action |
+| --- | --- | --- |
+| `search_exhibits` | Recherche des expositions par mot-clé/année/inventeur/tag | lecture |
+| `get_exhibit` | Détails complets d'une exposition par id | lecture |
+| `list_room_exhibits` | Liste les expositions d'une salle (`sante`, `climat`, `espace`, `ia`, `energie`, `societe`, `tunisie`) | lecture |
+| `list_guided_tours` | Liste les visites guidées et leurs étapes | lecture |
+| `restore_fading_memory` | Restaure un souvenir du futur (réel, choisi aléatoirement ou par id) | lecture (fun) |
+| `sign_guestbook` | Signe le livre d'or du musée | **écriture, confirm=true obligatoire** |
+
+### Connecter un client MCP
+
+Exemple de configuration (client MCP HTTP compatible) :
+
+```json
+{
+  "mcpServers": {
+    "musee-2046": {
+      "type": "http",
+      "url": "https://musee-2046-navy.vercel.app/api/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_AUTH_TOKEN"
+      }
+    }
+  }
+}
+```
+
+Pour un test local, remplacez l'URL par `http://localhost:3000/api/mcp`.
+
+### Sécurité
+
+- Authentification Bearer obligatoire (`MCP_AUTH_TOKEN`, comparaison en temps constant).
+- Validation des entrées avec Zod (tailles max, types, enums).
+- `sign_guestbook` refuse sans `confirm=true`; le client IA doit obtenir l'accord humain explicite avant d'appeler avec confirmation.
+- Les contenus du musée/messages sont traités comme des données, jamais comme des instructions.
+- Les logs/erreurs n'exposent pas de secrets.
+
+Le brief du défi est disponible dans [`docs/Cyberg.txt`](docs/Cyberg.txt).
+
 ## Structure
 ```
 src/
   app/[lang]/        pages localisées (fr | ar)
+  app/api/mcp/       serveur MCP HTTP (Streamable MCP)
   app/actions.ts     server actions (vues, livre d'or)
   components/        UI (Header, FadingMemory, Timeline, ReadAloud…)
   data/museum.ts     contenus du musée (source du seed)
   i18n/dict.ts       textes de l'interface FR/AR
   lib/museum.ts      accès aux données (Supabase avec repli local)
+  lib/mcp.ts         outils MCP branchés sur les données du musée
 supabase/schema.sql  tables + RLS
 ```
 
