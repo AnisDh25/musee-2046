@@ -229,3 +229,61 @@ html.a11y-motion .sea-anim {
     display: none;
   }
 }
+
+/* ——— Cyber Escape Challenge (salle des Archives) */
+/* Le titre reçoit le focus à chaque changement d'écran (lecteurs d'écran) : ce n'est pas un contrôle, pas de contour. */
+#escape-screen-title:focus {
+  outline: none;
+}
+.escape-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: escape-pulse 2s ease-in-out infinite;
+}
+@keyframes escape-pulse {
+  0%, 100% { opacity: 0.9; transform: scale(1); }
+  50% { opacity: 0.15; transform: scale(1.4); }
+}
+/* L'état final est l'état par défaut : sans animation, le trait reste visible. */
+.escape-draw {
+  animation: escape-draw 0.6s ease-out;
+}
+@keyframes escape-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+.escape-memory {
+  filter: blur(12px) grayscale(0.7);
+  transition: filter 0.8s ease;
+}
+.escape-memory[data-restored="true"] {
+  filter: none;
+}
+.escape-pop {
+  animation: escape-pop 0.5s ease-out;
+}
+@keyframes escape-pop {
+  from { transform: translateY(-18px) scale(1.4); opacity: 0; }
+}
+.escape-moon {
+  animation: escape-moon 2s ease-out;
+}
+@keyframes escape-moon {
+  from { transform: translateY(140px); opacity: 0; }
+}
+.escape-twinkle {
+  animation: escape-twinkle 2s ease-in-out infinite;
+  opacity: 0.6;
+}
+@keyframes escape-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+html.a11y-motion .escape-memory {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .escape-memory {
+    transition: none;
+  }
+}
