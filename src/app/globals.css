@@ -219,3 +219,17 @@ html.a11y-motion .door-intro[data-state="opening"] .door-frame,
 html.a11y-motion .door-intro[data-state="opening"] .door-leaf {
   transform: none;
 }
+
+/* ——— Mer de Sidi Bou Saïd (intro) */
+.sea-wave { animation: sea-drift 7s linear infinite; }
+.sea-wave-slow { animation: sea-drift 12s linear infinite; }
+@keyframes sea-drift { to { transform: translateX(-100px); } }
+.sea-shimmer { animation: sea-shimmer 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes sea-shimmer { from { opacity: 0.15; transform: scaleX(0.7); } to { transform: scaleX(1.1); } }
+.sea-twinkle { animation: sea-twinkle 3.5s ease-in-out infinite alternate; }
+@keyframes sea-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+.sea-lamp { animation: sea-twinkle 1.6s ease-in-out infinite alternate; }
+.sea-beam { animation: sea-beam 5s ease-in-out infinite; transform-origin: 295px 384px; }
+@keyframes sea-beam { 0%, 100% { transform: rotate(-6deg); opacity: 0.04; } 50% { transform: rotate(4deg); opacity: 0.12; } }
+.sea-bob { animation: sea-bob 3.2s ease-in-out infinite; }
+@keyframes sea-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(4px) rotate(2deg); } }
