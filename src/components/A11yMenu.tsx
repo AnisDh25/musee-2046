@@ -53,30 +53,34 @@ export function A11yMenu({ t }: { t: Dict["a11y"] }) {
         aria-expanded={open}
         aria-controls="a11y-panel"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-10 items-center gap-2 rounded-full border border-white/15 px-3 text-sm hover:border-lune"
+        aria-label={t.title}
+        className="grid h-10 w-10 place-items-center rounded-full text-stone-100 hover:bg-white/10"
       >
-        <span aria-hidden="true">♿</span>
-        <span className="hidden sm:inline">{t.title}</span>
+        <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="7" r="1.4" fill="currentColor" stroke="none" />
+          <path d="M7 10l5 1 5-1M12 11v4l-2.5 4M12 15l2.5 4" />
+        </svg>
       </button>
       {open && (
         <div
           id="a11y-panel"
           role="group"
           aria-label={t.title}
-          className="absolute end-0 top-12 z-50 w-64 rounded-2xl border border-white/15 bg-nuit-2 p-4 shadow-2xl"
+          className="absolute end-0 top-12 z-50 w-64 rounded-xl border border-stone-200 bg-stone-100 p-4 text-charcoal shadow-2xl"
         >
-          <p className="mb-3 font-display text-lg font-bold text-lune">{t.title}</p>
+          <p className="mb-3 font-display text-xl font-semibold">{t.title}</p>
           <ul className="space-y-2">
             {OPTIONS.map((o) => (
               <li key={o}>
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-white/5">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-stone-200">
                   <span>{t[o]}</span>
                   <input
                     type="checkbox"
                     role="switch"
                     checked={active.includes(o)}
                     onChange={() => toggle(o)}
-                    className="h-5 w-5 accent-lune"
+                    className="h-5 w-5 accent-museum-blue"
                   />
                 </label>
               </li>

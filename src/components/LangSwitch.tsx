@@ -14,7 +14,7 @@ export function LangSwitch({ lang, label, aria }: { lang: Locale; label: string;
       hrefLang={other}
       lang={other}
       aria-label={aria}
-      className="flex h-10 items-center rounded-full border border-white/15 px-3 text-sm hover:border-lune"
+      className="flex h-10 items-center rounded-full px-3 text-sm text-stone-100 hover:bg-white/10"
     >
       {label}
     </Link>
