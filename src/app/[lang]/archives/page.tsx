@@ -1,5 +1,19 @@
-import { ComingSoon } from "@/components/ComingSoon";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isLocale } from "@/i18n/dict";
+import { escapeDict } from "@/data/escape";
+import { EscapeGame } from "@/components/escape/EscapeGame";
 
-export default function Page({ params }: PageProps<"/[lang]/archives">) {
-  return <ComingSoon params={params} title={{ fr: "La Salle des Archives Corrompues", ar: "قاعة الأرشيف التالف" }} owner="Cyber Escape Challenge" />;
+// Cyber Escape Challenge « La route des souvenirs » — Salle des Archives Corrompues.
+export async function generateMetadata({ params }: PageProps<"/[lang]/archives">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const t = escapeDict[lang];
+  return { title: `${t.badge} — ${t.title}`, description: t.lead };
+}
+
+export default async function Page({ params }: PageProps<"/[lang]/archives">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return <EscapeGame lang={lang} />;
 }
