@@ -24,8 +24,11 @@ npm run dev                  # http://localhost:3000 → redirige vers /fr ou /a
 
 ## Supabase
 1. Créer le projet (région **eu-west-3 Paris**) via `vercel integration add supabase` ou supabase.com
-2. Exécuter `supabase/schema.sql` dans l'éditeur SQL
-3. Remplir `.env.local` puis : `npx tsx --env-file=.env.local scripts/seed.ts`
+2. `vercel env pull .env.local`
+3. Schéma : `npx tsx --env-file=.env.local scripts/apply-schema.ts` (ou coller `supabase/schema.sql` dans l'éditeur SQL)
+4. Données : `npx tsx --env-file=.env.local scripts/seed.ts`
+
+Production : https://musee-2046-navy.vercel.app
 
 ## Structure
 ```
