@@ -6,6 +6,7 @@ import { getExhibit, getExhibits, getSalle } from "@/lib/museum";
 import { ReadAloud } from "@/components/ReadAloud";
 import { ViewTracker } from "@/components/ViewTracker";
 import { FadingMemory } from "@/components/FadingMemory";
+import { imageFor } from "@/data/images";
 
 export async function generateStaticParams() {
   const exhibits = await getExhibits();
@@ -27,6 +28,7 @@ export default async function ExpoPage({ params }: PageProps<"/[lang]/expo/[id]"
   if (!exhibit) notFound();
   const salle = await getSalle(exhibit.salle);
   const color = salle?.couleur ?? "#f6c945";
+  const img = imageFor(exhibit.id);
 
   const idx = all.findIndex((e) => e.id === exhibit.id);
   const prev = all[idx - 1];
@@ -71,6 +73,14 @@ export default async function ExpoPage({ params }: PageProps<"/[lang]/expo/[id]"
         </div>
       </header>
 
+      {img && (
+        <FadingMemory id={`img-${exhibit.id}`} className="mx-auto -mt-px max-w-5xl px-4 pt-10 sm:px-6">
+          <figure className="overflow-hidden rounded-3xl border border-white/10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={img} alt={exhibit.titre[lang]} width={1280} height={720} className="aspect-video w-full object-cover" />
+          </figure>
+        </FadingMemory>
+      )}
       <div className="mx-auto grid max-w-5xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1fr_18rem]">
         <div className="space-y-10">
           <section aria-labelledby="histoire">

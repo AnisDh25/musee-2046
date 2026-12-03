@@ -8,6 +8,7 @@ import type { Exhibit, Locale, Salle } from "@/data/museum";
 import type { Dict } from "@/i18n/dict";
 import { ExhibitCard } from "@/components/ExhibitCard";
 import { FadingMemory } from "@/components/FadingMemory";
+import { imageFor } from "@/data/images";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -82,14 +83,22 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {salles.map((s) => {
             const count = exhibits.filter((e) => e.salle === s.slug).length;
+            const img = imageFor(`salle-${s.slug}`);
             return (
               <li key={s.slug} className={s.slug === "tunisie" ? "sm:col-span-2" : ""}>
                 <FadingMemory id={`salle-${s.slug}`} className="h-full rounded-3xl" minDelay={14000}>
                   <Link
                     href={`/${lang}/salles/${s.slug}`}
-                    className="bg-zellige group flex h-full flex-col justify-between gap-6 rounded-3xl border border-white/10 p-6 transition hover:-translate-y-1 hover:border-lune/60"
+                    className="bg-zellige group relative isolate flex h-full min-h-64 flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-white/10 p-6 transition hover:-translate-y-1 hover:border-lune/60"
                     style={{ backgroundColor: `${s.couleur}1f` }}
                   >
+                    {img && (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={img} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105" />
+                        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-nuit via-nuit/70 to-nuit/10" />
+                      </>
+                    )}
                     <span className="text-4xl" aria-hidden="true">
                       {s.icone}
                     </span>

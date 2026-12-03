@@ -6,6 +6,7 @@ import { getExhibitsBySalle, getSalle, getSalles } from "@/lib/museum";
 import { PageHeader } from "@/components/PageHeader";
 import { ExhibitCard } from "@/components/ExhibitCard";
 import { ExhibitFilter } from "@/components/ExhibitFilter";
+import { imageFor } from "@/data/images";
 
 export async function generateStaticParams() {
   const salles = await getSalles();
@@ -33,6 +34,7 @@ export default async function SallePage({ params }: PageProps<"/[lang]/salles/[s
         title={salle.nom[lang]}
         lead={salle.description[lang]}
         color={salle.couleur}
+        image={imageFor(`salle-${salle.slug}`)}
         kicker={
           <Link href={`/${lang}/salles`} className="text-sm text-brume hover:text-lune">
             <span aria-hidden="true" className="inline-block rtl:rotate-180">
