@@ -5,7 +5,7 @@
 Un prompt tapé au hasard dans une obscure IA nous a projetés en 2046. Nous en sommes revenus avec des souvenirs du futur… qui s'effacent déjà. Ce musée bilingue (français / arabe) les expose avant qu'ils ne disparaissent.
 
 ## Fonctionnalités
-- **7 salles thématiques** dont **Tunisie 2046**, 24 expositions (réelles 2006–2026, imaginées 2027–2046)
+- **7 salles thématiques** dont **Tunisie 2046**, 40 expositions (réelles 2006–2026, imaginées 2027–2046)
 - **Souvenirs qui s'effacent** : les œuvres se floutent avec le temps ; survol / focus / toucher les restaure (compteur dans l'en-tête)
 - **Frise interactive** 2006 → 2046, filtrable par salle, navigable au clavier
 - **Visites guidées** étape par étape
