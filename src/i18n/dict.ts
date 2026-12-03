@@ -27,8 +27,15 @@ const fr = {
     motion: "Réduire les animations",
   },
   restored: "souvenirs restaurés",
+  door: {
+    welcome: "مرحبا · Marhba",
+    subtitle: "Bienvenue au Musée 2046 — une porte de Sidi Bou Saïd s'ouvre sur l'avenir.",
+    push: "Pousser la porte",
+    skip: "Passer l'introduction",
+    label: "Porte d'entrée du musée",
+  },
   home: {
-    kicker: "La Nuit de l'Info · 20ᵉ édition",
+    kicker: "Tunis · 2046 — La Nuit de l'Info",
     title: "Le musée des réussites de l'Humanité",
     lead: "Un prompt tapé au hasard dans une obscure IA, et vous voilà projeté en 2046. Vous en revenez avec des souvenirs du futur… qui s'effacent déjà. Visitez-les avant qu'ils ne disparaissent.",
     cta: "Entrer dans le musée",
@@ -124,8 +131,15 @@ const ar: Dict = {
     motion: "تقليل الحركة",
   },
   restored: "ذكريات مُستعادة",
+  door: {
+    welcome: "مرحبا · Marhba",
+    subtitle: "أهلًا بك في متحف 2046 — باب من سيدي بوسعيد ينفتح على المستقبل.",
+    push: "ادفع الباب",
+    skip: "تخطَّ المقدّمة",
+    label: "باب دخول المتحف",
+  },
   home: {
-    kicker: "ليلة الإعلامية · الدورة العشرون",
+    kicker: "تونس · 2046 — ليلة الإعلامية",
     title: "متحف إنجازات البشرية",
     lead: "أمرٌ كُتب صدفةً في ذكاء اصطناعي غامض، فإذا بك في عام 2046. عدتَ منه بذكريات من المستقبل… بدأت تتلاشى. زُرها قبل أن تختفي.",
     cta: "ادخل المتحف",

@@ -42,7 +42,16 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
       lang={lang}
       dir={dirOf(lang)}
       className={`${space.variable} ${cairo.variable} ${atkinson.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Intro « porte » déjà vue dans cette session : on la masque avant le premier rendu */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{sessionStorage.getItem('door-seen')&&document.documentElement.classList.add('door-seen')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#contenu"

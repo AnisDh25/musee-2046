@@ -8,6 +8,7 @@ import type { Exhibit, Locale, Salle } from "@/data/museum";
 import type { Dict } from "@/i18n/dict";
 import { ExhibitCard } from "@/components/ExhibitCard";
 import { FadingMemory } from "@/components/FadingMemory";
+import { TunisianDoor } from "@/components/TunisianDoor";
 import { imageFor } from "@/data/images";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
@@ -15,14 +16,24 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLocale(lang)) notFound();
   const t = getDict(lang);
   const [salles, exhibits] = await Promise.all([getSalles(), getExhibits()]);
+  const heroImg = imageFor("salle-tunisie");
 
   return (
     <>
+      <TunisianDoor t={t} />
       {/* Hero */}
-      <section className="bg-zellige relative overflow-hidden border-b border-white/10">
+      <section className="bg-zellige relative isolate overflow-hidden border-b border-white/10">
+        {heroImg && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={heroImg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30" />
+            <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-nuit via-nuit/85 to-nuit/40 rtl:bg-gradient-to-l" />
+          </>
+        )}
+        {/* Croissant de lune */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -end-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-lune/90 opacity-90 shadow-[0_0_120px_40px_rgba(246,201,69,0.35)]"
+          className="pointer-events-none absolute -end-10 -top-16 h-[22rem] w-[22rem] rounded-full shadow-[inset_-80px_40px_0_0_#f6c945] [filter:drop-shadow(0_0_50px_rgba(246,201,69,0.45))]"
         />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-32">
           <p className="mb-4 inline-block rounded-full border border-lune/40 bg-nuit/70 px-4 py-1 text-sm text-lune">
