@@ -15,8 +15,9 @@ export async function signer(_prev: LivreState, form: FormData): Promise<LivreSt
   const pseudo = String(form.get("pseudo") ?? "").trim();
   const message = String(form.get("message") ?? "").trim();
   const lang = form.get("lang") === "ar" ? "ar" : "fr";
-  if (!pseudo || pseudo.length > 40 || !message || message.length > 500) return { status: "error" };
-  const ok = await signerLivreOr(pseudo, message);
+  const publicationConsent = form.get("publicationConsent") === "on";
+  if (!pseudo || pseudo.length > 40 || !message || message.length > 500 || !publicationConsent) return { status: "error" };
+  const ok = await signerLivreOr(pseudo, message, "1.0");
   if (ok) revalidatePath(`/${lang}/livre-or`);
   return { status: ok ? "ok" : "error" };
 }
