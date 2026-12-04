@@ -19,6 +19,8 @@ Set in `.env.local` (local) or Vercel Project Settings > Environment Variables (
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Existing site config. MCP works without Supabase (local data fallback). |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Existing site config, subject to Supabase RLS policies. |
 
+The live application does **not** require `SUPABASE_SERVICE_ROLE_KEY`; the existing public Supabase URL/anon key and database RLS policies are used by the site and MCP runtime. The separate `scripts/seed.ts` utility is only for manually seeding museum content. It still needs a service-role key in a local `.env.local` if you deliberately run that script, but it is not needed in Vercel Production and should not be added there for normal operation.
+
 Example `.env.local`:
 
 ```bash
