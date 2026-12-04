@@ -224,7 +224,7 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
       </div>
       </div>
 
-      <p className="door-text relative z-20 max-w-xl text-xs leading-relaxed text-stone-200/85 sm:text-sm">
+      <p className="door-text relative z-20 max-w-xl text-[11px] leading-relaxed text-stone-200/85 sm:text-xs">
         {t.door.legalLead}{" "}
         <Link
           href={`/${lang}/confidentialite`}
