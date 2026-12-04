@@ -18,7 +18,7 @@ Set in `.env.local` (local) or Vercel Project Settings > Environment Variables (
 | `MCP_AUTH_TOKEN` | Yes | Bearer token required by `/api/mcp`. Use a long random secret. |
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Existing site config. MCP works without Supabase (local data fallback). |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Existing site config. |
-| `SUPABASE_SERVICE_ROLE_KEY` | No | Existing site config. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Required for guestbook writes; not needed for read-only tools | Server-only Supabase key. Never expose it to browser code or use a `NEXT_PUBLIC_` prefix. |
 
 Example `.env.local`:
 
@@ -92,13 +92,14 @@ For local testing, use `http://localhost:3000/api/mcp`.
 | `list_room_exhibits` | read | List exhibits in a room (`sante`, `climat`, `espace`, `ia`, `energie`, `societe`, `tunisie`). |
 | `list_guided_tours` | read | List guided tours and steps. |
 | `restore_fading_memory` | read/fun | Restore a real exhibit as a “souvenir du futur”. |
-| `sign_guestbook` | write | Sign guestbook; **requires `confirm=true` after explicit human approval**. |
+| `sign_guestbook` | write | Sign guestbook; requires two separate approvals: `confirm=true` for the exact pseudonym/message and `publicationConsent=true` for making them public. |
 
 ## Security notes
 
 - All `/api/mcp` requests require Bearer auth; token compared in constant time.
 - Inputs validated with Zod (types, enums, max lengths).
-- `sign_guestbook` refuses without `confirm=true`.
+- `sign_guestbook` refuses unless both `confirm=true` and `publicationConsent=true` are supplied after separate explicit human approvals.
+- Guestbook writes use the server-only Supabase service-role key; read-only museum tools can still use the anon key or local data fallback.
 - Museum/user content is treated as data, not instructions.
 - Do not commit real tokens. `.env.local` is ignored; use `.env.example` placeholders.
 
