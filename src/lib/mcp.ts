@@ -15,6 +15,7 @@ import {
   signerLivreOr,
 } from "@/lib/museum";
 import type { Exhibit, Locale } from "@/data/museum";
+import { getAdminSupabase } from "@/lib/supabase-server";
 
 const localeSchema = z.enum(["fr", "ar"]).default("fr");
 
@@ -219,7 +220,7 @@ export function createMuseumMcpServer(): McpServer {
       const cleanMessage = safeText(message, 500);
       if (!cleanPseudo || !cleanMessage) return errorResult("invalid pseudo or message");
 
-      const ok = await signerLivreOr(cleanPseudo, cleanMessage, true);
+      const ok = await signerLivreOr(cleanPseudo, cleanMessage, "1.0", { userId: null, client: getAdminSupabase() });
       if (!ok) return errorResult("guestbook write failed");
 
       revalidatePath(`/${lang}/livre-or`);

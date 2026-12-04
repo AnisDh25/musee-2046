@@ -5,17 +5,24 @@ import Link from "next/link";
 import { signer, type LivreState } from "@/app/actions";
 import type { Dict } from "@/i18n/dict";
 import type { Locale } from "@/data/museum";
+import { useAccount } from "@/lib/use-account";
+import { LoginRequired } from "./auth/LoginRequired";
 
 const field =
   "w-full rounded-md border border-sand-400 bg-white px-4 py-3 text-charcoal placeholder:text-grey-500 focus:border-museum-blue focus:outline-none focus-visible:outline-3 focus-visible:outline-museum-blue";
 
-export function LivreForm({ t, lang }: { t: Dict["livre"]; lang: Locale }) {
+export function LivreForm({ t, account: accountCopy, lang }: { t: Dict["livre"]; account: Dict["compte"]; lang: Locale }) {
   const [state, action, pending] = useActionState<LivreState, FormData>(signer, { status: "idle" });
   const form = useRef<HTMLFormElement>(null);
+  const account = useAccount();
 
   useEffect(() => {
     if (state.status === "ok") form.current?.reset();
   }, [state]);
+
+  if (account.status === "loading") return <div className="h-80 animate-pulse rounded-lg bg-stone-200/60 motion-reduce:animate-none" />;
+  if (account.status === "guest" || state.status === "auth")
+    return <LoginRequired lang={lang} copy={accountCopy} message={accountCopy.loginToSign} />;
 
   return (
     <form ref={form} action={action} className="space-y-4 rounded-lg border border-stone-200 bg-stone-200/50 p-6">
@@ -24,7 +31,7 @@ export function LivreForm({ t, lang }: { t: Dict["livre"]; lang: Locale }) {
         <label htmlFor="pseudo" className="mb-1.5 block text-sm font-semibold">
           {t.pseudo}
         </label>
-        <input id="pseudo" name="pseudo" required maxLength={40} autoComplete="nickname" className={field} />
+        <input id="pseudo" name="pseudo" required maxLength={40} autoComplete="nickname" defaultValue={account.name} className={field} />
       </div>
       <div>
         <label htmlFor="message" className="mb-1.5 block text-sm font-semibold">

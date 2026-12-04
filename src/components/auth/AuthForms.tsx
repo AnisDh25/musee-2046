@@ -71,8 +71,20 @@ const Hidden = ({ lang, suite }: { lang: Locale; suite?: string }) => (
   </>
 );
 
-export function LoginPanel({ lang, copy, suite, linkExpired }: { lang: Locale; copy: Copy; suite?: string; linkExpired?: boolean }) {
-  const [tab, setTab] = useState<"login" | "signup" | "forgot">("login");
+export function LoginPanel({
+  lang,
+  copy,
+  suite,
+  linkExpired,
+  signup: startOnSignup,
+}: {
+  lang: Locale;
+  copy: Copy;
+  suite?: string;
+  linkExpired?: boolean;
+  signup?: boolean;
+}) {
+  const [tab, setTab] = useState<"login" | "signup" | "forgot">(startOnSignup ? "signup" : "login");
   const [loginState, login, loggingIn] = useActionState(seConnecter, linkExpired ? ({ status: "error", message: "newPwExpired" } as FormState) : idle);
   const [signupState, signup, signingUp] = useActionState(creerCompte, idle);
   const [forgotState, forgot, sending] = useActionState(motDePasseOublie, idle);
@@ -113,7 +125,7 @@ export function LoginPanel({ lang, copy, suite, linkExpired }: { lang: Locale; c
 
       {tab === "signup" && (
         <form action={signup} className="space-y-5">
-          <Hidden lang={lang} />
+          <Hidden lang={lang} suite={suite} />
           <Field label={copy.displayName} name="displayName" autoComplete="nickname" maxLength={40} hint={copy.displayNameHint} />
           <Field label={copy.email} name="email" type="email" autoComplete="email" maxLength={200} />
           <Field label={copy.password} name="password" type="password" autoComplete="new-password" minLength={8} maxLength={200} hint={copy.passwordHint} />
