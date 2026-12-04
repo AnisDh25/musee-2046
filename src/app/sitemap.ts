@@ -9,6 +9,7 @@ const PAGES = [
   "/frise",
   "/visites",
   "/archives",
+  "/detective",
   "/roue",
   "/boutique",
   "/livre-or",

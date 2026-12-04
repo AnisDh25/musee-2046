@@ -6,6 +6,7 @@ import { MuseumMark, MuseumWordmark } from "./MuseumMark";
 export function Footer({ lang, t }: { lang: Locale; t: Dict }) {
   const links = [
     { href: `/${lang}/boutique`, label: t.nav.boutique },
+    { href: `/${lang}/detective`, label: t.detective.nav },
     { href: `/${lang}/a-propos`, label: t.nav.apropos },
     { href: `/${lang}/mentions-legales`, label: t.footer.legal },
     { href: `/${lang}/confidentialite`, label: t.footer.privacy },
