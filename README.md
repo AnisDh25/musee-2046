@@ -16,6 +16,10 @@ Un prompt tapé au hasard dans une obscure IA nous a projetés en 2046. Nous en 
 ## Stack
 Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase · Vercel (région `cdg1` Paris)
 
+## Démo Trust Casino
+
+L’application Trust Casino est disponible dans [`trust-casino/`](trust-casino/README.md), sous forme de démonstration FastAPI autonome avec interface en français. Elle conserve ses propres instructions, configuration et documentation.
+
 ## Démarrer
 ```bash
 npm install

@@ -1,0 +1,40 @@
+{
+  "manifest_generated_at": "2026-12-03T22:22:02.285109+00:00",
+  "all_checks_passed": true,
+  "artifacts_are_production_eligible": false,
+  "results": [
+    {
+      "model": "olist_delivery",
+      "version": "olist-delivery-logistic-v0.1",
+      "rows_smoke_checked": 256,
+      "transformed_features": 113,
+      "score_min": 0.04092396975179832,
+      "score_max": 0.8297678385287871,
+      "interpretation": "uncalibrated model score; not production approved"
+    },
+    {
+      "model": "ieee_cis_fraud",
+      "version": "ieee-cis-fraud-xgboost-v0.1",
+      "rows_smoke_checked": 256,
+      "transformed_features": 3934,
+      "score_min": 0.019483361393213272,
+      "score_max": 0.9854577779769897,
+      "interpretation": "uncalibrated research score; test labels not read"
+    },
+    {
+      "model": "olist_price_anomaly",
+      "version": "olist-price-iforest-v0.1",
+      "rows_smoke_checked": 256,
+      "transformed_features": 71,
+      "score_min": -0.37528992488901086,
+      "score_max": -0.31998202845744,
+      "interpretation": "Isolation Forest anomaly score; not a fraud probability"
+    }
+  ],
+  "limitations": [
+    "This smoke check validates loading, feature order, preprocessing, and finite outputs only.",
+    "It does not measure generalization, calibration, fairness, or live-system compatibility.",
+    "IEEE-CIS test labels were not read; its scores are not production probabilities.",
+    "Olist data is historical Brazilian data and does not establish current Tunisian performance."
+  ]
+}
