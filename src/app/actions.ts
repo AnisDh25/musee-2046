@@ -11,7 +11,8 @@ export async function enregistrerChoixAudience(choice: "accepted" | "rejected"):
   if (choice !== "accepted" && choice !== "rejected") return false;
 
   const cookieStore = await cookies();
-  cookieStore.set(ANALYTICS_CONSENT_COOKIE, choice, {
+  // The timestamp preserves an auditable record of the visitor's explicit choice.
+  cookieStore.set(ANALYTICS_CONSENT_COOKIE, `${choice}.${new Date().toISOString()}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -24,7 +25,10 @@ export async function enregistrerChoixAudience(choice: "accepted" | "rejected"):
 export async function enregistrerVue(exhibitId: string) {
   // The server checks its HttpOnly consent cookie. A client-side flag alone is not enough.
   const cookieStore = await cookies();
-  if (cookieStore.get(ANALYTICS_CONSENT_COOKIE)?.value !== "accepted") return;
+  const consent = cookieStore.get(ANALYTICS_CONSENT_COOKIE)?.value ?? "";
+  if (!consent.startsWith("accepted.")) return;
+  const consentAt = Date.parse(consent.slice("accepted.".length));
+  if (!Number.isFinite(consentAt) || Date.now() - consentAt > ANALYTICS_CONSENT_MAX_AGE * 1000) return;
 
   if (typeof exhibitId !== "string" || exhibitId.length > 64) return;
   if (!(await getExhibit(exhibitId))) return;
