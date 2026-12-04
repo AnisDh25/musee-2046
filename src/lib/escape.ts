@@ -83,6 +83,14 @@ export type Save = {
   /** Code renvoyé par la console de l'énigme 3. */
   consoleCode: string | null;
   jury: boolean;
+  /** Chronomètre : départ signé par le serveur (null si le serveur n'a pas répondu). */
+  run: { token: string | null; startedAt: number } | null;
+  /** Arrivée signée par le serveur, à la résolution de l'énigme 3. */
+  finish: { token: string | null; finishedAt: number } | null;
+  /** Mauvaises réponses (étapes rapides, mots de passe de chapitre, grandes énigmes). */
+  errors: number;
+  /** Score publié au classement. */
+  submitted: { pseudo: string; score: number; rank: number } | null;
 };
 
 const KEY = "escape2046";
@@ -97,6 +105,10 @@ export const emptySave = (): Save => ({
   solved: {},
   consoleCode: null,
   jury: false,
+  run: null,
+  finish: null,
+  errors: 0,
+  submitted: null,
 });
 
 let cache: Save | null = null;
@@ -140,9 +152,24 @@ export function subscribeSave(cb: () => void) {
 const SERVER_SAVE = emptySave();
 export const serverSave = () => SERVER_SAVE;
 
+/** Compte une erreur (sert au score). */
+export const addError = () => writeSave((s) => ({ ...s, errors: Math.min(200, (s.errors ?? 0) + 1) }));
+
 // ——— Appel au serveur
 export async function verify(
-  body: { kind: "answer"; enigma: EnigmaId; answer: string } | { kind: "token"; token: string; level: Level },
+  body:
+    | { kind: "answer"; enigma: EnigmaId; answer: string; run?: string }
+    | { kind: "token"; token: string; level: Level }
+    | { kind: "start"; level: Level }
+    | { kind: "top"; level: Level }
+    | {
+        kind: "score";
+        finish: string;
+        pseudo: string;
+        hints: number;
+        errors: number;
+        answers: Record<EnigmaId, string>;
+      },
 ) {
   const res = await fetch("/api/escape", {
     method: "POST",
@@ -164,4 +191,24 @@ export function shake(el: HTMLElement | null) {
     [{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }],
     { duration: 300, easing: "ease" },
   );
+}
+
+/** Démarre le chronomètre (départ signé par le serveur ; sinon heure locale, hors classement). */
+export async function startRun(level: Level) {
+  try {
+    const res = (await verify({ kind: "start", level })) as { run: string; startedAt: number };
+    writeSave((s) => (s.run ? s : { ...s, run: { token: res.run, startedAt: res.startedAt } }));
+  } catch {
+    writeSave((s) => (s.run ? s : { ...s, run: { token: null, startedAt: Date.now() } }));
+  }
+}
+
+/** « 1:05:09 » ou « 12:34 ». */
+export function formatDuration(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
 }
