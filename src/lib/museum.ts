@@ -96,7 +96,7 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
   const db = getSupabase();
   if (db) {
     const { data } = await db
-      .from("livre_or")
+      .from("livre_or_public")
       .select("id,pseudo,message,created_at")
       .order("created_at", { ascending: false })
       .limit(limit);
