@@ -13,7 +13,7 @@ const copy = {
     updated: "Version 1.1 · Mise à jour : 4 décembre 2026",
     noticeTitle: "Points qui doivent encore être validés par l’équipe",
     notice:
-      "Le nom et les coordonnées du responsable du traitement, un contact permettant d’exercer vos droits, les durées de conservation en base et la région réelle de Supabase ne sont pas vérifiables dans le dépôt. La région Vercel configurée dans le projet est cdg1 (Paris), à confirmer dans le compte de production. Ces éléments et les formalités applicables auprès de l’INPDP doivent être validés avant de présenter cette politique comme définitive.",
+      "Le nom et les coordonnées du responsable du traitement, un contact permettant d’exercer vos droits, les durées de conservation en base et les journaux des prestataires restent à confirmer. Le dépôt indique Vercel cdg1 et Supabase eu-west-3 (Paris), mais les comptes de production doivent être vérifiés. Le fondement juridique de chaque traitement, les formalités préalables et les éventuelles autorisations de transfert auprès de l’INPDP doivent être validés avant de présenter cette politique comme définitive.",
     sections: [
       {
         title: "1. Qui est responsable du traitement ?",
@@ -37,7 +37,10 @@ const copy = {
       },
       {
         title: "3. Pourquoi ces données sont-elles utilisées ?",
-        paragraphs: ["Les traitements ont des finalités limitées aux fonctions suivantes :"],
+        paragraphs: [
+          "Les traitements ont des finalités limitées aux fonctions suivantes :",
+          "La base juridique doit être arrêtée par le responsable du traitement pour chaque opération. Pour le livre d’or, la publication repose sur une autorisation distincte et non précochée. Pour la mesure d’audience, aucun événement n’est compté avant le choix « Autoriser ». Les opérations techniques strictement nécessaires à la transmission, à la sécurité et au fonctionnement doivent être documentées avec leur fondement applicable ; le code seul ne permet pas de déterminer ce fondement. L’équipe doit aussi vérifier que la forme électronique et la conservation de la preuve répondent aux exigences tunisiennes relatives au consentement exprès et écrit, lorsque celui-ci est requis.",
+        ],
         bullets: [
           "afficher les expositions, les salles, les visites et les contenus bilingues ;",
           "mémoriser sur votre appareil les préférences d’accessibilité, les souvenirs restaurés et la progression du jeu ;",
@@ -69,7 +72,7 @@ const copy = {
         title: "6. Qui reçoit les données ?",
         paragraphs: [
           "Les messages du livre d’or sont accessibles aux visiteurs du site parce que leur publication est précisément l’objet de cette fonctionnalité. Les membres de l’équipe qui disposent d’un accès autorisé peuvent administrer les contenus.",
-          "Vercel fournit l’hébergement de l’application. Le dépôt configure la région cdg1 (Paris), mais l’équipe doit confirmer la région et les journaux effectivement utilisés en production. Supabase peut héberger les données du livre d’or et les événements de consultation lorsque la base est configurée ; sa région réelle n’est pas vérifiable dans le code et doit être confirmée dans le tableau de bord du projet.",
+          "Vercel fournit l’hébergement de l’application. Le dépôt configure la région cdg1 (Paris). Le projet indique également Supabase eu-west-3 (Paris) pour la base de données. Ces deux régions, les journaux techniques et les accès de support doivent être confirmés dans les comptes de production avant publication définitive.",
           "Le site expose aussi une interface technique /api/mcp protégée par un jeton d’accès. Elle est destinée à des clients ou assistants autorisés, peut consulter les contenus du musée et peut soumettre une signature au livre d’or uniquement après confirmation explicite du texte et de sa publication publique. Elle n’est pas déclenchée automatiquement par la simple navigation d’un visiteur.",
           "Aucun transfert vers une plateforme publicitaire ou un réseau social n’est prévu par les fonctionnalités actuellement identifiées. Les prestataires techniques restent soumis à leurs propres conditions et politiques de confidentialité.",
         ],
@@ -78,8 +81,9 @@ const copy = {
       {
         title: "7. Hébergement à l’étranger et formalités",
         paragraphs: [
-          "La configuration du dépôt indique une région d’hébergement Vercel à Paris. La localisation de la base Supabase et les éventuels accès de support doivent être vérifiés. L’équipe doit cartographier les pays dans lesquels les données sont hébergées ou accessibles.",
-          "La loi organique tunisienne n° 2004-63 encadre notamment les transferts de données personnelles vers l’étranger. Ses articles 51 et 52 prévoient des conditions relatives au niveau de protection du pays destinataire et une autorisation de l’INPDP. L’applicabilité exacte et les formalités nécessaires au projet doivent être vérifiées avant le traitement de données personnelles depuis la Tunisie ; la seule présence d’un serveur à Paris ne vaut pas autorisation.",
+          "Le dépôt du projet indique Vercel cdg1 et Supabase eu-west-3, tous deux à Paris. L’équipe doit confirmer ces régions, les éventuels accès de support et les pays dans lesquels les données sont hébergées ou accessibles.",
+          "La loi organique tunisienne n° 2004-63 prévoit notamment une déclaration préalable pour les traitements entrant dans son champ (article 7), encadre le consentement (article 27) et les transferts à l’étranger (articles 51 et 52). Ces derniers supposent notamment un niveau de protection adéquat du pays destinataire et, dans tous les cas, une autorisation de l’INPDP. L’équipe doit vérifier les formalités applicables au projet ; la présence de serveurs à Paris ne constitue pas en elle-même une autorisation.",
+          "Si le RGPD s’applique au projet, l’article 13 prévoit notamment une information sur l’identité et les coordonnées du responsable, les finalités et bases juridiques, les destinataires, les transferts, les durées de conservation et les droits des personnes. Son applicabilité doit être évaluée séparément : la langue française du site ou l’hébergement en France ne suffisent pas, à eux seuls, à la déterminer.",
         ],
         bullets: [],
       },
@@ -126,6 +130,7 @@ const copy = {
     referencesTitle: "Textes et informations de référence",
     law: "Consulter la loi organique tunisienne n° 2004-63 du 27 juillet 2004 (texte en français).",
     inpdp: "Site de l’Instance Nationale de Protection des Données Personnelles (INPDP).",
+    gdpr: "Consulter le règlement (UE) 2016/679 (RGPD), notamment son article 13.",
     legal: "Mentions légales",
     home: "Retour au musée",
   },
@@ -161,7 +166,10 @@ const copy = {
       },
       {
         title: "3. لماذا تُستخدم هذه البيانات؟",
-        paragraphs: ["تقتصر أغراض المعالجة على الوظائف التالية:"],
+        paragraphs: [
+          "تقتصر أغراض المعالجة على الوظائف التالية:",
+          "يجب على المسؤول تحديد الأساس القانوني لكل عملية معالجة. يعتمد نشر رسالة سجل الزوار على موافقة مستقلة وغير محددة مسبقًا، ولا يبدأ قياس الزيارات قبل اختيار «موافقة». أما العمليات التقنية اللازمة للنقل والأمن والتشغيل، فيجب توثيق أساسها القانوني المناسب؛ إذ لا يمكن استنتاجه من الشيفرة وحدها. ويتعين على الفريق أيضًا التحقق من أن شكل الموافقة الإلكترونية وحفظ إثباتها يستوفيان متطلبات الموافقة الصريحة والمكتوبة في القانون التونسي عندما تكون مطلوبة.",
+        ],
         bullets: [
           "عرض المعارض والقاعات والجولات والمحتوى باللغتين؛",
           "حفظ إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة على جهازك؛",
@@ -193,7 +201,7 @@ const copy = {
         title: "6. من يتلقى البيانات؟",
         paragraphs: [
           "يستطيع زوار الموقع الاطلاع على رسائل سجل الزوار لأن النشر هو الغرض من هذه الوظيفة. ويمكن لأعضاء الفريق الذين لديهم صلاحية الوصول إدارة المحتوى.",
-          "توفر Vercel استضافة التطبيق. ويحدد المستودع منطقة cdg1 (باريس)، لكن يتعين على الفريق تأكيد المنطقة وسجلات الاتصال المستخدمة فعليًا في الإنتاج. وقد تستضيف Supabase بيانات سجل الزوار وأحداث الزيارات عند إعداد قاعدة البيانات؛ ولا يمكن التحقق من منطقتها الفعلية من الشيفرة، لذا يجب تأكيدها من لوحة تحكم المشروع.",
+          "توفر Vercel استضافة التطبيق. ويحدد المستودع منطقة cdg1 (باريس)، كما يشير المشروع إلى منطقة Supabase eu-west-3 (باريس) لقاعدة البيانات. ويتعين على الفريق تأكيد المنطقتين وسجلات الاتصال التقنية ووسائل وصول فرق الدعم من حسابات الإنتاج قبل النشر النهائي.",
           "يوفر الموقع أيضًا واجهة تقنية /api/mcp محمية برمز وصول. وهي مخصصة للعملاء أو المساعدين المصرح لهم، ويمكنها قراءة محتوى المتحف وإرسال توقيع إلى سجل الزوار فقط بعد التأكيد الصريح للنص ولنشره للعموم. ولا تُفعّل هذه الواجهة تلقائيًا بمجرد تصفح الزائر للموقع.",
           "لا تتضمن الوظائف المحددة حاليًا نقل البيانات إلى منصة إعلانية أو شبكة اجتماعية. ويظل مزودو الخدمات التقنية خاضعين لشروطهم وسياسات الخصوصية الخاصة بهم.",
         ],
@@ -202,8 +210,9 @@ const copy = {
       {
         title: "7. الاستضافة خارج تونس والإجراءات القانونية",
         paragraphs: [
-          "تشير إعدادات المستودع إلى منطقة استضافة Vercel في باريس. ويجب التحقق من الموقع الفعلي لقاعدة Supabase ومن إمكانية وصول فرق الدعم إلى البيانات، مع تحديد البلدان التي تُستضاف فيها البيانات أو يمكن الوصول إليها.",
-          "ينظم القانون الأساسي التونسي عدد 2004-63 نقل المعطيات الشخصية إلى الخارج. وتنص الفصول 51 و52 على شروط تتعلق بمستوى حماية البلد المستقبل وعلى ترخيص من الهيئة الوطنية لحماية المعطيات الشخصية. يجب على الفريق التحقق من مدى انطباق هذه القواعد والإجراءات اللازمة قبل معالجة بيانات شخصية من تونس؛ فوجود الخادم في باريس لا يعني الحصول على الترخيص.",
+          "يشير مستودع المشروع إلى منطقتي Vercel cdg1 وSupabase eu-west-3 في باريس. ويجب على الفريق تأكيد المنطقتين وإمكانية وصول فرق الدعم إلى البيانات وتحديد البلدان التي تُستضاف فيها البيانات أو يمكن الوصول إليها.",
+          "ينص القانون الأساسي التونسي عدد 2004-63 على تصريح مسبق لبعض عمليات المعالجة (الفصل 7)، وينظم الموافقة (الفصل 27) ونقل المعطيات إلى الخارج (الفصلان 51 و52). ويشترط النقل إلى الخارج مستوى حماية مناسبًا في البلد المستقبل وترخيصًا من الهيئة الوطنية لحماية المعطيات الشخصية في جميع الحالات. يجب على الفريق التحقق من الإجراءات المنطبقة على المشروع؛ فوجود الخوادم في باريس لا يمثل بحد ذاته ترخيصًا.",
+          "إذا كانت اللائحة العامة لحماية البيانات في الاتحاد الأوروبي (RGPD) تنطبق على المشروع، فإن الفصل 13 يفرض تقديم معلومات تشمل هوية المسؤول وبيانات الاتصال به وأغراض المعالجة وأسسها القانونية والجهات المستلمة وعمليات النقل ومدد الاحتفاظ وحقوق الأفراد. يجب تقييم مدى انطباق اللائحة بشكل مستقل؛ فاللغة الفرنسية أو الاستضافة في فرنسا لا تكفي وحدها لتحديد ذلك.",
         ],
         bullets: [],
       },
@@ -250,6 +259,7 @@ const copy = {
     referencesTitle: "النصوص والمعلومات المرجعية",
     law: "الاطلاع على القانون الأساسي التونسي عدد 2004-63 المؤرخ في 27 جويلية 2004 (النص بالفرنسية).",
     inpdp: "موقع الهيئة الوطنية لحماية المعطيات الشخصية (INPDP).",
+    gdpr: "الاطلاع على اللائحة الأوروبية 2016/679 (RGPD)، ولا سيما الفصل 13.",
     legal: "البيانات القانونية",
     home: "العودة إلى المتحف",
   },
@@ -337,6 +347,11 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/confide
           <li>
             <a href="https://www.inpdp.tn/" target="_blank" rel="noreferrer" className="text-museum-blue underline underline-offset-4 hover:text-navy-900">
               {t.inpdp}
+            </a>
+          </li>
+          <li>
+            <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/fra" target="_blank" rel="noreferrer" className="text-museum-blue underline underline-offset-4 hover:text-navy-900">
+              {t.gdpr}
             </a>
           </li>
         </ul>
