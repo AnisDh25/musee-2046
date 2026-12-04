@@ -87,6 +87,8 @@ function Leaf({ mirror }: { mirror?: boolean }) {
 export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
   const [state, setState] = useState<"closed" | "opening" | "gone">("closed");
   const btn = useRef<HTMLButtonElement>(null);
+  const paradeFrame = useRef<HTMLIFrameElement>(null);
+  const [paradeBlocksButton, setParadeBlocksButton] = useState(false);
 
   const open = useCallback(() => {
     setState((s) => (s === "closed" ? "opening" : s));
@@ -119,11 +121,29 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
     };
   }, [open]);
 
+  useEffect(() => {
+    const onParadeStatus = (event: MessageEvent) => {
+      if (
+        event.origin !== window.location.origin ||
+        event.source !== paradeFrame.current?.contentWindow
+      ) {
+        return;
+      }
+
+      const data = event.data as { type?: unknown; blocking?: unknown } | null;
+      if (data?.type !== "museum-parade-button-state") return;
+      setParadeBlocksButton(data.blocking === true);
+    };
+
+    window.addEventListener("message", onParadeStatus);
+    return () => window.removeEventListener("message", onParadeStatus);
+  }, []);
+
   if (state === "gone") return null;
 
   return (
     <div
-      className="door-intro isolate fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-navy-900 px-4 pt-6 pb-28 text-center sm:pb-32"
+      className="door-intro isolate fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-navy-900 px-4 py-6 text-center"
       data-state={state}
       role="dialog"
       aria-modal="true"
@@ -132,11 +152,12 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
       <SidiSeascape />
       {/* Cortège décoratif affiché uniquement sur l'écran d'accueil, avant l'entrée dans le musée. */}
       <iframe
+        ref={paradeFrame}
         src="/tunisian-parade.html"
         title="Cortège tunisien animé : vendeur de machmoum et musiciens"
         aria-hidden="true"
         tabIndex={-1}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[122px] w-full border-0 sm:h-[155px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[122px] w-full border-0 sm:h-[155px]"
       />
       <button
         type="button"
@@ -218,7 +239,10 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
         type="button"
         onClick={open}
         aria-label={`${t.door.push} — ${t.door.label}`}
-        className="door-text relative z-20 rounded-full bg-brass-500 px-8 py-3.5 text-lg font-semibold text-navy-900 shadow-lg shadow-black/30 transition hover:bg-[#c7ad7d]"
+        data-parade-gated-button
+        disabled={paradeBlocksButton}
+        aria-disabled={paradeBlocksButton}
+        className={`door-text relative z-20 rounded-full bg-brass-500 px-8 py-3.5 text-lg font-semibold text-navy-900 shadow-lg shadow-black/30 transition hover:bg-[#c7ad7d] ${paradeBlocksButton ? "cursor-wait opacity-75" : ""}`}
       >
         {t.door.push}{" "}
         <span aria-hidden="true" className="inline-block rtl:rotate-180">
