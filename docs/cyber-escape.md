@@ -140,8 +140,8 @@ Texte clair dans tous les niveaux : `LE COMPTE DU FAUSSAIRE EST MIRAGE` (Vigenè
 
 ### Énigme 3 — Bizerte / Vieux Port (étape 24) — Sécurité web — ouverture `LUMIERE`
 Une console **simulée** montre le jeton de session de `mirage` (rôle `visiteur`) et refuse d'ouvrir le coffre. Il faut présenter un jeton dont `role` vaut `conservateur` ; la console répond alors `ACCÈS ACCORDÉ — code de restauration : BIZERTE-2046`, à saisir comme réponse. Le serveur accepte le Base64 comme le Base64url, avec ou sans `=`.
-- **Débutant** : jeton `eyJ1dGlsaXNhdGV1ciI6Im1pcmFnZSIsInJvbGUiOiJ2aXNpdGV1ciJ9`, simple Base64 de `{"utilisateur":"mirage","role":"visiteur"}`. Remplacer le rôle et réencoder : `eyJ1dGlsaXNhdGV1ciI6Im1pcmFnZSIsInJvbGUiOiJjb25zZXJ2YXRldXIifQ==`.
-- **Normal** : JWT non signé `eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJ1dGlsaXNhdGV1ciI6Im1pcmFnZSIsInJvbGUiOiJ2aXNpdGV1ciJ9.` (`alg: none`). Décoder la partie du milieu, changer le rôle, la réencoder et garder l'en-tête : `eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJ1dGlsaXNhdGV1ciI6Im1pcmFnZSIsInJvbGUiOiJjb25zZXJ2YXRldXIifQ.`
+- **Débutant** : le jeton fourni est un unique bloc Base64 qui se décode en `{"utilisateur":"mirage","role":"visiteur"}`. Remplacer le rôle par `conservateur`, puis réencoder l'objet avec Base64.
+- **Normal** : le JWT est non signé (`alg: none`). Décoder son en-tête et son contenu ; remplacer le rôle par `conservateur`, réencoder le contenu et conserver l'en-tête, avec une signature vide.
 - **Avancé** : jeton de démonstration HS256 public, accepté uniquement à l'identique. Changer son contenu donne « Signature invalide ». La console affiche `jwt.algorithms = ["HS256", "none"]   # TODO retirer « none » (debug)` : passer l'en-tête à `{"alg":"none","typ":"JWT"}`, le contenu à `conservateur`, et envoyer sans signature — le même jeton que la solution Normal ci-dessus. Un `alg` autre que `HS256` ou `none` est refusé. La vérification exacte du jeton est une simulation pédagogique, pas une authentification réelle.
 - **Comment se protéger** : signer les jetons, imposer l'algorithme attendu côté serveur (jamais `none`), toujours vérifier la signature et les droits à chaque requête.
 
