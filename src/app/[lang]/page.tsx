@@ -34,7 +34,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <TunisianDoor t={t} />
+      <TunisianDoor t={t} lang={lang} />
 
       {/* 1 — Hero : architecture de Sidi Bou Saïd, texte sur voile marine */}
       <section className="dark-zone relative isolate overflow-hidden">
