@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let client: SupabaseClient | null | undefined;
 
-/** Client Supabase (clé anon, soumis au RLS). Renvoie null si non configuré. */
+/** Client Supabase (clé anon, soumise aux politiques RLS). Renvoie null si non configuré. */
 export function getSupabase(): SupabaseClient | null {
   if (client !== undefined) return client;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

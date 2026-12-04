@@ -198,18 +198,21 @@ export function createMuseumMcpServer(): McpServer {
     "sign_guestbook",
     {
       description:
-        "SENSITIVE ACTION (writes data). Sign the Musee 2046 guestbook. Call with confirm=false first is not required; instead you MUST set confirm=true only after the human user has explicitly approved the exact pseudo and message. The server rejects calls without confirm=true.",
+        "SENSITIVE ACTION (writes data). The pseudo and message will be published publicly in the Musee 2046 guestbook. You MUST obtain two distinct approvals from the human: (1) approval of the exact pseudo and message, and (2) explicit approval that those exact values may be displayed publicly. Never infer public-display consent from approval of the text alone.",
       inputSchema: z.object({
         pseudo: z.string().trim().min(1).max(40).describe("Display name, max 40 chars"),
         message: z.string().trim().min(1).max(500).describe("Guestbook message, max 500 chars"),
         lang: localeSchema.describe("Language for revalidation context: fr or ar"),
-        confirm: z.boolean().describe("Must be true only after explicit human approval"),
+        confirm: z.boolean().describe("Must be true only after explicit approval of the exact pseudo and message"),
+        publicationConsent: z
+          .boolean()
+          .describe("Must be true only after separate explicit approval to publish the pseudo and message publicly"),
       }),
     },
-    async ({ pseudo, message, lang, confirm }) => {
-      if (confirm !== true) {
+    async ({ pseudo, message, lang, confirm, publicationConsent }) => {
+      if (confirm !== true || publicationConsent !== true) {
         return errorResult(
-          "confirmation required: ask the human user to approve the exact pseudo and message, then call again with confirm=true",
+          "two approvals required: obtain explicit approval of the exact pseudo/message and separate explicit consent to publish them publicly",
         );
       }
 
@@ -220,7 +223,6 @@ export function createMuseumMcpServer(): McpServer {
       const ok = await signerLivreOr(cleanPseudo, cleanMessage, "1.0", { userId: null, client: getAdminSupabase() });
       if (!ok) return errorResult("guestbook write failed");
 
-      // Revalidate the guestbook page so the new signature appears on the site.
       revalidatePath(`/${lang}/livre-or`);
 
       return {
@@ -235,7 +237,6 @@ export function createMuseumMcpServer(): McpServer {
     },
   );
 
-  // Resource-like helper: expose guided tours as a tool for easy discovery.
   server.registerTool(
     "list_guided_tours",
     {
