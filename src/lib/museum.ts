@@ -70,11 +70,16 @@ const memVues = new Map<string, number>();
 const memLivre: { id: number; pseudo: string; message: string; created_at: string }[] = [];
 
 export async function addVue(exhibitId: string) {
-  const db = getSupabase();
+  // View events are written only server-side after the HttpOnly consent check.
+  const db = getSupabaseAdmin();
   if (db) {
-    await db.from("vues").insert({ exhibit_id: exhibitId });
+    const { error } = await db.from("vues").insert({ exhibit_id: exhibitId });
+    if (error) throw error;
     return;
   }
+
+  // No persistent analytics fallback is used in production without the service key.
+  if (process.env.NODE_ENV === "production" || getSupabase()) return;
   memVues.set(exhibitId, (memVues.get(exhibitId) ?? 0) + 1);
 }
 
