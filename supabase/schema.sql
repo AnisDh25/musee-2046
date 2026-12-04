@@ -85,3 +85,5 @@ revoke select on public.vues from anon, authenticated;
 
 -- Seuls les totaux agrégés sont exposés publiquement via la vue.
 grant select on public.top_vues to anon, authenticated;
+-- Si l’option avait été activée lors d’un déploiement précédent, revenir au mode SECURITY DEFINER.
+alter view public.top_vues reset (security_invoker);
