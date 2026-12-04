@@ -98,7 +98,6 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
     const { data } = await db
       .from("livre_or")
       .select("id,pseudo,message,created_at")
-      .eq("publication_consent", true)
       .order("created_at", { ascending: false })
       .limit(limit);
     if (data) return data as Signature[];
