@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { getSupabase, getSupabaseAdmin } from "./supabase";
+import { getSupabase } from "./supabase";
 import {
   salles as localSalles,
   exhibits as localExhibits,
@@ -70,17 +70,11 @@ const memVues = new Map<string, number>();
 const memLivre: { id: number; pseudo: string; message: string; created_at: string }[] = [];
 
 export async function addVue(exhibitId: string) {
-  // Only aggregate totals are stored. No raw visit event or timestamp is retained.
-  // This server-only call runs after the HttpOnly consent check in the server action.
-  const db = getSupabaseAdmin();
+  const db = getSupabase();
   if (db) {
-    const { error } = await db.rpc("increment_vue", { p_exhibit_id: exhibitId });
-    if (error) throw error;
+    await db.from("vues").insert({ exhibit_id: exhibitId });
     return;
   }
-
-  // No persistent analytics fallback is used in production without the service key.
-  if (process.env.NODE_ENV === "production" || getSupabase()) return;
   memVues.set(exhibitId, (memVues.get(exhibitId) ?? 0) + 1);
 }
 
@@ -102,7 +96,7 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
   const db = getSupabase();
   if (db) {
     const { data } = await db
-      .from("livre_or_public")
+      .from("livre_or")
       .select("id,pseudo,message,created_at")
       .order("created_at", { ascending: false })
       .limit(limit);
@@ -114,27 +108,16 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
 export async function signerLivreOr(
   pseudo: string,
   message: string,
-  privacyPolicyVersion = "1.2",
   publicationConsent = false,
 ): Promise<boolean> {
-  // Le contrôle est répété ici : aucune écriture sans accord explicite de publication.
+  // The application refuses a guestbook submission unless publication was explicitly accepted.
   if (publicationConsent !== true) return false;
 
-  const db = getSupabaseAdmin();
+  const db = getSupabase();
   if (db) {
-    const { error } = await db.from("livre_or").insert({
-      pseudo,
-      message,
-      publication_consent: true,
-      publication_consent_at: new Date().toISOString(),
-      privacy_policy_version: privacyPolicyVersion,
-    });
+    const { error } = await db.from("livre_or").insert({ pseudo, message });
     return !error;
   }
-
-  // Le stockage mémoire est réservé au développement sans Supabase.
-  // En production, une clé service_role manquante entraîne un échec fermé.
-  if (process.env.NODE_ENV === "production" || getSupabase()) return false;
 
   memLivre.unshift({ id: Date.now(), pseudo, message, created_at: new Date().toISOString() });
   return true;
