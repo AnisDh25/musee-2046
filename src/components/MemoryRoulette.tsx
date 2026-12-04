@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Exhibit, Locale, Salle } from "@/data/museum";
 import { markRestored, RESTORED_EVENT } from "@/components/memory-store";
 import { imageFor } from "@/data/images";
@@ -75,6 +75,17 @@ export function MemoryRoulette({
     curatorRelated: string;
     curatorNewRoom: string;
     curatorNovelty: string;
+    dealerTitle: string;
+    dealerIntro: string;
+    dealerInput: string;
+    dealerPlaceholder: string;
+    dealerSubmit: string;
+    dealerLoading: string;
+    dealerResponse: string;
+    dealerError: string;
+    dealerSetup: string;
+    dealerRateLimit: string;
+    dealerPrivacy: string;
     future: string;
     historical: string;
     restore: string;
@@ -94,6 +105,10 @@ export function MemoryRoulette({
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [pick, setPick] = useState<Pick | null>(null);
+  const [question, setQuestion] = useState("");
+  const [dealerAnswer, setDealerAnswer] = useState("");
+  const [dealerError, setDealerError] = useState("");
+  const [dealerLoading, setDealerLoading] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const wheelRooms = useMemo(() => rooms.filter((room) => exhibits.some((exhibit) => exhibit.salle === room.slug)), [rooms, exhibits]);
@@ -119,6 +134,9 @@ export function MemoryRoulette({
     const current = ((rotation % 360) + 360) % 360;
     setRotation(rotation + 5 * 360 + ((target - current + 360) % 360));
     setPick(null);
+    setQuestion("");
+    setDealerAnswer("");
+    setDealerError("");
     setSpinning(true);
 
     const inRoom = exhibits.filter((exhibit) => exhibit.salle === room.slug);
@@ -174,6 +192,34 @@ export function MemoryRoulette({
       claimedIds: [...profile.claimedIds, exhibit.id],
     };
     saveMemoryChipProfile(nextProfile);
+  }
+
+  async function askDealer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!pick || dealerLoading || question.trim().length < 2) return;
+    setDealerLoading(true);
+    setDealerAnswer("");
+    setDealerError("");
+    try {
+      const response = await fetch("/api/curator", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ exhibitId: pick.exhibit.id, question: question.trim(), lang }),
+      });
+      const payload = await response.json().catch(() => ({})) as { answer?: string; error?: string };
+      if (!response.ok || !payload.answer) {
+        setDealerError(payload.error === "AI_NOT_CONFIGURED" ? copy.dealerSetup
+          : payload.error === "RATE_LIMITED" ? copy.dealerRateLimit
+            : copy.dealerError);
+        return;
+      }
+      setDealerAnswer(payload.answer);
+      setQuestion("");
+    } catch {
+      setDealerError(copy.dealerError);
+    } finally {
+      setDealerLoading(false);
+    }
   }
 
   const why = pick
@@ -249,7 +295,7 @@ export function MemoryRoulette({
           </button>
 
           {pick && (
-            <article className="mt-8 overflow-hidden rounded-xl border border-stone-200 bg-stone-100" aria-live="polite">
+            <article className="mt-8 overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
               <div className="grid sm:grid-cols-[10rem_1fr]">
                 <div className="relative min-h-44 bg-navy-700">
                   {exhibitImage && (
@@ -280,6 +326,39 @@ export function MemoryRoulette({
                 </div>
               </div>
             </article>
+          )}
+          {pick && (
+            <section className="mt-6 rounded-xl border border-navy-900/10 bg-stone-100 p-5" aria-labelledby="dealer-title">
+              <h3 id="dealer-title" className="font-display text-2xl font-semibold text-charcoal">{copy.dealerTitle}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal/70">{copy.dealerIntro}</p>
+              <form onSubmit={askDealer} className="mt-4">
+                <label htmlFor="dealer-question" className="block text-sm font-semibold text-charcoal">{copy.dealerInput}</label>
+                <textarea
+                  id="dealer-question"
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  maxLength={600}
+                  minLength={2}
+                  required
+                  rows={3}
+                  placeholder={copy.dealerPlaceholder}
+                  className="mt-2 w-full resize-y rounded-xl border border-stone-200 bg-white px-4 py-3 text-charcoal placeholder:text-grey-500 focus:border-museum-blue focus:outline-none focus:ring-2 focus:ring-museum-blue/30"
+                />
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <button type="submit" disabled={dealerLoading || question.trim().length < 2} className="inline-flex min-h-10 items-center justify-center rounded-full bg-navy-900 px-5 py-2 text-sm font-semibold text-white hover:bg-navy-700 disabled:cursor-wait disabled:opacity-60">
+                    {dealerLoading ? copy.dealerLoading : copy.dealerSubmit}
+                  </button>
+                  <p className="text-xs text-grey-500">{copy.dealerPrivacy}</p>
+                </div>
+              </form>
+              {dealerError && <p role="alert" className="mt-4 rounded-lg border border-[#b04646]/30 bg-[#b04646]/5 px-4 py-3 text-sm text-[#8b3030]">{dealerError}</p>}
+              {dealerAnswer && (
+                <div className="mt-5 rounded-lg border-s-4 border-brass-500 bg-white px-4 py-4" aria-live="polite">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-museum-blue">{copy.dealerResponse}</p>
+                  <p className="mt-2 whitespace-pre-wrap leading-relaxed text-charcoal">{dealerAnswer}</p>
+                </div>
+              )}
+            </section>
           )}
           {!wheelRooms.length && <p className="mt-6 text-sm text-charcoal/70">{copy.noExhibits}</p>}
         </div>
