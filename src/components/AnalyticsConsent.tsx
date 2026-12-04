@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { enregistrerChoixAudience } from "@/app/actions";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/data/museum";
 import {
@@ -43,14 +44,29 @@ export function AnalyticsConsentBanner({ lang }: { lang: Locale }) {
     const sync = () => setChoice(readAnalyticsChoice());
     sync();
     window.addEventListener(ANALYTICS_CONSENT_EVENT, sync);
-    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(ANALYTICS_CONSENT_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   if (choice !== null) return null;
 
-  const choose = (next: AnalyticsChoice) => {
-    const saved = saveAnalyticsChoice(next);
-    setChoice(saved ? next : "rejected");
+  const [saving, setSaving] = useState(false);
+
+  const choose = async (next: AnalyticsChoice) => {
+    setSaving(true);
+    try {
+      const serverSaved = await enregistrerChoixAudience(next);
+      if (!serverSaved) throw new Error("Consent preference could not be saved on the server");
+      const localSaved = saveAnalyticsChoice(next);
+      setChoice(localSaved ? next : "rejected");
+    } catch {
+      setChoice("rejected");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -73,14 +89,16 @@ export function AnalyticsConsentBanner({ lang }: { lang: Locale }) {
         <span className="flex-1" />
         <button
           type="button"
-          onClick={() => choose("rejected")}
+          onClick={() => void choose("rejected")}
+          disabled={saving}
           className="min-h-10 rounded-full border border-white/35 px-5 py-2 text-sm font-semibold hover:bg-white/10"
         >
           {t.reject}
         </button>
         <button
           type="button"
-          onClick={() => choose("accepted")}
+          onClick={() => void choose("accepted")}
+          disabled={saving}
           className="min-h-10 rounded-full bg-brass-500 px-5 py-2 text-sm font-semibold text-navy-900 hover:bg-[#c7ad7d]"
         >
           {t.accept}
@@ -101,9 +119,20 @@ export function AnalyticsPreferences({ lang }: { lang: Locale }) {
     return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, sync);
   }, []);
 
-  const choose = (next: AnalyticsChoice) => {
-    const saved = saveAnalyticsChoice(next);
-    setChoice(saved ? next : "rejected");
+  const [saving, setSaving] = useState(false);
+
+  const choose = async (next: AnalyticsChoice) => {
+    setSaving(true);
+    try {
+      const serverSaved = await enregistrerChoixAudience(next);
+      if (!serverSaved) throw new Error("Consent preference could not be saved on the server");
+      const localSaved = saveAnalyticsChoice(next);
+      setChoice(localSaved ? next : "rejected");
+    } catch {
+      setChoice("rejected");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -123,7 +152,8 @@ export function AnalyticsPreferences({ lang }: { lang: Locale }) {
       <div className="mt-4 flex flex-wrap gap-3">
         <button
           type="button"
-          onClick={() => choose("rejected")}
+          onClick={() => void choose("rejected")}
+          disabled={saving}
           aria-pressed={choice === "rejected"}
           className={`min-h-10 rounded-full border px-5 py-2 text-sm font-semibold ${choice === "rejected" ? "border-navy-900 bg-navy-900 text-white" : "border-stone-400 hover:bg-stone-200"}`}
         >
@@ -131,7 +161,8 @@ export function AnalyticsPreferences({ lang }: { lang: Locale }) {
         </button>
         <button
           type="button"
-          onClick={() => choose("accepted")}
+          onClick={() => void choose("accepted")}
+          disabled={saving}
           aria-pressed={choice === "accepted"}
           className={`min-h-10 rounded-full px-5 py-2 text-sm font-semibold ${choice === "accepted" ? "bg-brass-500 text-navy-900 ring-2 ring-navy-900" : "bg-brass-500 text-navy-900 hover:bg-[#c7ad7d]"}`}
         >
