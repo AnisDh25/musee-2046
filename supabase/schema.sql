@@ -37,8 +37,16 @@ create table if not exists public.livre_or (
   id          bigint generated always as identity primary key,
   pseudo      text not null check (char_length(pseudo) between 1 and 40),
   message     text not null check (char_length(message) between 1 and 500),
+  publication_consent boolean not null default false,
+  publication_consent_at timestamptz,
+  privacy_policy_version text,
   created_at  timestamptz not null default now()
 );
+
+-- Migration sûre pour les bases déjà créées avant l’ajout du consentement.
+alter table public.livre_or add column if not exists publication_consent boolean not null default false;
+alter table public.livre_or add column if not exists publication_consent_at timestamptz;
+alter table public.livre_or add column if not exists privacy_policy_version text;
 
 -- Compteur de vues anonyme (aucune donnée personnelle)
 create table if not exists public.vues (
