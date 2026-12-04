@@ -42,7 +42,7 @@ export async function signer(_prev: LivreState, form: FormData): Promise<LivreSt
   if (!publicationConsent) return { status: "consent" };
   if (!pseudo || pseudo.length > 40 || !message || message.length > 500) return { status: "error" };
 
-  const ok = await signerLivreOr(pseudo, message, "1.1", true);
+  const ok = await signerLivreOr(pseudo, message, "1.2", true);
   if (ok) revalidatePath(`/${lang}/livre-or`);
   return { status: ok ? "ok" : "error" };
 }
