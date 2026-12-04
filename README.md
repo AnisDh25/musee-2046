@@ -117,3 +117,23 @@ supabase/schema.sql  tables + RLS
 ```
 
 Équipe et défis : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+
+## Confidentialité, fréquentation et dossier de conformité
+
+- Politique de confidentialité bilingue : /fr/confidentialite et /ar/confidentialite.
+- Deux liens de partage explicites (Facebook et LinkedIn) sont présents sur chaque fiche d'exposition. Aucun SDK social n'est chargé au chargement de la page.
+- La mesure d'audience est facultative. Les événements bruts sont écrits côté serveur seulement après vérification d'un cookie HttpOnly et d'une preuve versionnée dans analytics_consent_logs ; les clés publiques ne peuvent ni lire ni insérer directement les événements bruts.
+- Tableau de fréquentation en lecture seule : https://musee-2046-navy.vercel.app/fr/frequentation. Il requiert MUSEE_STATS_ACCESS_TOKEN (serveur uniquement). Le jeton doit être transmis au jury séparément, jamais dans Git ou une URL.
+- Purge automatique quotidienne : /api/cron/privacy-retention, protégée par CRON_SECRET.
+
+### Déploiement des correctifs
+
+1. Exécuter supabase/migrations/202612040006_consent_and_retention.sql dans le projet Supabase de production.
+2. Configurer MUSEE_STATS_ACCESS_TOKEN, CRON_SECRET et les variables d'identité/contact listées dans .env.example dans Vercel. Générer des secrets aléatoires forts.
+3. Vérifier la région Supabase, les contrats, journaux, transferts et sous-traitants depuis les consoles et documents contractuels.
+4. Vérifier l'exécution du Cron et l'accès protégé à /fr/frequentation.
+5. Tester en navigation privée avant choix, après refus, après acceptation et après retrait. Une visite après accord doit apparaître dans les statistiques ; une visite sans preuve ne doit pas être enregistrée.
+6. Faire valider docs/registre-traitements.md et docs/dossier-conformite.md. Ne jamais inventer l'identité de l'éditeur ni ses coordonnées.
+
+Le dossier préparatoire ne remplace pas la validation juridique du responsable du traitement.

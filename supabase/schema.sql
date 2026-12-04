@@ -222,3 +222,27 @@ drop policy if exists "achat anonyme" on public.boutique_achats;
 
 -- Fonction utilisée uniquement par l'ancien parcours d'achat anonyme.
 revoke execute on function public.boutique_achats_de(uuid) from anon, authenticated;
+
+
+-- Versioned evidence of audience-measurement choices (no IP or account identifier).
+create table if not exists public.analytics_consent_logs (
+  id uuid primary key,
+  choice text not null check (choice in ('accepted', 'rejected')),
+  policy_version text not null,
+  recorded_at timestamptz not null default now()
+);
+alter table public.analytics_consent_logs enable row level security;
+revoke all on public.analytics_consent_logs from public, anon, authenticated;
+grant select, insert, delete on public.analytics_consent_logs to service_role;
+
+-- Raw audience events can only be inserted/read by trusted server-side code.
+drop policy if exists "vue publique" on public.vues;
+drop policy if exists "lecture publique" on public.vues;
+revoke all on public.vues from public, anon, authenticated;
+grant select, insert, delete on public.vues to service_role;
+grant select on public.top_vues to anon, authenticated, service_role;
+
+create index if not exists livre_or_retention_idx on public.livre_or(created_at);
+create index if not exists vues_retention_idx on public.vues(created_at);
+create index if not exists escape_scores_retention_idx on public.escape_scores(created_at);
+create index if not exists analytics_consent_logs_retention_idx on public.analytics_consent_logs(recorded_at);
