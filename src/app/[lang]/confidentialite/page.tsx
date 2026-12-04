@@ -44,7 +44,7 @@ const copy = {
       {
         title: "4. Publication du livre d’or et mesure d’audience",
         paragraphs: [
-          "La publication du pseudo et du message rend ces informations accessibles aux autres visiteurs. Le formulaire actuel affiche un avertissement à ce sujet, mais le code doit encore recueillir une autorisation de publication distincte et la vérifier côté serveur. Tant que cette évolution n’est pas déployée, le dépôt ne permet pas d’affirmer qu’une preuve de consentement explicite à la publication est conservée.",
+          "La publication du pseudo et du message rend ces informations accessibles aux autres visiteurs. Avant l’envoi, le formulaire demande une autorisation distincte pour afficher publiquement votre pseudo et votre message. Cette case n’est pas cochée par défaut et le serveur refuse l’envoi si elle n’est pas activée. La base enregistre le statut de l’autorisation, sa date et la version de la présente politique.",
           "N’inscrivez pas dans le livre d’or de données sensibles, de coordonnées privées ou d’informations concernant une autre personne. Une demande de retrait doit pouvoir être adressée à l’équipe du projet par un canal de contact officiel, qui reste à publier.",
           "Le compteur de vues est une mesure d’audience interne. Son éventuelle exemption de consentement au titre des règles applicables aux traceurs doit être vérifiée au regard de ses modalités réelles et des conditions fixées par l’autorité compétente. Cette page ne prétend pas établir cette exemption.",
         ],
@@ -135,7 +135,7 @@ const copy = {
       {
         title: "4. نشر رسائل سجل الزوار وقياس الجمهور",
         paragraphs: [
-          "يؤدي نشر الاسم المستعار والرسالة إلى إتاحتهما للزوار الآخرين. يعرض النموذج الحالي تنبيهًا بهذا الشأن، لكن الشيفرة تحتاج إلى إضافة موافقة مستقلة على النشر والتحقق منها في الخادم. لذلك لا يتيح المستودع حاليًا تأكيد الاحتفاظ بدليل على موافقة صريحة منفصلة على النشر.",
+          "يؤدي نشر الاسم المستعار والرسالة إلى إتاحتهما للزوار الآخرين. قبل الإرسال، يطلب النموذج موافقة مستقلة على عرض لقبك ورسالتك للعموم. لا تكون هذه الخانة محددة مسبقًا، ويرفض الخادم الإرسال إذا لم يتم تفعيلها. وتسجل قاعدة البيانات حالة الموافقة وتاريخها وإصدار سياسة الخصوصية المعمول بها.",
           "يرجى عدم إدراج بيانات حساسة أو معلومات اتصال خاصة أو معلومات تخص شخصًا آخر في سجل الزوار. يجب أن يتمكن صاحب الرسالة من طلب حذفها عبر قناة الاتصال الرسمية للمشروع، التي يتعين على الفريق نشرها.",
           "يُستخدم عداد الزيارات لقياس جمهور المتحف داخليًا. ويجب التحقق مما إذا كان هذا القياس يستوفي شروط الإعفاء من الموافقة المسبقة وفق القواعد المطبقة. لا تدّعي هذه الصفحة أن الإعفاء متحقق تلقائيًا.",
         ],
