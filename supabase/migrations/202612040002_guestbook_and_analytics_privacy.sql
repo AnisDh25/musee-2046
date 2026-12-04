@@ -39,9 +39,9 @@ create table if not exists public.vues_totaux (
 );
 alter table public.vues_totaux enable row level security;
 
-do $
-begin
-  if to_regclass('public.vues') is not null then
+do language plpgsql
+'begin
+  if to_regclass(''public.vues'') is not null then
     insert into public.vues_totaux (exhibit_id, total)
     select exhibit_id, count(*)::bigint
     from public.vues
@@ -49,10 +49,9 @@ begin
     on conflict (exhibit_id)
     do update set total = public.vues_totaux.total + excluded.total;
 
-    execute 'drop table public.vues';
+    execute ''drop table public.vues'';
   end if;
-end
-$;
+end';
 
 create view public.top_vues as
   select exhibit_id, total::int as total
@@ -64,12 +63,10 @@ returns void
 language sql
 security definer
 set search_path = ''
-as $
-  insert into public.vues_totaux (exhibit_id, total)
-  values (p_exhibit_id, 1)
-  on conflict (exhibit_id)
-  do update set total = public.vues_totaux.total + 1;
-$;
+as 'insert into public.vues_totaux (exhibit_id, total)
+     values (p_exhibit_id, 1)
+     on conflict (exhibit_id)
+     do update set total = public.vues_totaux.total + 1';
 
 revoke all privileges on table public.vues_totaux from public, anon, authenticated;
 grant select on public.top_vues to anon, authenticated;
