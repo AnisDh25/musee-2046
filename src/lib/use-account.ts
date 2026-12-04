@@ -2,7 +2,8 @@
 
 // État du compte côté navigateur, partagé par toute la page (une seule souscription Supabase).
 // Connecté : la progression est synchronisée à la connexion puis à chaque gain de jeton.
-import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useSyncExternalStore } from "react";
 import { syncProgress, syncPurchases } from "./account-sync";
 import { setChipAccount, subscribeMemoryChipProfile } from "./memory-chips";
 import { getBrowserSupabase } from "./supabase-browser";
@@ -62,6 +63,16 @@ function start() {
   });
 }
 
+/** Connexion / déconnexion faites côté serveur (action + redirection sans rechargement) :
+ *  on relit la session locale (lecture du cookie, sans appel réseau) et on recharge si l'utilisateur a changé. */
+async function refresh() {
+  if (!started) return;
+  const { data } = await getBrowserSupabase().auth.getSession();
+  const id = data.session?.user.id ?? null;
+  const current = state.status === "user" ? state.id : state.status === "guest" ? null : undefined;
+  if (current !== undefined && id !== current) void load();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   start();
@@ -69,5 +80,9 @@ function subscribe(listener: () => void) {
 }
 
 export function useAccount(): Account {
+  const path = usePathname();
+  useEffect(() => {
+    void refresh();
+  }, [path]);
   return useSyncExternalStore(subscribe, () => state, () => LOADING);
 }
