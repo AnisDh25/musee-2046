@@ -13,7 +13,7 @@ export function RestoredCounter({ total, label }: { total: number; label: string
 
   return (
     <p
-      className="me-2 hidden items-center gap-2 rounded-full border border-white/10 px-3 py-1 font-mono text-xs text-stone-200/80 2xl:flex"
+      className="me-2 hidden items-center gap-2 rounded-full border border-white/10 px-3 py-1 font-mono text-xs text-stone-200/80 min-[1800px]:flex"
       aria-live="polite"
     >
             <span>
