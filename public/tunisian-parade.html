@@ -251,7 +251,7 @@
         const siteReducedMotion = parentRoot.classList.contains('a11y-motion');
         const shouldReduceMotion = siteReducedMotion || reducedMotion.matches;
         document.documentElement.classList.toggle('parent-reduced-motion', siteReducedMotion);
-        if (frame) frame.style.zIndex = shouldReduceMotion ? '10' : '30';
+        // Keep the parent iframe DOM untouched so React hydration sees the same attributes as SSR.
         if (shouldReduceMotion) publishBlockingState(false);
       } catch {
         // Standalone use still respects the operating-system preference.
