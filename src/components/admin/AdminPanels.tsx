@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import {
+  approuverJetonMcp,
   changerRole,
   enregistrerExposition,
   masquerMessage,
+  refuserJetonMcp,
   reinitialiserMfa,
+  revoquerJetonMcp,
   supprimerMessage,
   supprimerUtilisateur,
   type AdminResult,
@@ -312,6 +315,98 @@ export function ExhibitsAdmin({ lang, copy, exhibits, salles }: { lang: Locale; 
           </div>
         </form>
       )}
+    </div>
+  );
+}
+
+// ——— Jetons MCP
+export type AdminMcpToken = {
+  id: number;
+  name: string;
+  email: string;
+  reason: string;
+  status: "pending" | "approved" | "rejected" | "revoked";
+  prefix: string | null;
+  requested_at: string;
+  issued_at: string | null;
+  last_used_at: string | null;
+};
+
+export function McpTokensAdmin({ lang, copy, tokens }: { lang: Locale; copy: Copy; tokens: AdminMcpToken[] }) {
+  const { pending, run, notice } = useAdminAction(copy);
+  const { ask, dialog } = useConfirm(copy);
+  const fmt = new Intl.DateTimeFormat(lang === "ar" ? "ar-TN" : "fr-FR", { dateStyle: "medium", timeStyle: "short" });
+  const groups: [string, AdminMcpToken[]][] = [
+    [copy.mcpPendingTitle, tokens.filter((t) => t.status === "pending")],
+    [copy.mcpActiveTitle, tokens.filter((t) => t.status === "approved")],
+    [copy.mcpHistoryTitle, tokens.filter((t) => t.status === "rejected" || t.status === "revoked")],
+  ];
+  return (
+    <div className="space-y-8">
+      {notice}
+      {groups.map(([title, list]) => (
+        <section key={title}>
+          <h2 className="mb-3 font-display text-xl font-semibold text-navy-900">
+            {title} <span className="font-mono text-base text-charcoal/60">({list.length})</span>
+          </h2>
+          {list.length ? (
+            <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+              {list.map((t) => (
+                <li key={t.id} className="flex flex-wrap items-start gap-4 p-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-navy-900">
+                      {t.name || "—"}{" "}
+                      <span dir="ltr" className="text-sm font-normal text-grey-500">
+                        {t.email}
+                      </span>
+                    </p>
+                    <p className="mt-1 leading-relaxed text-charcoal">
+                      <span className="text-xs font-semibold text-charcoal/60">{copy.mcpReason} : </span>
+                      {t.reason}
+                    </p>
+                    <p className="mt-1 text-xs text-grey-500">
+                      {copy.mcpRequested} {fmt.format(new Date(t.requested_at))} · {copy.mcpStatus[t.status]}
+                      {t.status === "approved" && (
+                        <>
+                          {" · "}
+                          {t.issued_at ? (
+                            <>
+                              {copy.mcpIssued} {fmt.format(new Date(t.issued_at))} (<span dir="ltr" className="font-mono">{t.prefix}…</span>)
+                            </>
+                          ) : (
+                            copy.mcpNotCollected
+                          )}
+                          {t.last_used_at && ` · ${copy.mcpLastUsed} ${fmt.format(new Date(t.last_used_at))}`}
+                        </>
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    {t.status === "pending" && (
+                      <>
+                        <button type="button" disabled={pending} className={pillNeutral} onClick={() => run(() => approuverJetonMcp(t.id))}>
+                          {copy.mcpApprove}
+                        </button>
+                        <button type="button" disabled={pending} className={pillDanger} onClick={() => run(() => refuserJetonMcp(t.id))}>
+                          {copy.mcpReject}
+                        </button>
+                      </>
+                    )}
+                    {t.status === "approved" && (
+                      <button type="button" disabled={pending} className={pillDanger} onClick={() => ask(copy.mcpRevokeConfirm, () => run(() => revoquerJetonMcp(t.id)))}>
+                        {copy.mcpRevoke}
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-charcoal/70">{copy.none}</p>
+          )}
+        </section>
+      ))}
+      {dialog}
     </div>
   );
 }

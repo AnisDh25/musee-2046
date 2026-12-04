@@ -110,3 +110,30 @@ export async function enregistrerExposition(input: ExhibitInput): Promise<AdminR
   updateTag("museum");
   return done;
 }
+
+// ——— Jetons MCP personnels
+async function deciderJeton(id: number, from: string[], patch: Record<string, unknown>): Promise<AdminResult> {
+  const me = await adminForAction();
+  if (!me) return err("errAuth");
+  if (!Number.isInteger(id)) return err("errSave");
+  const { data, error } = await getAdminSupabase()
+    .from("mcp_tokens")
+    .update({ ...patch, decided_at: new Date().toISOString(), decided_by: me.user.id })
+    .eq("id", id)
+    .in("status", from)
+    .select("id");
+  return error || !data?.length ? err("errSave") : done;
+}
+
+export async function approuverJetonMcp(id: number) {
+  return deciderJeton(id, ["pending"], { status: "approved" });
+}
+
+export async function refuserJetonMcp(id: number) {
+  return deciderJeton(id, ["pending"], { status: "rejected" });
+}
+
+/** Révoque : le jeton cesse de fonctionner immédiatement (son empreinte est effacée). */
+export async function revoquerJetonMcp(id: number) {
+  return deciderJeton(id, ["pending", "approved"], { status: "revoked", token_hash: null });
+}
