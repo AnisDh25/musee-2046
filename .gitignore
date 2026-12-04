@@ -46,3 +46,4 @@ next-env.d.ts
 public/images/*.png
 public/images/*.jpg
 public/images/*.jpeg
+public/images/*.webp
