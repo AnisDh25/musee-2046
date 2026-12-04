@@ -19,6 +19,14 @@ const SUBJECTS: Record<string, string> = {
   "tour-hasards-heureux": "two old ivory dice on a linen tablecloth photographed in still-life style, warm soft light",
   "tour-sauver-la-planete": "a young green seedling growing in rich soil inside a glass sphere on a wooden table, soft daylight",
   "tour-vers-les-etoiles": "a rocket launch at dusk seen from far away, bright exhaust plume rising into a deep blue sky with first stars",
+  // Boutique
+  "boutique-hero": "the interior of an elegant small museum gift shop in Tunisia with white arches, wooden shelves of ceramics, postcards and books, warm soft light",
+  "boutique-mug": "a blue ceramic mug on a light stone table in a museum shop, soft daylight, product photograph",
+  "boutique-tote": "a natural canvas tote bag with a small brass-coloured arch printed on it, hanging on a wooden peg against a whitewashed wall, product photograph",
+  "boutique-affiche": "a large framed timeline poster leaning against a white wall in a museum shop, the poster design blurred and unreadable, soft light",
+  "boutique-porte-cles": "a small enamel keyring shaped like a studded blue Tunisian door, on a linen cloth, macro product photograph",
+  "boutique-carnet": "a linen-bound notebook and a brass pen on a wooden desk, soft window light, product photograph",
+  "boutique-zellige": "a single hand-painted Tunisian ceramic tile with a blue and ochre star pattern on a stone surface, top view, product photograph",
   // Salles
   "salle-sante": "a modern biomedical laboratory with a microscope, pipettes and glass vials on a clean bench, blue-white natural light",
   "salle-climat": "a sea turtle swimming over a healthy coral reef in clear turquoise water, sun rays from the surface",
@@ -116,7 +124,7 @@ for (const i of escapeItems) {
 }
 
 const items = [
-  ...["home-hero", "page-frise", "page-livre-or", "page-escape", "page-a-propos", "tour-hasards-heureux", "tour-sauver-la-planete", "tour-vers-les-etoiles"].map((k) => ({ file: k, label: k, key: k })),
+  ...["home-hero", "page-frise", "page-livre-or", "page-escape", "page-a-propos", "tour-hasards-heureux", "tour-sauver-la-planete", "tour-vers-les-etoiles", "boutique-hero", "boutique-mug", "boutique-tote", "boutique-affiche", "boutique-porte-cles", "boutique-carnet", "boutique-zellige"].map((k) => ({ file: k, label: k, key: k })),
   ...salles.map((s) => ({ file: `salle-${s.slug}`, label: `Salle — ${s.nom.fr}`, key: `salle-${s.slug}` })),
   ...exhibits
     .slice()

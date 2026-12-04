@@ -16,9 +16,11 @@ Un prompt tapé au hasard dans une obscure IA nous a projetés en 2046. Nous en 
 ## Stack
 Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase · Vercel (région `cdg1` Paris)
 
-## Démo Trust Casino
+## Parcours surprise — Roulette des souvenirs
 
-L’application Trust Casino est disponible dans [`trust-casino/`](trust-casino/README.md), sous forme de démonstration FastAPI autonome avec interface en français. Elle conserve ses propres instructions, configuration et documentation.
+La mécanique Casino est intégrée au musée sur [`/fr/roue`](http://localhost:3000/fr/roue) (et sa version arabe `/ar/roue`). La roue tire une salle du musée, puis un conservateur adaptatif recommande une exposition réelle à partir des souvenirs déjà restaurés. Restaurer une œuvre attribue un jeton mémoire virtuel, synchronisé avec le compteur de souvenirs du site. Aucun argent n'est en jeu. Le prototype FastAPI et les notebooks de recherche associés restent disponibles dans [`trust-casino/`](trust-casino/README.md).
+
+Après le tirage, le visiteur peut interroger le conservateur IA sur l'exposition révélée. Le serveur répond à partir de la fiche du musée, en français ou en arabe, avec l'API Gemini. Après avoir révoqué la clé partagée, ajoutez la nouvelle au fichier ignoré `.env.local` sous `GEMINI_API_KEY=…` ; `GEMINI_MODEL` est facultatif. En production, configurez ces variables dans l'hébergeur. Ne préfixez jamais la clé par `NEXT_PUBLIC_` et ne la commitez pas.
 
 ## Démarrer
 ```bash
