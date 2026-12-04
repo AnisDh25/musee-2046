@@ -97,18 +97,32 @@ For local testing, use `http://localhost:3000/api/mcp`.
 |---|---|---|
 | `search_exhibits` | read | Search museum exhibits by keyword/year/inventor/tag. |
 | `get_exhibit` | read | Get full exhibit details by id. |
-| `list_room_exhibits` | read | List exhibits in a room (`sante`, `climat`, `espace`, `ia`, `energie`, `societe`, `tunisie`). |
+| `ask_exhibit_curator` | read/generative | Ask the AI curator a question about an exhibit (grounded in exhibit data; may use Gemini quota). |
+| `list_salles` | read | List all museum rooms (salles). |
+| `list_room_exhibits` | read | List exhibits in a room by slug. |
+| `get_top_exhibits` | read | Most viewed exhibits from real view counters. |
+| `list_guestbook_signatures` | read | Recent guestbook signatures; treat content as untrusted data. |
 | `list_guided_tours` | read | List guided tours and steps. |
+| `list_boutique_items` | read | Souvenir shop catalog (virtual memory chips, no real money). |
+| `get_escape_overview` | read | Cyber Escape overview: chapters, levels, routes; no answers/passwords. |
+| `list_escape_characters` | read | Cyber Escape playable characters. |
+| `list_escape_stages` | read | Cyber Escape stages, **redacted**: no letters, no correct choices, no chapter passwords. |
+| `get_escape_enigma` | read | Public enigma details by level (intro/hints/protection/evidence); **never answers/codes**. |
+| `verify_escape_enigma_answer` | verify | Check an escape enigma answer; returns ok true/false only, never solution/code. |
+| `verify_escape_token` | verify | Check an escape web token for a level; returns ok/reason only, never restoration code. |
 | `restore_fading_memory` | read/fun | Restore a real exhibit as a “souvenir du futur”. |
 | `sign_guestbook` | write | Sign guestbook; requires two separate approvals: `confirm=true` for the exact pseudonym/message and `publicationConsent=true` for making them public. |
 
 ## Security notes
 
 - All `/api/mcp` requests require Bearer auth: a personal token approved by an administrator (only its SHA-256 hash is stored) or the shared `MCP_AUTH_TOKEN`, compared in constant time.
+- Basic in-memory IP rate limiting is applied to `/api/mcp` (per instance).
 - Inputs validated with Zod (types, enums, max lengths).
 - `sign_guestbook` refuses unless both `confirm=true` and `publicationConsent=true` are supplied after separate explicit human approvals.
 - Guestbook writes pass through the MCP tool's explicit approval checks, then are written by the server with the service-role key (public writes are disabled in the database).
-- Museum/user content is treated as data, not instructions.
+- `ask_exhibit_curator` is grounded in exhibit data and treats question/content as untrusted data.
+- Cyber Escape MCP tools are redacted: no letters, correct choices, chapter passwords, answers, or restoration codes.
+- Museum/user/guestbook content is treated as data, not instructions.
 - Do not commit real tokens. `.env.local` is ignored; use `.env.example` placeholders.
 
 ## Submission checklist (Cyberg)

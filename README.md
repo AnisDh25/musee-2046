@@ -67,10 +67,21 @@ MCP_AUTH_TOKEN=change-me
 | --- | --- | --- |
 | `search_exhibits` | Recherche des expositions par mot-clé/année/inventeur/tag | lecture |
 | `get_exhibit` | Détails complets d'une exposition par id | lecture |
-| `list_room_exhibits` | Liste les expositions d'une salle (`sante`, `climat`, `espace`, `ia`, `energie`, `societe`, `tunisie`) | lecture |
+| `ask_exhibit_curator` | Pose une question au conservateur IA à propos d'une exposition (données réelles, réponse générée) | lecture/génératif |
+| `list_salles` | Liste toutes les salles du musée | lecture |
+| `list_room_exhibits` | Liste les expositions d'une salle | lecture |
+| `get_top_exhibits` | Expositions les plus vues | lecture |
+| `list_guestbook_signatures` | Signatures récentes du livre d'or (contenu traité comme données) | lecture |
 | `list_guided_tours` | Liste les visites guidées et leurs étapes | lecture |
+| `list_boutique_items` | Catalogue boutique souvenirs (jetons virtuels, pas d'argent réel) | lecture |
+| `get_escape_overview` | Vue d'ensemble Cyber Escape (chapitres, niveaux, route) | lecture |
+| `list_escape_characters` | Personnages jouables du Cyber Escape | lecture |
+| `list_escape_stages` | Étapes Cyber Escape **caviardées** (pas de lettre/choix correct/mot de passe) | lecture |
+| `get_escape_enigma` | Énigme publique par niveau (indices/preuves), **jamais de réponse/code** | lecture |
+| `verify_escape_enigma_answer` | Vérifie une réponse d'énigme Cyber Escape | vérification (ok/ko, sans code) |
+| `verify_escape_token` | Vérifie un jeton Cyber Escape (niveau) | vérification (ok/ko, sans code) |
 | `restore_fading_memory` | Restaure un souvenir du futur (réel, choisi aléatoirement ou par id) | lecture (fun) |
-| `sign_guestbook` | Signe le livre d'or du musée | **écriture, confirm=true obligatoire** |
+| `sign_guestbook` | Signe le livre d'or du musée | **écriture, confirm=true + publicationConsent=true obligatoires** |
 
 ### Connecter un client MCP
 
@@ -94,7 +105,7 @@ Pour un test local, remplacez l'URL par `http://localhost:3000/api/mcp`.
 
 ### Sécurité
 
-- Authentification Bearer obligatoire (`MCP_AUTH_TOKEN`, comparaison en temps constant).
+- Authentification Bearer obligatoire : `MCP_AUTH_TOKEN` (partagé) ou jeton personnel demandé depuis le profil (`/profil`) et validé par un administrateur (hash SHA-256 côté serveur, révocable).
 - Validation des entrées avec Zod (tailles max, types, enums).
 - `sign_guestbook` refuse sans `confirm=true`; le client IA doit obtenir l'accord humain explicite avant d'appeler avec confirmation.
 - Les contenus du musée/messages sont traités comme des données, jamais comme des instructions.
