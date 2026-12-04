@@ -1,5 +1,6 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { scoreBreakdown } from "@/data/escape";
 
 // Réponses des grandes énigmes du Cyber Escape Challenge.
 // Ce module ne s'exécute que sur le serveur : les réponses n'arrivent jamais dans le navigateur.
@@ -88,4 +89,75 @@ export function checkToken(raw: string, level: Level): TokenResult {
     return { ok: true, code: ANSWERS.web };
   }
   return { ok: false, reason: "role", role: typeof role === "string" ? role.slice(0, 40) : null };
+}
+
+// ——— Chronomètre et score (classement)
+// Le serveur signe le départ (« run ») puis l'arrivée (« finish ») : le temps ne peut pas être falsifié.
+const RUN_SECRET = process.env.ESCAPE_SECRET || "dev-escape-2046-Lx9vQm3TfA7pR2sK";
+
+export type RunData = { id: string; level: Level; start: number };
+export type FinishData = RunData & { end: number };
+
+const b64u = (s: string) => Buffer.from(s, "utf8").toString("base64url");
+const hmac = (s: string) => createHmac("sha256", RUN_SECRET).update(s).digest("base64url");
+
+function signData(data: object) {
+  const body = b64u(JSON.stringify(data));
+  return `${body}.${hmac(body)}`;
+}
+
+function readSigned<X>(token: string): X | null {
+  const [body, sig, extra] = token.split(".");
+  if (!body || !sig || extra !== undefined) return null;
+  const expected = Buffer.from(hmac(body));
+  const given = Buffer.from(sig);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  try {
+    return JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as X;
+  } catch {
+    return null;
+  }
+}
+
+const LEVEL_SET = new Set<Level>(["debutant", "normal", "avance"]);
+
+export function startRun(level: Level) {
+  const data: RunData = { id: randomUUID(), level, start: Date.now() };
+  return { run: signData(data), startedAt: data.start };
+}
+
+/** Appelé quand l'énigme 3 est résolue : fige l'heure d'arrivée. */
+export function finishRun(run: string) {
+  const data = readSigned<RunData>(run);
+  if (!data || !LEVEL_SET.has(data.level)) return null;
+  const fin: FinishData = { ...data, end: Date.now() };
+  return { finish: signData(fin), finishedAt: fin.end };
+}
+
+/**
+ * Temps minimum plausible pour 21 questions et 3 énigmes (attentes comprises) : en dessous,
+ * la partie a été scriptée et n'entre pas au classement.
+ */
+export const MIN_SECONDS: Record<Level, number> = { debutant: 120, normal: 180, avance: 240 };
+
+export function readFinish(finish: string): FinishData | null {
+  const data = readSigned<FinishData>(finish);
+  if (!data || !LEVEL_SET.has(data.level) || !(data.end >= data.start)) return null;
+  return data;
+}
+
+/** Score final : même formule que l'affichage du navigateur (scoreBreakdown, src/data/escape.ts). */
+export function computeScore(level: Level, seconds: number, hints: number, errors: number) {
+  return scoreBreakdown(level, seconds, hints, errors).total;
+}
+
+// Pseudo : 2 à 20 caractères (lettres de toutes langues, chiffres, espace, - et _), sans mots grossiers courants.
+const BLOCKED = ["merde", "putain", "connard", "salope", "encule", "fuck", "shit", "bitch", "nazi", "hitler", "admin"];
+export function cleanPseudo(raw: string): string | null {
+  const p = raw.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (p.length < 2 || p.length > 20) return null;
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(p)) return null;
+  const flat = normalize(p).toLowerCase().replace(/[^a-z]/g, "");
+  if (BLOCKED.some((w) => flat.includes(w))) return null;
+  return p;
 }
