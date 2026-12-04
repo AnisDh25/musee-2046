@@ -11,6 +11,7 @@ const Body = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("token"),
     token: z.string().max(2000),
+    level: z.enum(["debutant", "normal", "avance"]),
   }),
 ]);
 
@@ -23,5 +24,5 @@ export async function POST(request: Request) {
 
   const body = parsed.data;
   if (body.kind === "answer") return json({ ok: checkAnswer(body.enigma, body.answer) });
-  return json(checkToken(body.token));
+  return json(checkToken(body.token, body.level));
 }

@@ -2,6 +2,7 @@
 // Usage : npx tsx scripts/image-prompts.ts
 import { writeFileSync, existsSync } from "node:fs";
 import { exhibits, salles } from "../src/data/museum";
+import { stages } from "../src/data/escape";
 
 const STYLE =
   "Photorealistic editorial photograph for a premium contemporary museum, natural soft light, real materials and textures, calm and restrained colour palette, shallow depth of field, shot on a full-frame camera with a 35mm lens, 16:9 landscape. No text, no letters, no numbers, no logos, no watermark, no identifiable real person's face, not an illustration, not 3D render, not sci-fi poster.";
@@ -69,6 +70,51 @@ const SUBJECTS: Record<string, string> = {
   "tunisat-2045": "a ground station antenna in the Tunisian desert under a starry night sky with satellite trails",
 };
 
+// Cyber Escape Challenge : photos-souvenirs des 24 étapes (niveaux Normal et Avancé) + fond de la page du jeu.
+const ESCAPE_STYLE =
+  "Photorealistic travel photograph of Tunisia, wide 16:9 landscape, golden hour or blue hour light, rich warm colors with a hint of deep night-blue sky and moon-gold highlights, sharp detail, natural composition. No text, no letters, no logos, no watermark, no recognizable faces (people only as small distant silhouettes, if any).";
+
+const ESCAPE_SUBJECTS: Record<string, string> = {
+  tataouine: "the multi-storey ksar granaries (ghorfas) of Ksar Ouled Soltane near Tataouine, earthen vaulted rooms stacked around a courtyard",
+  medenine: "the island of Djerba: a white-domed traditional menzel house and palm trees by the turquoise sea",
+  gabes: "the maritime oasis of Gabes where a dense palm grove meets the Mediterranean shore",
+  kebili: "the golden Sahara dunes at Douz with a camel caravan as small silhouettes at sunset",
+  tozeur: "the palm grove oasis of Tozeur with traditional yellow-brick architecture and geometric brick patterns",
+  gafsa: "the ancient Roman pools of Gafsa, clear green water in stone basins surrounded by old walls",
+  "sidi-bouzid": "endless rows of olive trees in the plains of Sidi Bouzid under a vast sky",
+  sfax: "the walled medina of Sfax with its crenellated ramparts and a busy gate at dusk",
+  mahdia: "the Skifa Kahla, the massive dark stone gate of the old city of Mahdia",
+  monastir: "the Ribat of Monastir, a sand-colored fortress with a round watchtower by the sea",
+  sousse: "the white medina of Sousse with the ribat tower and the Great Mosque walls",
+  kairouan: "the courtyard and square minaret of the Great Mosque of Kairouan, marble paving, arcades",
+  kasserine: "the Roman temples (Capitol) of Sbeitla, three temples facing a forum",
+  siliana: "the Roman ruins of Makthar (Mactaris) on a green plateau, triumphal arch and columns",
+  "le-kef": "the Kasbah fortress of Le Kef perched on a rocky hill above the town",
+  jendouba: "the underground Roman villas of Bulla Regia with intact floor mosaics seen from above",
+  beja: "the Roman Capitol and theater of Dougga on a hillside of olive trees",
+  zaghouan: "the Roman Temple of Waters (Nymphaeum) of Zaghouan with its semicircular colonnade under the mountain",
+  nabeul: "colorful hand-painted Nabeul pottery and ceramics displayed in a sunlit workshop",
+  "ben-arous": "the twin-peaked Boukornine mountain overlooking the Gulf of Tunis",
+  tunis: "the Zitouna Mosque minaret rising above the covered souks of the medina of Tunis",
+  manouba: "an old Beylical palace with arcades and a garden of roses in La Manouba",
+  ariana: "a garden full of blooming pink roses of Ariana, with a white Tunisian house in the background",
+  bizerte: "the Old Port of Bizerte with colorful fishing boats, the kasbah walls and reflections in the water",
+};
+
+const escapeItems = [
+  ...stages.map((st) => ({
+    file: `escape-${st.slug}`,
+    label: `Cyber Escape — étape ${st.id} · ${st.governorate.fr} (${st.place.fr})`,
+    key: st.slug,
+  })),
+];
+for (const i of escapeItems) {
+  if (!ESCAPE_SUBJECTS[i.key]) {
+    console.error("Sujet manquant (Cyber Escape) :", i.key);
+    process.exit(1);
+  }
+}
+
 const items = [
   ...["home-hero", "page-frise", "page-livre-or", "page-escape", "page-a-propos", "tour-hasards-heureux", "tour-sauver-la-planete", "tour-vers-les-etoiles"].map((k) => ({ file: k, label: k, key: k })),
   ...salles.map((s) => ({ file: `salle-${s.slug}`, label: `Salle — ${s.nom.fr}`, key: `salle-${s.slug}` })),
@@ -85,10 +131,14 @@ if (missing.length) {
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-const rows = items
+const all = [
+  ...items.map((i) => ({ ...i, prompt: `${SUBJECTS[i.key]}. ${STYLE}` })),
+  ...escapeItems.map((i) => ({ ...i, prompt: `${ESCAPE_SUBJECTS[i.key]}. ${ESCAPE_STYLE}` })),
+];
+const rows = all
   .map((i, n) => {
-    const prompt = `${SUBJECTS[i.key]}. ${STYLE}`;
-    const done = existsSync(`public/images/${i.file}.png`) || existsSync(`public/images/${i.file}.jpg`);
+    const prompt = i.prompt;
+    const done = ["png", "jpg", "jpeg", "webp"].some((x) => existsSync(`public/images/${i.file}.${x}`)) || existsSync(`public/images/opt/${i.file}.webp`);
     return `<li class="${done ? "done" : ""}">
   <div class="head"><span class="n">${n + 1}</span><strong>${esc(i.label)}</strong>
   <code>public/images/${i.file}.png</code>${done ? '<span class="ok">✓ fait</span>' : ""}</div>
@@ -113,7 +163,7 @@ textarea{width:100%;box-sizing:border-box;margin-top:10px;background:#0b1630;col
 button.name{background:transparent;color:#f6c945;border:1px solid #f6c945}button.copied{background:#5be3a4}
 .steps{background:#13224a;border-radius:16px;padding:12px 20px}a{color:#f6c945}
 </style></head><body><main>
-<h1>Images à générer (${items.length})</h1>
+<h1>Images à générer (${all.length})</h1>
 <div class="steps"><ol style="list-style:decimal;display:block;padding-left:18px">
 <li>Ouvrez <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a> dans un autre onglet.</li>
 <li>Cliquez « Copier le prompt », collez-le dans Gemini (<kbd>Ctrl+V</kbd>), envoyez.</li>
@@ -128,4 +178,4 @@ const o=b.textContent;b.textContent="✓ Copié";b.classList.add("copied");setTi
 
 writeFileSync("docs/images-a-generer.html", html);
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(items.map((i) => [i.file, `${SUBJECTS[i.key]}. ${STYLE}`])));
-console.log(`✓ docs/images-a-generer.html (${items.length} prompts)`);
+console.log(`✓ docs/images-a-generer.html (${all.length} prompts, dont ${escapeItems.length} pour le Cyber Escape)`);

@@ -1,0 +1,27 @@
+# Paths are relative to the repository root. Raw source files are read-only.
+data:
+  olist_raw: ML/data/raw/olist
+  ieee_cis_raw: ML/data/raw/ieee_cis
+  processed: ML/data/processed
+  reports: ML/reports
+  artifacts: ML/artifacts
+
+models:
+  olist_delivery:
+    expected_version: olist-delivery-logistic-v0.1
+    status: RESEARCH_ONLY_NOT_PRODUCTION_READY
+    application_inference_enabled: false
+    score_interpretation: uncalibrated late-delivery research score
+  ieee_cis_fraud:
+    expected_version: ieee-cis-fraud-xgboost-v0.1
+    status: RESEARCH_ONLY_NOT_PRODUCTION_READY
+    application_inference_enabled: false
+    score_interpretation: uncalibrated IEEE-CIS research score
+  olist_price_anomaly:
+    expected_version: olist-price-iforest-v0.1
+    status: RESEARCH_ONLY_NOT_PRODUCTION_READY
+    application_inference_enabled: false
+    score_interpretation: Isolation Forest anomaly score; not fraud probability
+
+# No defaults or fabricated values are provided for unmapped application fields.
+application_feature_mapping: unavailable

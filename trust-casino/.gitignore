@@ -1,0 +1,10 @@
+# Trust Casino raw and generated ML data
+ML/data/raw/
+ML/data/processed/
+ML/artifacts/
+.ipynb_checkpoints/
+.venv/
+.env
+.local/
+__pycache__/
+*.py[cod]

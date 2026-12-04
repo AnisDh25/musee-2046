@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111714">
+  <title>TRUST CASINO — La confiance se mérite. Pas d’argent en jeu.</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/js/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <a class="brand" href="#lobby" data-page-link="lobby" aria-label="Accueil Trust Casino">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span><strong>TRUST</strong><small>CASINO</small></span>
+      </a>
+      <div class="side-caption">TABLE PRIVÉE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page-link="lobby"><span>♢</span> Salon</button>
+        <button class="nav-item" data-page-link="investigation"><span>◈</span> Enquête</button>
+        <button class="nav-item" data-page-link="roulette"><span>◉</span> Roulette des risques</button>
+        <button class="nav-item" data-page-link="dealer"><span>✧</span> Croupier IA</button>
+        <button class="nav-item" data-page-link="chips"><span>◌</span> Mes jetons</button>
+        <button class="nav-item" data-page-link="achievements"><span>☆</span> Succès</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="chip-mini"><span class="chip-icon">T</span><span><small>JETONS CONFIANCE</small><strong id="sidebar-balance">—</strong></span></div>
+        <div class="safe-note"><span class="safe-dot"></span> Jetons virtuels uniquement<br><small>Sans valeur monétaire</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>TRUST CASINO</span><b>/</b><span id="current-section">SALON</span></div>
+        <div class="top-actions">
+          <span class="level-pill">NIVEAU <strong id="player-level">—</strong></span>
+          <button class="icon-button" id="refresh-button" aria-label="Actualiser le tableau de bord" title="Actualiser">↻</button>
+          <button class="profile-button" id="identity-button" type="button"><span class="avatar">R</span><span id="identity-label">Connexion locale</span></button>
+        </div>
+      </header>
+
+      <div id="global-message" class="notice hidden" role="status" aria-live="polite"></div>
+
+      <section class="page active" id="page-lobby" aria-labelledby="lobby-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> LA SALLE DES ENQUÊTES</p>
+            <h1 id="lobby-title">La confiance se mérite.<br><em>Les preuves font la différence.</em></h1>
+            <p class="hero-subtitle">Examinez les éléments d’une transaction. La décision reste entre les mains du processus de sécurité existant.</p>
+            <button class="button button-gold" data-page-link="investigation">Ouvrir la salle d’enquête <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="hero-emblem" aria-hidden="true"><div class="emblem-ring"><span>TC</span></div><span class="emblem-caption">FONDÉ SUR LES PREUVES</span></div>
+        </div>
+        <div class="safety-strip"><span class="shield">✓</span><div><strong>La roulette ne détermine jamais le risque.</strong><span>Elle propose un thème d’enquête. Seul le processus de transaction existant peut prendre une décision financière.</span></div><span class="strip-tag">LA SÉCURITÉ D’ABORD</span></div>
+        <div class="section-heading"><div><p class="eyebrow">VOTRE TABLE</p><h2>Vue d’ensemble</h2></div><button class="text-button" data-page-link="chips">Voir le registre <span>→</span></button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">JETONS CONFIANCE</span><strong id="stat-chips">—</strong><small>Virtuels, gratuits et incessibles.</small></article>
+          <article class="stat-card"><span class="stat-label">ENQUÊTES EN COURS</span><strong id="stat-active">—</strong><small>Examens fondés sur des preuves</small></article>
+          <article class="stat-card"><span class="stat-label">TERMINÉES</span><strong id="stat-completed">—</strong><small>Enquêtes clôturées</small></article>
+          <article class="stat-card"><span class="stat-label">SUCCÈS</span><strong id="stat-achievements">—</strong><small>Débloqués après validation</small></article>
+        </div>
+        <div class="section-heading compact"><div><p class="eyebrow">TRANSACTIONS DISPONIBLES</p><h2>Choisir une enquête</h2></div><span class="small-status" id="transaction-status">Vérification de la source…</span></div>
+        <div id="transaction-list" class="transaction-grid"><div class="loading-card">Vérification de la source de transactions…</div></div>
+        <div class="section-heading compact"><div><p class="eyebrow">ACTIVITÉ RÉCENTE</p><h2>Historique des enquêtes</h2></div></div>
+        <div id="recent-investigations" class="history-list"><div class="empty-inline">L’historique de vos enquêtes apparaîtra ici.</div></div>
+      </section>
+
+      <section class="page" id="page-investigation" aria-labelledby="investigation-title">
+        <div class="page-intro"><p class="eyebrow">TABLE DES PREUVES</p><h1 id="investigation-title">Salle d’enquête</h1><p>Examinez les éléments disponibles. « À déterminer » signifie qu’il manque des preuves, pas que le risque est faible.</p></div>
+        <div id="investigation-empty" class="empty-panel"><span class="empty-icon">◈</span><h2>Aucune enquête en cours</h2><p>Choisissez une transaction dans le salon. Une source de transactions autorisée est nécessaire pour ouvrir une enquête.</p><button class="button button-outline" data-page-link="lobby">Retour au salon</button></div>
+        <div id="investigation-content" class="hidden">
+          <div class="case-header"><div><span class="case-label">RÉFÉRENCE DU DOSSIER</span><strong id="case-reference">—</strong></div><span id="case-status" class="status-badge">—</span></div>
+          <div class="investigation-layout"><div><div class="section-heading compact"><div><p class="eyebrow">CONCLUSIONS ÉTAYÉES</p><h2>Cartes de risque</h2></div></div><div id="risk-cards" class="risk-card-grid"></div><div class="button-row"><button class="button button-outline" id="analysis-button" disabled>Lancer les modèles de recherche compatibles</button><span class="helper-text">Les modèles des notebooks exigent des données Olist ou IEEE-CIS explicitement identifiées et conformes à leur schéma. Leurs scores ne fixent pas le risque et ne décident pas d’une transaction.</span></div><div id="analysis-results" class="history-list" aria-live="polite"></div><div class="button-row"><button class="button button-outline" id="complete-button">Terminer l’examen des preuves</button><span class="helper-text">Examinez les quatre cartes. Cela n’approuve ni ne rejette la transaction.</span></div></div>
+            <aside class="side-panel"><p class="eyebrow">OUTILS DU DOSSIER</p><h3>Roulette des risques</h3><p>Choisissez un thème d’enquête facultatif. La roue ne modifie aucun score.</p><button class="button button-green" id="spin-shortcut">Lancer la roue <span>→</span></button><hr><h3>Croupier IA</h3><p>Le croupier explique uniquement les preuves reliées au dossier. Sans fournisseur, aucune réponse n’est inventée.</p><button class="text-button" data-page-link="dealer">Ouvrir le croupier <span>→</span></button></aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-roulette" aria-labelledby="roulette-title">
+        <div class="page-intro centered"><p class="eyebrow">UN THÈME, JAMAIS UN VERDICT</p><h1 id="roulette-title">Roulette des risques</h1><p>Le serveur propose un axe d’enquête facultatif. Le risque et la décision de transaction ne changent pas.</p></div>
+        <div class="roulette-layout">
+          <div class="wheel-wrap"><div class="wheel-pointer" aria-hidden="true"></div><div class="roulette-wheel" id="roulette-wheel" role="img" aria-label="Catégories de la roulette des risques"><span class="wheel-label label-1">FIABILITÉ<br>VENDEUR</span><span class="wheel-label label-2">ENQUÊTE<br>PRIX</span><span class="wheel-label label-3">RISQUE<br>LIVRAISON</span><span class="wheel-label label-4">AUTHENTICITÉ<br>PRODUIT</span><span class="wheel-label label-5">SÉCURITÉ<br>PAIEMENT</span><span class="wheel-label label-6">RISQUE<br>CACHÉ</span><span class="wheel-label label-7">ENQUÊTE<br>JACKPOT</span><div class="wheel-hub">TC</div></div></div>
+          <div class="roulette-panel"><p class="eyebrow">LA ROUE DU CROUPIER</p><h2>Suivez votre curiosité<br><em>pour choisir la suite.</em></h2><p id="roulette-help">Ouvrez d’abord une enquête. Chaque lancer est enregistré et protégé contre les doublons.</p><button class="button button-gold" id="spin-button" disabled>Lancer la roulette</button><div id="roulette-result" class="roulette-result hidden" role="status" aria-live="polite"></div><small class="muted">Tirage côté serveur · configuration v1 · aucun effet sur le risque</small></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-dealer" aria-labelledby="dealer-title">
+        <div class="page-intro"><p class="eyebrow">PREUVES STRUCTURÉES UNIQUEMENT</p><h1 id="dealer-title">Le croupier IA</h1><p>Demandez une explication fondée sur les éléments du dossier. Le croupier ne peut pas autoriser une transaction financière.</p></div>
+        <div class="dealer-shell"><div class="dealer-header"><div class="dealer-avatar">D</div><div><strong>Le croupier</strong><small id="dealer-provider">Vérification du fournisseur</small></div><span class="online-dot" id="dealer-dot"></span></div><div class="dealer-disclaimer">Les réponses doivent citer les éléments du dossier. Les preuves manquantes restent « À déterminer ».</div><div class="dealer-chat" id="dealer-chat" aria-live="polite"><div class="dealer-message"><strong>Croupier</strong><p>Je peux expliquer les éléments reliés à une enquête. Si les preuves ou le modèle sont indisponibles, je vous le dirai clairement.</p></div></div><form id="dealer-form" class="dealer-form"><label class="sr-only" for="dealer-input">Votre question au croupier</label><input id="dealer-input" name="message" maxlength="2000" placeholder="Sélectionnez une enquête pour commencer…" disabled><button class="button button-green" type="submit" disabled>Envoyer</button></form><p id="dealer-status" class="helper-text">Une enquête et un fournisseur de croupier fondé sur les preuves sont requis.</p></div>
+      </section>
+
+      <section class="page" id="page-chips" aria-labelledby="chips-title">
+        <div class="page-intro"><p class="eyebrow">RÉCOMPENSES VIRTUELLES</p><h1 id="chips-title">Mes jetons Confiance</h1><p>Gagnés en apprenant et en examinant des preuves. Ils n’ont aucune valeur monétaire, ne se transfèrent pas et n’influencent aucune transaction financière.</p></div>
+        <div class="balance-card"><span class="chip-icon large">T</span><div><small>SOLDE ACTUEL</small><strong id="ledger-balance">—</strong></div><span class="balance-label">CALCULÉ PAR REGISTRE</span></div>
+        <div class="table-shell"><table><thead><tr><th>Activité</th><th>Motif</th><th>Variation</th><th>Date</th></tr></thead><tbody id="ledger-rows"><tr><td colspan="4" class="empty-cell">Aucune récompense pour le moment.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="page" id="page-achievements" aria-labelledby="achievements-title">
+        <div class="page-intro"><p class="eyebrow">PROGRESSION</p><h1 id="achievements-title">Succès</h1><p>La progression dépend d’actions validées par le serveur, jamais d’une animation côté client.</p></div>
+        <div class="achievement-grid" id="achievement-grid"><div class="loading-card">Chargement des succès…</div></div>
+      </section>
+
+      <footer class="footer"><span>TRUST CASINO <i>·</i> Les preuves avant le hasard.</span><span>Les modèles de recherche ne prennent pas de décisions réelles.</span></footer>
+    </main>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
