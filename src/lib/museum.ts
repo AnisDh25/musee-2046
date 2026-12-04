@@ -107,17 +107,18 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
   return memLivre.slice(0, limit);
 }
 
-/** Signature : anonyme (clé publique), ou liée au compte via `account.client` (clé service, côté serveur uniquement). */
+/** Signature écrite avec la clé service, côté serveur uniquement : liée au compte (session vérifiée)
+ *  ou `userId: null` pour une source serveur de confiance (serveur MCP protégé par jeton). */
 export async function signerLivreOr(
   pseudo: string,
   message: string,
-  privacyPolicyVersion = "1.0",
-  account?: { userId: string; client: SupabaseClient },
+  privacyPolicyVersion: string,
+  account: { userId: string | null; client: SupabaseClient },
 ): Promise<boolean> {
-  const db = account?.client ?? getSupabase();
-  if (db) {
+  if (getSupabase()) {
+    const db = account.client;
     const { error } = await db.from("livre_or").insert({
-      ...(account ? { user_id: account.userId } : {}),
+      user_id: account.userId,
       pseudo,
       message,
       publication_consent: true,
@@ -127,7 +128,7 @@ export async function signerLivreOr(
     // Tant que la migration 202612040001_privacy_controls n'est pas appliquée, les colonnes
     // de consentement n'existent pas (42703 / PGRST204) : on enregistre sans elles.
     if (error && (error.code === "42703" || error.code === "PGRST204")) {
-      const retry = await db.from("livre_or").insert({ pseudo, message });
+      const retry = await db.from("livre_or").insert({ user_id: account.userId, pseudo, message });
       return !retry.error;
     }
     return !error;

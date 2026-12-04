@@ -26,7 +26,7 @@ export default async function BoutiquePage({ params }: PageProps<"/[lang]/boutiq
       >
         <BoutiqueBalance copy={t.boutique} />
       </PageHeader>
-      <Boutique lang={lang} copy={t.boutique} />
+      <Boutique lang={lang} copy={t.boutique} account={t.compte} />
     </>
   );
 }

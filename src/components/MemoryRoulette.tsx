@@ -5,7 +5,11 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEv
 import type { Exhibit, Locale, Salle } from "@/data/museum";
 import { markRestored, RESTORED_EVENT } from "@/components/memory-store";
 import { imageFor } from "@/data/images";
+import type { Dict } from "@/i18n/dict";
+import { useAccount } from "@/lib/use-account";
+import { LoginRequired } from "./auth/LoginRequired";
 import {
+  canEarnChips,
   emptyMemoryChipProfile,
   getMemoryChipSnapshot,
   parseMemoryChipProfile,
@@ -53,8 +57,10 @@ export function MemoryRoulette({
   rooms,
   exhibits,
   copy,
+  account: accountCopy,
 }: {
   lang: Locale;
+  account: Dict["compte"];
   rooms: Salle[];
   exhibits: Exhibit[];
   copy: {
@@ -98,6 +104,7 @@ export function MemoryRoulette({
     return: string;
   };
 }) {
+  const account = useAccount();
   const profileSnapshot = useSyncExternalStore(subscribeMemoryChipProfile, getMemoryChipSnapshot, () => EMPTY_PROFILE_SNAPSHOT);
   const restoredSnapshot = useSyncExternalStore(subscribeRestored, getRestoredSnapshot, () => "[]");
   const profile: MemoryChipProfile = useMemo(() => parseMemoryChipProfile(profileSnapshot), [profileSnapshot]);
@@ -184,7 +191,7 @@ export function MemoryRoulette({
   }
 
   function restore(exhibit: Exhibit) {
-    if (profile.claimedIds.includes(exhibit.id)) return;
+    if (!canEarnChips() || profile.claimedIds.includes(exhibit.id)) return;
     markRestored(exhibit.id);
     const nextProfile: MemoryChipProfile = {
       ...profile,
@@ -331,15 +338,20 @@ export function MemoryRoulette({
                   <h3 className="mt-2 font-display text-2xl font-semibold text-charcoal">{pick.exhibit.titre[lang]}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-charcoal/75">{pick.exhibit.resume[lang]}</p>
                   <p className="mt-3 text-xs font-medium text-grey-500">{pick.exhibit.futur ? copy.future : copy.historical}</p>
+                  {account.status === "guest" && !rewarded && (
+                    <LoginRequired lang={lang} copy={accountCopy} message={accountCopy.loginToEarn} className="mt-5" />
+                  )}
                   <div className="mt-5 flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() => restore(pick.exhibit)}
-                      disabled={rewarded}
-                      className="inline-flex min-h-10 items-center justify-center rounded-full bg-brass-500 px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-[#c7ad7d] disabled:cursor-default disabled:bg-stone-200 disabled:text-charcoal"
-                    >
-                      {rewarded ? copy.alreadyRewarded : copy.restore}
-                    </button>
+                    {(account.status === "user" || rewarded) && (
+                      <button
+                        type="button"
+                        onClick={() => restore(pick.exhibit)}
+                        disabled={rewarded}
+                        className="inline-flex min-h-10 items-center justify-center rounded-full bg-brass-500 px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-[#c7ad7d] disabled:cursor-default disabled:bg-stone-200 disabled:text-charcoal"
+                      >
+                        {rewarded ? copy.alreadyRewarded : copy.restore}
+                      </button>
+                    )}
                     <Link href={`/${lang}/expo/${pick.exhibit.id}`} className="inline-flex min-h-10 items-center justify-center rounded-full border border-navy-900 px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-white">
                       {copy.explore}
                     </Link>

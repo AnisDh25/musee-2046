@@ -67,8 +67,16 @@ export function saveMemoryChipProfile(profile: MemoryChipProfile) {
   } catch {}
 }
 
-/** Award one virtual memory chip per distinct Cyber Escape stage. */
+// Les jetons ne se gagnent qu'avec un compte (état fourni par useAccount).
+let chipAccount = false;
+export function setChipAccount(loggedIn: boolean) {
+  chipAccount = loggedIn;
+}
+export const canEarnChips = () => chipAccount;
+
+/** Award one virtual memory chip per distinct Cyber Escape stage (logged-in visitors only). */
 export function awardEscapeStages(stageIds: number[]) {
+  if (!chipAccount) return 0;
   const profile = parseMemoryChipProfile(getMemoryChipSnapshot());
   const claimed = new Set(profile.claimedEscapeStages);
   const newlyClaimed = [...new Set(stageIds.filter((id) => Number.isInteger(id) && id > 0))].filter((id) => !claimed.has(id));

@@ -10,7 +10,7 @@ export async function enregistrerVue(exhibitId: string) {
   await addVue(exhibitId);
 }
 
-export type LivreState = { status: "idle" | "ok" | "error" | "consent" };
+export type LivreState = { status: "idle" | "ok" | "error" | "consent" | "auth" };
 
 export async function signer(_prev: LivreState, form: FormData): Promise<LivreState> {
   const pseudo = String(form.get("pseudo") ?? "").trim();
@@ -19,13 +19,10 @@ export async function signer(_prev: LivreState, form: FormData): Promise<LivreSt
   const publicationConsent = form.get("publicationConsent") === "on";
   if (!publicationConsent) return { status: "consent" };
   if (!pseudo || pseudo.length > 40 || !message || message.length > 500) return { status: "error" };
+  // Signer le livre d'or exige un compte.
   const session = await userForAction();
-  const ok = await signerLivreOr(
-    pseudo,
-    message,
-    "1.0",
-    session ? { userId: session.user.id, client: getAdminSupabase() } : undefined,
-  );
+  if (!session) return { status: "auth" };
+  const ok = await signerLivreOr(pseudo, message, "1.0", { userId: session.user.id, client: getAdminSupabase() });
   if (ok) revalidatePath(`/${lang}/livre-or`);
   return { status: ok ? "ok" : "error" };
 }
