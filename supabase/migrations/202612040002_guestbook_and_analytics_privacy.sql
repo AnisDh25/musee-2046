@@ -13,9 +13,6 @@ alter table public.vues enable row level security;
 drop policy if exists "lecture publique" on public.livre_or;
 drop policy if exists "signature publique" on public.livre_or;
 drop policy if exists "lecture publique consentie" on public.livre_or;
-create policy "lecture publique consentie" on public.livre_or
-  for select to anon, authenticated
-  using (publication_consent = true);
 
 -- Public roles cannot query or write the base table. The filtered view exposes only
 -- entries with publication consent and only the fields displayed by the guestbook.
@@ -38,7 +35,7 @@ drop policy if exists "vue publique" on public.vues;
 create policy "vue publique" on public.vues
   for insert to anon, authenticated with check (true);
 
-revoke select on public.vues from anon, authenticated;
+revoke all privileges on table public.vues from public, anon, authenticated;
 grant insert (exhibit_id) on public.vues to anon, authenticated;
 grant select on public.top_vues to anon, authenticated;
 alter view public.top_vues reset (security_invoker);
