@@ -5,22 +5,18 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import type { Exhibit, Locale, Salle } from "@/data/museum";
 import { markRestored, RESTORED_EVENT } from "@/components/memory-store";
 import { imageFor } from "@/data/images";
-
-const PROFILE_KEY = "musee2046-memory-roulette";
-const PROFILE_EVENT = "musee2046:memory-roulette";
-
-type Profile = {
-  chips: number;
-  picks: number;
-  claimedIds: string[];
-  lastRoom: string | null;
-  lastExhibit: string | null;
-};
+import {
+  emptyMemoryChipProfile,
+  getMemoryChipSnapshot,
+  parseMemoryChipProfile,
+  saveMemoryChipProfile,
+  subscribeMemoryChipProfile,
+  type MemoryChipProfile,
+} from "@/lib/memory-chips";
 
 type Pick = { room: Salle; exhibit: Exhibit; reason: "first" | "related" | "room" | "novelty" };
 
-const EMPTY_PROFILE: Profile = { chips: 0, picks: 0, claimedIds: [], lastRoom: null, lastExhibit: null };
-const EMPTY_PROFILE_SNAPSHOT = JSON.stringify(EMPTY_PROFILE);
+const EMPTY_PROFILE_SNAPSHOT = JSON.stringify(emptyMemoryChipProfile());
 
 function randomIndex(length: number) {
   if (length < 2) return 0;
@@ -28,49 +24,6 @@ function randomIndex(length: number) {
   const values = new Uint32Array(1);
   globalThis.crypto.getRandomValues(values);
   return values[0] % length;
-}
-
-function getProfileSnapshot() {
-  try {
-    return localStorage.getItem(PROFILE_KEY) ?? EMPTY_PROFILE_SNAPSHOT;
-  } catch {
-    return EMPTY_PROFILE_SNAPSHOT;
-  }
-}
-
-function parseProfile(snapshot: string): Profile {
-  try {
-    const value = JSON.parse(snapshot) as Partial<Profile> | null;
-    if (!value || !Array.isArray(value.claimedIds)) return EMPTY_PROFILE;
-    return {
-      chips: Number.isFinite(value.chips) ? Math.max(0, Number(value.chips)) : 0,
-      picks: Number.isFinite(value.picks) ? Math.max(0, Number(value.picks)) : 0,
-      claimedIds: value.claimedIds.filter((id): id is string => typeof id === "string"),
-      lastRoom: typeof value.lastRoom === "string" ? value.lastRoom : null,
-      lastExhibit: typeof value.lastExhibit === "string" ? value.lastExhibit : null,
-    };
-  } catch {
-    return EMPTY_PROFILE;
-  }
-}
-
-function subscribeProfile(callback: () => void) {
-  window.addEventListener(PROFILE_EVENT, callback);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === PROFILE_KEY || event.key === null) callback();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    window.removeEventListener(PROFILE_EVENT, callback);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-function saveProfile(profile: Profile) {
-  try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    window.dispatchEvent(new Event(PROFILE_EVENT));
-  } catch {}
 }
 
 function getRestoredSnapshot() {
@@ -134,9 +87,9 @@ export function MemoryRoulette({
     return: string;
   };
 }) {
-  const profileSnapshot = useSyncExternalStore(subscribeProfile, getProfileSnapshot, () => EMPTY_PROFILE_SNAPSHOT);
+  const profileSnapshot = useSyncExternalStore(subscribeMemoryChipProfile, getMemoryChipSnapshot, () => EMPTY_PROFILE_SNAPSHOT);
   const restoredSnapshot = useSyncExternalStore(subscribeRestored, getRestoredSnapshot, () => "[]");
-  const profile = useMemo(() => parseProfile(profileSnapshot), [profileSnapshot]);
+  const profile: MemoryChipProfile = useMemo(() => parseMemoryChipProfile(profileSnapshot), [profileSnapshot]);
   const restoredIds = useMemo(() => parseRestored(restoredSnapshot), [restoredSnapshot]);
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
@@ -202,25 +155,25 @@ export function MemoryRoulette({
     timer.current = setTimeout(() => {
       setPick({ room, exhibit: chosen, reason });
       setSpinning(false);
-      const nextProfile: Profile = {
+      const nextProfile: MemoryChipProfile = {
         ...profile,
         picks: profile.picks + 1,
         lastRoom: room.slug,
         lastExhibit: chosen.id,
       };
-      saveProfile(nextProfile);
+      saveMemoryChipProfile(nextProfile);
     }, duration);
   }
 
   function restore(exhibit: Exhibit) {
     if (profile.claimedIds.includes(exhibit.id)) return;
     markRestored(exhibit.id);
-    const nextProfile: Profile = {
+    const nextProfile: MemoryChipProfile = {
       ...profile,
       chips: profile.chips + 1,
       claimedIds: [...profile.claimedIds, exhibit.id],
     };
-    saveProfile(nextProfile);
+    saveMemoryChipProfile(nextProfile);
   }
 
   const why = pick
