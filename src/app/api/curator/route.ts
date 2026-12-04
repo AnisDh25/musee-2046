@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   const parsed = RequestBody.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: "INVALID_REQUEST" }, 400);
   const { exhibitId, question, lang } = parsed.data;
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return json({ error: "AI_NOT_CONFIGURED" }, 503);
 
   const exhibit = await getExhibit(exhibitId);
@@ -81,15 +81,14 @@ export async function POST(request: Request) {
 
   let response: Response;
   try {
-    response = await fetch("https://api.openai.com/v1/responses", {
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-        instructions,
-        input,
-        max_output_tokens: 260,
-        store: false,
+        systemInstruction: { parts: [{ text: instructions }] },
+        contents: [{ role: "user", parts: [{ text: input }] }],
+        generationConfig: { maxOutputTokens: 260, temperature: 0.3 },
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(20_000),
@@ -104,12 +103,10 @@ export async function POST(request: Request) {
   }
 
   const payload = await response.json().catch(() => null) as {
-    output?: { content?: { type?: string; text?: string }[] }[];
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
   } | null;
-  const answer = payload?.output
-    ?.flatMap((item) => item.content ?? [])
-    .filter((part) => part.type === "output_text")
-    .map((part) => part.text ?? "")
+  const answer = payload?.candidates?.[0]?.content?.parts
+    ?.map((part) => part.text ?? "")
     .join("\n")
     .trim();
   if (!answer) return json({ error: "EMPTY_RESPONSE" }, 502);
