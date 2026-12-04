@@ -114,7 +114,7 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
 export async function signerLivreOr(
   pseudo: string,
   message: string,
-  privacyPolicyVersion = "1.1",
+  privacyPolicyVersion = "1.2",
   publicationConsent = false,
 ): Promise<boolean> {
   // Le contrôle est répété ici : aucune écriture sans accord explicite de publication.
