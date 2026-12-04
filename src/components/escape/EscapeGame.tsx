@@ -475,6 +475,11 @@ function MapScreen({
             onSelect={onSelect}
             label={`${t.mapTitle} : ${save.done.length} / ${TOTAL_STAGES} ${t.restored}`}
             insetLabel={t.greaterTunis}
+            rider={
+              save.character
+                ? { character: save.character, stageId: stages.find((s) => !save.done.includes(s.id))?.id ?? TOTAL_STAGES }
+                : undefined
+            }
           />
           <nav aria-labelledby="stages-list" className="mt-6">
             <h3 id="stages-list" className="font-display text-lg font-bold">

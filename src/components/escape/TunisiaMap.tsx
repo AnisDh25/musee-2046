@@ -1,7 +1,8 @@
 "use client";
 
-import { stages, type Stage } from "@/data/escape";
+import { stages, type CharacterId, type Stage } from "@/data/escape";
 import type { Locale } from "@/data/museum";
+import { HorseRider } from "./HorseRider";
 
 // Carte stylisée de la Tunisie (silhouette dessinée par l'équipe à partir de coordonnées approximatives).
 // Projection linéaire : x ∝ longitude × cos(34°), y ∝ −latitude. Bizerte en haut, Tataouine en bas.
@@ -28,6 +29,42 @@ const INSET = { x: 6, y: 586, w: 128, h: 118, lon0: 9.96, lat0: 36.95, kx: 262, 
 const GREATER_TUNIS = [20, 21, 22, 23];
 const ix = (lon: number) => INSET.x + 12 + (lon - INSET.lon0) * INSET.kx;
 const iy = (lat: number) => INSET.y + 26 + (INSET.lat0 - lat) * INSET.ky;
+
+// Placement du nom de chaque gouvernorat autour de son point (r : droite, l : gauche, t : dessus, b : dessous),
+// choisi pour éviter les chevauchements. Les étapes 20 à 23 sont nommées dans l'encart.
+const LABEL_SIDE: Record<number, "r" | "l" | "t" | "b"> = {
+  1: "r", 2: "r", 3: "l", 4: "l", 5: "b", 6: "l", 7: "r", 8: "r", 9: "r", 10: "r", 11: "t", 12: "l",
+  13: "l", 14: "t", 15: "l", 16: "l", 17: "r", 18: "b", 19: "r", 20: "l", 21: "r", 22: "t", 23: "r", 24: "r",
+};
+/** Les trois grandes énigmes : nom en gras. */
+const BOLD_LABELS = [8, 16, 24];
+
+function StageLabel({ stage, x, y, lang, inset }: { stage: Stage; x: number; y: number; lang: Locale; inset?: boolean }) {
+  const bold = BOLD_LABELS.includes(stage.id);
+  const side = LABEL_SIDE[stage.id];
+  const gap = bold ? 17 : inset ? 11 : 12;
+  const size = bold ? 12 : inset ? 8.5 : 9;
+  const dx = side === "r" ? gap : side === "l" ? -gap : 0;
+  const dy = side === "t" ? -gap + 2 : side === "b" ? gap + 6 : size * 0.35;
+  return (
+    <text
+      x={x + dx}
+      y={y + dy}
+      textAnchor={side === "r" ? "start" : side === "l" ? "end" : "middle"}
+      fontSize={size}
+      fontWeight={bold ? 800 : 500}
+      fill={bold ? "#f6c945" : "#f4ead5"}
+      stroke="#0b1630"
+      strokeWidth={3}
+      strokeLinejoin="round"
+      paintOrder="stroke"
+      pointerEvents="none"
+      aria-hidden="true"
+    >
+      {stage.governorate[lang]}
+    </text>
+  );
+}
 
 export type StageState = "locked" | "active" | "done";
 
@@ -90,6 +127,7 @@ export function TunisiaMap({
   onSelect,
   label,
   insetLabel,
+  rider,
 }: {
   lang: Locale;
   stateOf: (id: number) => StageState;
@@ -97,6 +135,8 @@ export function TunisiaMap({
   onSelect: (id: number) => void;
   label: string;
   insetLabel: string;
+  /** Cavalier affiché sur l'étape active (personnage choisi). */
+  rider?: { character: CharacterId; stageId: number };
 }) {
   const pts = stages.map((s) => [px(s.map.lon), py(s.map.lat)] as const);
   const doneCount = stages.filter((s) => stateOf(s.id) === "done").length;
@@ -146,24 +186,10 @@ export function TunisiaMap({
         ),
       )}
 
-      {/* Noms des étapes principales */}
-      {[1, 8, 16, 24].map((id) => {
-        const s = stages[id - 1];
-        const left = id === 16;
-        return (
-          <text
-            key={id}
-            x={pts[id - 1][0] + (left ? -16 : 16)}
-            y={pts[id - 1][1] + 4}
-            textAnchor={left ? "end" : "start"}
-            fontSize="12"
-            fill="#f4ead5"
-            fontWeight="600"
-          >
-            {s.governorate[lang]}
-          </text>
-        );
-      })}
+      {/* Nom de chaque gouvernorat (ceux du Grand Tunis sont dans l'encart) */}
+      {stages.map((s, i) =>
+        GREATER_TUNIS.includes(s.id) ? null : <StageLabel key={s.id} stage={s} x={pts[i][0]} y={pts[i][1]} lang={lang} />,
+      )}
 
       {/* Encart Grand Tunis */}
       <g>
@@ -192,7 +218,25 @@ export function TunisiaMap({
             />
           );
         })}
+        {GREATER_TUNIS.map((id) => {
+          const s = stages[id - 1];
+          return <StageLabel key={id} stage={s} x={ix(s.map.lon)} y={iy(s.map.lat)} lang={lang} inset />;
+        })}
       </g>
+      {/* Cavalier : dessiné en dernier pour passer au-dessus des points ; les étapes du Grand Tunis sont dans l'encart */}
+      {rider &&
+        (() => {
+          const s = stages[rider.stageId - 1];
+          const inInset = GREATER_TUNIS.includes(s.id);
+          return (
+            <HorseRider
+              character={rider.character}
+              x={inInset ? ix(s.map.lon) : pts[s.id - 1][0]}
+              y={inInset ? iy(s.map.lat) : pts[s.id - 1][1]}
+              scale={0.85}
+            />
+          );
+        })()}
     </svg>
   );
 }
