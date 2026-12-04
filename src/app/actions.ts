@@ -28,7 +28,11 @@ export async function enregistrerVue(exhibitId: string) {
   const consent = cookieStore.get(ANALYTICS_CONSENT_COOKIE)?.value ?? "";
   if (!consent.startsWith("accepted.")) return;
   const consentAt = Date.parse(consent.slice("accepted.".length));
-  if (!Number.isFinite(consentAt) || Date.now() - consentAt > ANALYTICS_CONSENT_MAX_AGE * 1000) return;
+  if (
+    !Number.isFinite(consentAt) ||
+    consentAt > Date.now() ||
+    Date.now() - consentAt > ANALYTICS_CONSENT_MAX_AGE * 1000
+  ) return;
 
   if (typeof exhibitId !== "string" || exhibitId.length > 64) return;
   if (!(await getExhibit(exhibitId))) return;
