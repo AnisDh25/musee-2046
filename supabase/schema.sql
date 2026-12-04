@@ -59,6 +59,14 @@ create or replace view public.top_vues as
   select exhibit_id, count(*)::int as total
   from public.vues group by exhibit_id order by total desc;
 
+-- Public-facing projection: only signatures with publication consent are visible,
+-- and internal consent metadata is never exposed through this view.
+create or replace view public.livre_or_public as
+  select id, pseudo, message, created_at
+  from public.livre_or
+  where publication_consent = true
+  order by created_at desc;
+
 -- ——— Row Level Security
 alter table public.salles   enable row level security;
 alter table public.exhibits enable row level security;
@@ -76,14 +84,13 @@ create policy "lecture publique" on public.visites for select using (true);
 drop policy if exists "lecture publique" on public.livre_or;
 drop policy if exists "signature publique" on public.livre_or;
 drop policy if exists "lecture publique consentie" on public.livre_or;
-create policy "lecture publique consentie" on public.livre_or
-  for select to anon, authenticated
-  using (publication_consent = true);
 
--- Public visitors may read only the fields rendered in the guestbook.
+-- No direct table access for public roles. The server writes after consent checks.
 revoke all privileges on table public.livre_or from public, anon, authenticated;
-grant select (id, pseudo, message, created_at) on public.livre_or to anon, authenticated;
 grant insert on public.livre_or to service_role;
+revoke all privileges on public.livre_or_public from public, anon, authenticated;
+grant select on public.livre_or_public to anon, authenticated;
+alter view public.livre_or_public reset (security_invoker);
 
 -- Raw view events are private; only opted-in visits are inserted and only aggregate totals are exposed.
 drop policy if exists "lecture publique" on public.vues;
