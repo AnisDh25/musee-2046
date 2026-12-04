@@ -1,5 +1,5 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { evidence } from "@/data/escape";
 
 // Réponses des grandes énigmes du Cyber Escape Challenge.
 // Ce module ne s'exécute que sur le serveur : les réponses n'arrivent jamais dans le navigateur.
@@ -11,9 +11,9 @@ const ANSWERS: Record<EnigmaId, string> = {
   web: "BIZERTE-2046",
 };
 
-// Secret HS256 du jeton de « mirage » (énigme 3). Il n'est pas censé être trouvé :
-// la faille à exploiter est l'acceptation de l'algorithme « none ».
-const JWT_SECRET = "4zpZXaF6mKNsL00mWK4FB3eoUt1a-GE6";
+// Démonstration de sécurité uniquement : ce endpoint de jeu n'authentifie aucun compte.
+// Le seul HS256 accepté est le jeton public de démonstration, à l'identique.
+// Aucun secret de signature n'est conservé dans le dépôt ou requis en production.
 
 /** Insensible à la casse, aux accents et aux espaces au début ou à la fin. */
 export const normalize = (s: string) =>
@@ -45,16 +45,15 @@ function decodePart(part: string): Record<string, unknown> | null {
   }
 }
 
-const sign = (input: string) => createHmac("sha256", JWT_SECRET).update(input).digest();
-
 export type Level = "debutant" | "normal" | "avance";
 
 /**
  * Énigme 3, selon le niveau :
  * - Débutant : un seul bloc Base64 contenant du JSON (jeton ni signé ni structuré).
  * - Normal : un JWT « en-tête.contenu.signature » dont la signature n'est pas vérifiée (alg: none).
- * - Avancé : un JWT HS256 ; toute modification du contenu est détectée, mais un en-tête
- *   « alg: none » fait sauter la vérification (faille volontaire et documentée).
+ * - Avancé : seul le jeton HS256 public de démonstration, inchangé, est accepté.
+ *   Modifier son contenu échoue ; « alg: none » est volontairement accepté pour illustrer
+ *   une mauvaise configuration JWT. Ce mécanisme est une simulation de jeu, jamais une auth réelle.
  * Dans tous les cas, le rôle doit valoir « conservateur ».
  */
 export function checkToken(raw: string, level: Level): TokenResult {
@@ -74,9 +73,10 @@ export function checkToken(raw: string, level: Level): TokenResult {
     if (level === "avance") {
       const alg = typeof header.alg === "string" ? header.alg : null;
       if (alg === "HS256") {
-        const expected = sign(`${h}.${p}`);
-        const given = Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
-        if (given.length !== expected.length || !timingSafeEqual(given, expected)) return { ok: false, reason: "signature" };
+        const [fixtureHeader, fixturePayload, fixtureSignature] = evidence.avance.token.split(".");
+        if (h !== fixtureHeader || p !== fixturePayload || s !== fixtureSignature) {
+          return { ok: false, reason: "signature" };
+        }
       } else if (!alg || normalize(alg) !== "NONE") {
         return { ok: false, reason: "alg", alg: alg?.slice(0, 20) ?? null };
       }
