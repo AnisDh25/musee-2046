@@ -53,8 +53,9 @@ Sur une base existante, appliquer plutôt les migrations de `supabase/migrations
 | `…0005_escape_scores` | scores du Cyber Escape |
 | `…0006_mcp_tokens` | jetons MCP personnels (empreinte SHA-256 uniquement) |
 | `…0007_data_detective` | état de travail du Data Detective (lecture/écriture serveur seulement) |
+| `…0008_consent_and_retention` | preuves de consentement versionnées, vues brutes réservées au serveur, index de conservation |
 
-Variables d'environnement (voir `.env.example`) : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (serveur uniquement), `GEMINI_API_KEY`, `MCP_AUTH_TOKEN`, `ESCAPE_SECRET`, et pour le Data Detective `VERIFICATION_MODE` (`demo` par défaut, ou `production`).
+Variables d'environnement (voir `.env.example`) : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (serveur uniquement), `GEMINI_API_KEY`, `MCP_AUTH_TOKEN`, `ESCAPE_SECRET`, `MUSEE_STATS_ACCESS_TOKEN` (tableau de fréquentation), `CRON_SECRET` (purge quotidienne), les variables `MUSEE_*` des mentions légales, et pour le Data Detective `VERIFICATION_MODE` (`demo` par défaut, ou `production`).
 
 Production : https://musee-2046-navy.vercel.app
 
@@ -173,3 +174,23 @@ supabase/schema.sql        tables + RLS ; migrations/ pour une base existante
 ```
 
 Équipe et défis : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+
+## Confidentialité, fréquentation et dossier de conformité
+
+- Politique de confidentialité bilingue : /fr/confidentialite et /ar/confidentialite.
+- Deux liens de partage explicites (Facebook et LinkedIn) sont présents sur chaque fiche d'exposition. Aucun SDK social n'est chargé au chargement de la page.
+- La mesure d'audience est facultative. Les événements bruts sont écrits côté serveur seulement après vérification d'un cookie HttpOnly et d'une preuve versionnée dans analytics_consent_logs ; les clés publiques ne peuvent ni lire ni insérer directement les événements bruts.
+- Tableau de fréquentation en lecture seule : https://musee-2046-navy.vercel.app/fr/frequentation. Il requiert MUSEE_STATS_ACCESS_TOKEN (serveur uniquement). Le jeton doit être transmis au jury séparément, jamais dans Git ou une URL.
+- Purge automatique quotidienne : /api/cron/privacy-retention, protégée par CRON_SECRET.
+
+### Déploiement des correctifs
+
+1. Exécuter supabase/migrations/202612040008_consent_and_retention.sql dans le projet Supabase de production.
+2. Configurer MUSEE_STATS_ACCESS_TOKEN, CRON_SECRET et les variables d'identité/contact listées dans .env.example dans Vercel. Générer des secrets aléatoires forts.
+3. Vérifier la région Supabase, les contrats, journaux, transferts et sous-traitants depuis les consoles et documents contractuels.
+4. Vérifier l'exécution du Cron et l'accès protégé à /fr/frequentation.
+5. Tester en navigation privée avant choix, après refus, après acceptation et après retrait. Une visite après accord doit apparaître dans les statistiques ; une visite sans preuve ne doit pas être enregistrée.
+6. Faire valider docs/registre-traitements.md et docs/dossier-conformite.md. Ne jamais inventer l'identité de l'éditeur ni ses coordonnées.
+
+Le dossier préparatoire ne remplace pas la validation juridique du responsable du traitement.

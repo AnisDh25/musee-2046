@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getSupabase } from "./supabase";
+import { getSupabase, getSupabaseAdmin } from "./supabase";
 import {
   salles as localSalles,
   exhibits as localExhibits,
@@ -71,11 +71,14 @@ const memVues = new Map<string, number>();
 const memLivre: { id: number; pseudo: string; message: string; created_at: string }[] = [];
 
 export async function addVue(exhibitId: string) {
-  const db = getSupabase();
-  if (db) {
-    await db.from("vues").insert({ exhibit_id: exhibitId });
+  // Called only by the server action after its consent proof check.
+  // Raw event writes use the service-role client; public write privileges are revoked.
+  const admin = getSupabaseAdmin();
+  if (admin) {
+    await admin.from("vues").insert({ exhibit_id: exhibitId });
     return;
   }
+  if (getSupabase()) return; // Supabase configured without server credentials: fail closed.
   memVues.set(exhibitId, (memVues.get(exhibitId) ?? 0) + 1);
 }
 
@@ -125,12 +128,7 @@ export async function signerLivreOr(
       publication_consent_at: new Date().toISOString(),
       privacy_policy_version: privacyPolicyVersion,
     });
-    // Tant que la migration 202612040001_privacy_controls n'est pas appliquée, les colonnes
-    // de consentement n'existent pas (42703 / PGRST204) : on enregistre sans elles.
-    if (error && (error.code === "42703" || error.code === "PGRST204")) {
-      const retry = await db.from("livre_or").insert({ user_id: account.userId, pseudo, message });
-      return !retry.error;
-    }
+    // Fail closed: never publish if the publication-consent proof columns are missing.
     return !error;
   }
   memLivre.unshift({ id: Date.now(), pseudo, message, created_at: new Date().toISOString() });

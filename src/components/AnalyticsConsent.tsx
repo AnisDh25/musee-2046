@@ -61,6 +61,8 @@ export function AnalyticsConsentBanner({ lang }: { lang: Locale }) {
       const localSaved = saveAnalyticsChoice(next);
       setChoice(localSaved ? next : "rejected");
     } catch {
+      // Fail closed: a missing server proof must never enable audience measurement.
+      saveAnalyticsChoice("rejected");
       setChoice("rejected");
     } finally {
       setSaving(false);
@@ -129,6 +131,8 @@ export function AnalyticsPreferences({ lang }: { lang: Locale }) {
       const localSaved = saveAnalyticsChoice(next);
       setChoice(localSaved ? next : "rejected");
     } catch {
+      // Fail closed: a missing server proof must never enable audience measurement.
+      saveAnalyticsChoice("rejected");
       setChoice("rejected");
     } finally {
       setSaving(false);

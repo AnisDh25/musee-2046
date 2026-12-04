@@ -5,6 +5,7 @@ import { getDict, isLocale, locales } from "@/i18n/dict";
 import { getExhibit, getExhibits, getSalle } from "@/lib/museum";
 import { ReadAloud } from "@/components/ReadAloud";
 import { ViewTracker } from "@/components/ViewTracker";
+import { ShareButtons } from "@/components/ShareButtons";
 import { FadingMemory } from "@/components/FadingMemory";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ClassificationBadge, TypeBadge } from "@/components/ClassificationBadge";
@@ -104,6 +105,7 @@ export default async function ExpoPage({ params }: PageProps<"/[lang]/expo/[id]"
               <ReadAloud text={speech} lang={lang} labels={{ listen: t.expo.listen, stop: t.expo.stop }} />
               <span className="text-sm text-grey-500">{t.expo.audioHint}</span>
             </div>
+            <ShareButtons title={exhibit.titre[lang]} path={"/" + lang + "/expo/" + exhibit.id} lang={lang} />
           </div>
         </div>
       </header>
