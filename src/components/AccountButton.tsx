@@ -8,7 +8,7 @@ import { seDeconnecter } from "@/app/compte-actions";
 import { clearLocalAccountData } from "@/lib/account-sync";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 import { useAccount } from "@/lib/use-account";
-import { BadgeArt } from "./BoutiqueArt";
+import { Avatar } from "./BoutiqueArt";
 
 /** Bouton « compte » de l'en-tête : session lue dans le navigateur, les pages restent statiques. */
 export function AccountButton({
@@ -92,7 +92,7 @@ export function AccountButton({
         onClick={() => setOpen((v) => !v)}
         className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-white/25 hover:ring-brass-500"
       >
-        <BadgeArt variant={me.avatar} className="h-9 w-9" />
+        <Avatar variant={me.avatar} className="h-9 w-9" />
       </button>
       {open && (
         <div role="menu" className="absolute end-0 top-12 z-50 w-56 overflow-hidden rounded-lg border border-stone-200 bg-stone-100 text-charcoal shadow-xl">

@@ -9,7 +9,7 @@ import type { Dict } from "@/i18n/dict";
 import { syncProgress, syncPurchases } from "@/lib/account-sync";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 import { useWallet } from "../Boutique";
-import { BadgeArt } from "../BoutiqueArt";
+import { Avatar } from "../BoutiqueArt";
 import { fieldClass, Notice } from "./AuthForms";
 
 type Copy = Dict["compte"];
@@ -38,7 +38,7 @@ export function IdentityForm({ lang, copy, name, avatar }: { lang: Locale; copy:
             <label key={a} className="cursor-pointer">
               <input type="radio" name="avatar" value={a} checked={choice === a} onChange={() => setChoice(a)} className="peer sr-only" />
               <span className="block rounded-full ring-2 ring-transparent ring-offset-2 peer-checked:ring-brass-500 peer-focus-visible:ring-museum-blue">
-                <BadgeArt variant={a} className="h-14 w-14" />
+                <Avatar variant={a} className="h-14 w-14" />
               </span>
             </label>
           ))}

@@ -109,6 +109,19 @@ const ESCAPE_SUBJECTS: Record<string, string> = {
   bizerte: "the Old Port of Bizerte with colorful fishing boats, the kasbah walls and reflections in the water",
 };
 
+// Avatars du profil (et badges de la boutique) : médailles photographiées, format carré.
+const AVATAR_STYLE =
+  "Photorealistic macro product photograph of a single round enamelled brass museum medal, perfectly centred and filling most of the frame, seen straight on, deep navy blue velvet background, soft studio light with gentle highlights on the brass rim, 1:1 square format. No text, no letters, no numbers, no logos, no watermark, not an illustration, not a 3D render.";
+const AVATAR_SUBJECTS: Record<string, string> = {
+  explorateur: "the medal shows an engraved compass rose with a navy blue enamel background",
+  climat: "the medal shows a green enamel leaf above a stylised turquoise sea wave",
+  etoiles: "the medal shows a small constellation of raised brass stars joined by fine lines on dark blue enamel",
+  porte: "the medal shows a studded arched blue door of Sidi Bou Said in blue enamel framed by a white arch",
+  savoir: "the medal shows an open book in cream enamel with fine brass page lines",
+  energie: "the medal shows a radiant sun with straight rays in warm yellow and orange enamel",
+};
+const avatarItems = Object.keys(AVATAR_SUBJECTS).map((k) => ({ file: `avatar-${k}`, label: `Avatar — ${k}`, key: k }));
+
 const escapeItems = [
   ...stages.map((st) => ({
     file: `escape-${st.slug}`,
@@ -142,6 +155,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const all = [
   ...items.map((i) => ({ ...i, prompt: `${SUBJECTS[i.key]}. ${STYLE}` })),
   ...escapeItems.map((i) => ({ ...i, prompt: `${ESCAPE_SUBJECTS[i.key]}. ${ESCAPE_STYLE}` })),
+  ...avatarItems.map((i) => ({ ...i, prompt: `${AVATAR_SUBJECTS[i.key]}. ${AVATAR_STYLE}` })),
 ];
 const rows = all
   .map((i, n) => {
