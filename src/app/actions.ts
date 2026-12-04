@@ -1,8 +1,9 @@
-"use server";
+﻿"use server";
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { addVue, getExhibit, signerLivreOr } from "@/lib/museum";
+import { getAdminSupabase, userForAction } from "@/lib/supabase-server";
 
 const ANALYTICS_CONSENT_COOKIE = "musee2046-analytics-consent";
 const ANALYTICS_CONSENT_MAX_AGE = 60 * 60 * 24 * 180;
@@ -50,7 +51,13 @@ export async function signer(_prev: LivreState, form: FormData): Promise<LivreSt
   if (!publicationConsent) return { status: "consent" };
   if (!pseudo || pseudo.length > 40 || !message || message.length > 500) return { status: "error" };
 
-  const ok = await signerLivreOr(pseudo, message, true);
+  const session = await userForAction();
+  const ok = await signerLivreOr(
+    pseudo,
+    message,
+    "1.0",
+    session ? { userId: session.user.id, client: getAdminSupabase() } : undefined,
+  );
   if (ok) revalidatePath(`/${lang}/livre-or`);
   return { status: ok ? "ok" : "error" };
 }

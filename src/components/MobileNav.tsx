@@ -7,6 +7,7 @@ import type { Locale } from "@/data/museum";
 import type { Dict } from "@/i18n/dict";
 import { isActive, type NavLink } from "./NavLinks";
 import { MuseumMark, MuseumWordmark } from "./MuseumMark";
+import { AccountButton } from "./AccountButton";
 
 /** Menu mobile : panneau marine plein écran, Échap ferme, focus piégé dans le panneau. */
 export function MobileNav({ links, t, lang }: { links: NavLink[]; t: Dict; lang: Locale }) {
@@ -111,6 +112,7 @@ export function MobileNav({ links, t, lang }: { links: NavLink[]; t: Dict; lang:
                 );
               })}
             </ul>
+            <AccountButton lang={lang} copy={t.compte} variant="mobile" onNavigate={() => setOpen(false)} />
             <p className="mt-8 text-sm text-stone-200/70">{t.footer.notice}</p>
           </nav>
         </div>
