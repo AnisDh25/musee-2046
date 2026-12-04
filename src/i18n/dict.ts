@@ -37,6 +37,8 @@ const fr = {
     push: "Pousser la porte",
     skip: "Passer l'introduction",
     label: "Porte d'entrée du musée",
+    legalLead: "Pour en savoir plus sur vos données :",
+    privacyLink: "Politique de confidentialité",
   },
   home: {
     heroTitle: "Le futur est déjà un souvenir.",
@@ -201,6 +203,8 @@ const ar: Dict = {
     push: "ادفع الباب",
     skip: "تخطَّ المقدّمة",
     label: "باب دخول المتحف",
+    legalLead: "لمعرفة المزيد حول بياناتك:",
+    privacyLink: "سياسة الخصوصية",
   },
   home: {
     heroTitle: "المستقبل أصبح ذكرى.",
