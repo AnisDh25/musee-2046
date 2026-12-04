@@ -17,11 +17,20 @@ create policy "lecture publique consentie" on public.livre_or
   for select to anon, authenticated
   using (publication_consent = true);
 
--- The anon/authenticated roles may read only what the public guestbook renders.
--- Public writes are removed; the server writes only after checking explicit consent.
+-- Public roles cannot query or write the base table. The filtered view exposes only
+-- entries with publication consent and only the fields displayed by the guestbook.
 revoke all privileges on table public.livre_or from public, anon, authenticated;
-grant select (id, pseudo, message, created_at) on public.livre_or to anon, authenticated;
 grant insert on public.livre_or to service_role;
+
+create or replace view public.livre_or_public as
+  select id, pseudo, message, created_at
+  from public.livre_or
+  where publication_consent = true
+  order by created_at desc;
+
+revoke all privileges on public.livre_or_public from public, anon, authenticated;
+grant select on public.livre_or_public to anon, authenticated;
+alter view public.livre_or_public reset (security_invoker);
 
 -- Do not expose raw view events. The aggregate view remains the only public statistic.
 drop policy if exists "lecture publique" on public.vues;
