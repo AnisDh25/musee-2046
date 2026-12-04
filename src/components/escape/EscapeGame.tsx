@@ -22,9 +22,11 @@ import {
 import type { Locale } from "@/data/museum";
 import { clearSave, readSave, serverSave, shake, stableShuffle, subscribeSave, writeSave, type Save } from "@/lib/escape";
 import { Enigma } from "./Enigma";
+import { MemoryChipReward } from "./MemoryChipReward";
 import { Portrait } from "./Portrait";
 import { TunisiaMap, type StageState } from "./TunisiaMap";
 import { imageFor } from "@/data/images";
+import { awardEscapeStages } from "@/lib/memory-chips";
 
 const ARCHIVE_IMG = imageFor("page-escape");
 
@@ -44,6 +46,9 @@ export function EscapeGame({ lang }: { lang: Locale }) {
   const [enigma, setEnigma] = useState<EnigmaId>("forensics");
 
   const done = useMemo(() => new Set(save.done), [save.done]);
+  useEffect(() => {
+    awardEscapeStages(save.done);
+  }, [save.done]);
   const nextId = stages.find((s) => !done.has(s.id))?.id ?? TOTAL_STAGES + 1;
   const stateOf = (id: number): StageState => {
     if (done.has(id)) return "done";
@@ -543,6 +548,7 @@ function QuickPanel({
                 {t.letterWon} <strong className="text-lune">{stage.letter}</strong>
               </span>
             </p>
+            <MemoryChipReward stageId={stage.id} lang={lang} copy={t} />
             <button type="button" onClick={onNext} className={`${btnPrimary} mt-4`}>
               {t.next}
               <span aria-hidden="true" className="ms-2 inline-block rtl:rotate-180">
