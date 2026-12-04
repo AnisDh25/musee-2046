@@ -2,13 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { OwnedItems } from "@/components/Boutique";
-import { Avatar } from "@/components/BoutiqueArt";
-import { McpAccessPanel } from "@/components/auth/McpAccessPanel";
+import { BadgeArt } from "@/components/BoutiqueArt";
 import { ChipsPanel, DangerZone, IdentityForm, SecurityPanel } from "@/components/auth/ProfileSections";
 import type { Locale } from "@/data/museum";
 import { getDict, isLocale } from "@/i18n/dict";
-import { latestRequest, toEtat } from "@/lib/mcp-tokens";
-import { SITE_URL } from "@/lib/site";
 import { getAdminSupabase, requireUser } from "@/lib/supabase-server";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/profil">): Promise<Metadata> {
@@ -22,22 +19,19 @@ async function Profile({ lang, searchParams }: { lang: Locale; searchParams: SP 
   const [session, sp] = await Promise.all([requireUser(lang, `/${lang}/profil`), searchParams]);
   const t = getDict(lang);
   const c = t.compte;
-  const [{ data: messages }, mcpRequest] = await Promise.all([
-    getAdminSupabase()
-      .from("livre_or")
-      .select("id, message, created_at, masque")
-      .eq("user_id", session.user.id)
-      .order("created_at", { ascending: false })
-      .limit(20),
-    latestRequest(session.user.id),
-  ]);
+  const { data: messages } = await getAdminSupabase()
+    .from("livre_or")
+    .select("id, message, created_at, masque")
+    .eq("user_id", session.user.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
   const fmt = new Intl.DateTimeFormat(lang === "ar" ? "ar-TN" : "fr-FR", { dateStyle: "long" });
 
   return (
     <>
       <section className="dark-zone">
         <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-6 px-4 py-14 sm:px-6 lg:px-10">
-          <Avatar variant={session.profile.avatar ?? "explorateur"} className="h-24 w-24 shrink-0" />
+          <BadgeArt variant={session.profile.avatar ?? "explorateur"} className="h-24 w-24 shrink-0" />
           <div>
             <p className="eyebrow mb-3 text-brass-500">{c.loginEyebrow}</p>
             <h1 className="font-display text-4xl font-semibold text-white sm:text-5xl">{session.profile.display_name}</h1>
@@ -81,7 +75,6 @@ async function Profile({ lang, searchParams }: { lang: Locale; searchParams: SP 
         <aside className="space-y-8">
           <IdentityForm lang={lang} copy={c} name={session.profile.display_name} avatar={session.profile.avatar ?? "explorateur"} />
           <SecurityPanel copy={c} required={sp.mfa === "requis" || session.profile.role === "admin"} />
-          <McpAccessPanel lang={lang} copy={c} initial={toEtat(mcpRequest)} endpoint={`${SITE_URL}/api/mcp`} />
           <DangerZone lang={lang} copy={c} />
         </aside>
       </div>

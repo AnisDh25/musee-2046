@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { imageFor } from "@/data/images";
 
 // Illustrations vectorielles de la boutique : badges à collectionner et pictogrammes
 // des objets symboliques (en attendant leurs photos).
@@ -48,16 +47,6 @@ const BADGE_MOTIF: Record<string, ReactNode> = {
 };
 
 /** Badge rond : arche du musée, laiton sur marine. */
-/** Avatar / badge : photo de la médaille si elle existe, sinon l'illustration vectorielle. */
-export function Avatar({ variant, className = "" }: { variant: string; className?: string }) {
-  const src = imageFor(`avatar-${variant}`);
-  if (!src) return <BadgeArt variant={variant} className={className} />;
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- petite image déjà optimisée (WebP 512 px)
-    <img src={src} alt="" aria-hidden="true" width={512} height={512} loading="lazy" decoding="async" className={`aspect-square rounded-full object-cover ring-2 ring-brass-500/60 ${className}`} />
-  );
-}
-
 export function BadgeArt({ variant, className = "" }: { variant: string; className?: string }) {
   return (
     <svg viewBox="0 0 120 120" className={className} aria-hidden="true">

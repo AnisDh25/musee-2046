@@ -1,7 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 
 import { mcpHandler } from "@/lib/mcp";
-import { TOKEN_PREFIX, verifyPersonalToken } from "@/lib/mcp-tokens";
 
 function safeEqual(left: string, right: string): boolean {
   const a = Buffer.from(left);
@@ -21,23 +20,21 @@ function unauthorized(): Response {
   );
 }
 
-type Caller = { kind: "shared" } | { kind: "user"; userId: string };
-
-/** Jeton partagé de l'équipe (MCP_AUTH_TOKEN) ou jeton personnel approuvé par un administrateur. */
-async function checkAuth(request: Request): Promise<Caller | Response> {
-  const header = request.headers.get("authorization") ?? "";
-  const match = /^Bearer (\S+)$/.exec(header);
-  if (!match) return unauthorized();
-  const token = match[1];
-
-  if (token.startsWith(TOKEN_PREFIX)) {
-    const userId = await verifyPersonalToken(token).catch(() => null);
-    return userId ? { kind: "user", userId } : unauthorized();
+function checkAuth(request: Request): Response | null {
+  const expected = process.env.MCP_AUTH_TOKEN;
+  if (!expected) {
+    return Response.json(
+      { error: "MCP_AUTH_TOKEN is not configured on the server" },
+      { status: 503 },
+    );
   }
 
-  const expected = process.env.MCP_AUTH_TOKEN;
-  if (expected && safeEqual(token, expected)) return { kind: "shared" };
-  return unauthorized();
+  const header = request.headers.get("authorization") ?? "";
+  const match = /^Bearer (.+)$/.exec(header);
+  if (!match || !safeEqual(match[1], expected)) {
+    return unauthorized();
+  }
+  return null;
 }
 
 function withCors(response: Response): Response {
@@ -52,17 +49,12 @@ function withCors(response: Response): Response {
 }
 
 async function handle(request: Request): Promise<Response> {
-  const caller = await checkAuth(request);
-  if (caller instanceof Response) return withCors(caller);
+  const authError = checkAuth(request);
+  if (authError) return withCors(authError);
 
-  // Le titulaire d'un jeton personnel est transmis aux outils (signature du livre d'or sous son compte).
+  // The MCP handler is web-standard; pass auth through for observability.
   const response = await mcpHandler.fetch(request, {
-    authInfo: {
-      token: "redacted",
-      clientId: caller.kind === "user" ? `user:${caller.userId}` : "shared",
-      scopes: ["read", "write"],
-      extra: caller.kind === "user" ? { userId: caller.userId } : {},
-    },
+    authInfo: { token: "redacted", clientId: "bearer-client", scopes: ["read", "write"] },
   });
   return withCors(response);
 }

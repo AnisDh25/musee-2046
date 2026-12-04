@@ -222,25 +222,3 @@ drop policy if exists "achat anonyme" on public.boutique_achats;
 
 -- Fonction utilisée uniquement par l'ancien parcours d'achat anonyme.
 revoke execute on function public.boutique_achats_de(uuid) from anon, authenticated;
-
--- Jetons MCP personnels (voir supabase/migrations/202612040006_mcp_tokens.sql)
-
-create table if not exists public.mcp_tokens (
-  id            bigint generated always as identity primary key,
-  user_id       uuid not null references auth.users(id) on delete cascade,
-  reason        text not null check (char_length(reason) between 1 and 300),
-  status        text not null default 'pending' check (status in ('pending', 'approved', 'rejected', 'revoked')),
-  token_hash    text unique,
-  token_prefix  text,
-  requested_at  timestamptz not null default now(),
-  decided_at    timestamptz,
-  decided_by    uuid references auth.users(id) on delete set null,
-  issued_at     timestamptz,
-  last_used_at  timestamptz
-);
-
--- Une seule demande ouverte (en attente ou approuvée) par compte.
-create unique index if not exists mcp_tokens_open_idx on public.mcp_tokens(user_id) where status in ('pending', 'approved');
-create index if not exists mcp_tokens_status_idx on public.mcp_tokens(status, requested_at desc);
-
-alter table public.mcp_tokens enable row level security;

@@ -14,8 +14,7 @@ async function main() {
   for (const f of files) {
     const id = path.parse(f).name.toLowerCase();
     await sharp(path.join(SRC, f))
-      // Avatars : carrés 512 px ; autres images : 16:9 en 1280 px.
-      .resize(id.startsWith("avatar-") ? { width: 512, height: 512, fit: "cover" } : { width: 1280, height: 720, fit: "cover" })
+      .resize({ width: 1280, height: 720, fit: "cover" })
       .webp({ quality: 78 })
       .toFile(path.join(OUT, `${id}.webp`));
     unlinkSync(path.join(SRC, f)); // l'original n'est plus nécessaire

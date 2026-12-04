@@ -19,7 +19,7 @@ import { emptyMemoryChipProfile, getMemoryChipSnapshot, parseMemoryChipProfile, 
 import { syncProgress, syncPurchases } from "@/lib/account-sync";
 import { useAccount } from "@/lib/use-account";
 import { LoginRequired } from "./auth/LoginRequired";
-import { Avatar, CertificateArt, ObjectArt } from "./BoutiqueArt";
+import { BadgeArt, CertificateArt, ObjectArt } from "./BoutiqueArt";
 
 type Copy = Dict["boutique"];
 const EMPTY_PROFILE = JSON.stringify(emptyMemoryChipProfile());
@@ -60,7 +60,7 @@ function Visual({ item, className = "" }: { item: BoutiqueItem; className?: stri
   if (item.kind === "badge")
     return (
       <div className={`grid h-full w-full place-items-center bg-stone-200 ${className}`}>
-        <Avatar variant={item.art ?? ""} className="h-3/4" />
+        <BadgeArt variant={item.art ?? ""} className="h-3/4" />
       </div>
     );
   if (item.kind === "certificat") return <CertificateArt className={`h-full w-full ${className}`} />;
@@ -289,7 +289,7 @@ export function Boutique({ lang, copy, account: accountCopy }: { lang: Locale; c
             {ownedItems.map((item) => (
               <li key={item.id} className="w-40 text-center">
                 <div className={`mx-auto overflow-hidden bg-stone-200 ${item.kind === "badge" ? "h-28 w-28 rounded-full" : "aspect-[4/3] w-40 rounded-md"}`}>
-                  {item.kind === "badge" ? <Avatar variant={item.art ?? ""} className="h-full w-full" /> : <Visual item={item} />}
+                  {item.kind === "badge" ? <BadgeArt variant={item.art ?? ""} className="h-full w-full" /> : <Visual item={item} />}
                 </div>
                 <p className="mt-2 text-sm leading-snug text-charcoal">{item.nom[lang]}</p>
               </li>

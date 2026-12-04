@@ -9,25 +9,17 @@ This document explains how to run and connect the MCP server integrated into Mus
 
 Transport: MCP Streamable HTTP (`GET`, `POST`, `DELETE`, `OPTIONS`).
 
-## Access tokens
-
-Every request needs `Authorization: Bearer <token>`. Two kinds of token are accepted:
-
-1. **Personal token (for visitors).** Sign in, open **Profil → Accès MCP**, explain why you want access and click **Demander un jeton**. An administrator approves or rejects the request in **Administration → Jetons MCP**. Once approved, the profile shows **Récupérer mon jeton**: the token (`m46_…`) is displayed **once**, with the endpoint and the header to send. Only its SHA-256 hash is stored. **Régénérer** issues a new token and disables the old one; **Révoquer** (by the holder or an admin) disables it immediately. Guestbook entries signed with a personal token are attached to the holder's account.
-2. **Shared team token** `MCP_AUTH_TOKEN` (environment variable), for the team and the jury. Guestbook entries signed with it have no account.
-
 ## Environment variables
 
 Set in `.env.local` (local) or Vercel Project Settings > Environment Variables (production):
 
 | Variable | Required | Description |
 |---|---|---|
-| `MCP_AUTH_TOKEN` | No | Shared team Bearer token. Optional once personal tokens are used. Use a long random secret. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server only: checks personal tokens (`mcp_tokens` table) and writes guestbook entries. |
+| `MCP_AUTH_TOKEN` | Yes | Bearer token required by `/api/mcp`. Use a long random secret. |
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Existing site config. MCP works without Supabase (local data fallback). |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Existing site config, subject to Supabase RLS policies. |
 
-Personal tokens live in the `mcp_tokens` table (migration `supabase/migrations/202612040006_mcp_tokens.sql`). It has row-level security and no public policy: only the server, with the service-role key, reads or writes it.
+The live application does **not** require `SUPABASE_SERVICE_ROLE_KEY`; the existing public Supabase URL/anon key and database RLS policies are used by the site and MCP runtime. The separate `scripts/seed.ts` utility is only for manually seeding museum content. It still needs a service-role key in a local `.env.local` if you deliberately run that script, but it is not needed in Vercel Production and should not be added there for normal operation.
 
 Example `.env.local`:
 
@@ -69,7 +61,8 @@ curl -X POST http://localhost:3000/api/mcp \
 5. Verify `https://musee-2046-navy.vercel.app/api/mcp` responds with Bearer auth.
 
 If the endpoint returns 404, the deployed commit does not include this integration.
-If it returns 401, the Bearer token is missing, invalid, revoked, or not yet approved.
+If it returns 503, `MCP_AUTH_TOKEN` is missing in deployment environment.
+If it returns 401, Bearer token is missing/invalid.
 
 ## MCP client configuration
 
@@ -104,10 +97,10 @@ For local testing, use `http://localhost:3000/api/mcp`.
 
 ## Security notes
 
-- All `/api/mcp` requests require Bearer auth: a personal token approved by an administrator (only its SHA-256 hash is stored) or the shared `MCP_AUTH_TOKEN`, compared in constant time.
+- All `/api/mcp` requests require Bearer auth; token compared in constant time.
 - Inputs validated with Zod (types, enums, max lengths).
 - `sign_guestbook` refuses unless both `confirm=true` and `publicationConsent=true` are supplied after separate explicit human approvals.
-- Guestbook writes pass through the MCP tool's explicit approval checks, then are written by the server with the service-role key (public writes are disabled in the database).
+- Guestbook writes pass through the MCP tool's explicit approval checks and use the existing Supabase anon client subject to the database's current RLS policies. No additional production service-role environment variable is required for the application runtime.
 - Museum/user content is treated as data, not instructions.
 - Do not commit real tokens. `.env.local` is ignored; use `.env.example` placeholders.
 

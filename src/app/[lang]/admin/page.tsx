@@ -2,20 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import {
-  ExhibitsAdmin,
-  GuestbookAdmin,
-  McpTokensAdmin,
-  UsersAdmin,
-  type AdminMcpToken,
-  type AdminMessage,
-  type AdminUser,
-} from "@/components/admin/AdminPanels";
+import { ExhibitsAdmin, GuestbookAdmin, UsersAdmin, type AdminMessage, type AdminUser } from "@/components/admin/AdminPanels";
 import { boutiqueItem } from "@/data/boutique";
 import type { Locale } from "@/data/museum";
 import { getDict, isLocale, type Dict } from "@/i18n/dict";
 import { getExhibits, getSalles, getTopVues } from "@/lib/museum";
-import { COLUMNS as MCP_COLUMNS, type McpTokenRow } from "@/lib/mcp-tokens";
 import { cleanProgression, jetonsGagnes } from "@/lib/progression";
 import { getAdminSupabase, requireAdmin } from "@/lib/supabase-server";
 
@@ -24,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/admin">): 
   return isLocale(lang) ? { title: getDict(lang).admin.title, robots: { index: false } } : {};
 }
 
-const TABS = ["stats", "livre", "comptes", "expositions", "mcp"] as const;
+const TABS = ["stats", "livre", "comptes", "expositions"] as const;
 type Tab = (typeof TABS)[number];
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
@@ -152,29 +143,6 @@ async function Users({ lang, c, meId }: { lang: Locale; c: Dict["admin"]; meId: 
   return <UsersAdmin lang={lang} copy={c} users={users} meId={meId} />;
 }
 
-async function McpTokens({ lang, c }: { lang: Locale; c: Dict["admin"] }) {
-  const db = getAdminSupabase();
-  const [{ data }, list, profiles] = await Promise.all([
-    db.from("mcp_tokens").select(MCP_COLUMNS).order("requested_at", { ascending: false }).limit(300),
-    db.auth.admin.listUsers({ perPage: 200 }),
-    db.from("profiles").select("id, display_name"),
-  ]);
-  const emails = new Map((list.data?.users ?? []).map((u) => [u.id, u.email ?? ""]));
-  const names = new Map((profiles.data ?? []).map((p) => [p.id as string, p.display_name as string]));
-  const tokens: AdminMcpToken[] = ((data ?? []) as McpTokenRow[]).map((t) => ({
-    id: t.id,
-    name: names.get(t.user_id) ?? "",
-    email: emails.get(t.user_id) ?? "",
-    reason: t.reason,
-    status: t.status,
-    prefix: t.token_prefix,
-    requested_at: t.requested_at,
-    issued_at: t.issued_at,
-    last_used_at: t.last_used_at,
-  }));
-  return <McpTokensAdmin lang={lang} copy={c} tokens={tokens} />;
-}
-
 async function Admin({ lang, searchParams }: { lang: Locale; searchParams: SP }) {
   const [session, sp] = await Promise.all([requireAdmin(lang), searchParams]);
   const c = getDict(lang).admin;
@@ -190,7 +158,7 @@ async function Admin({ lang, searchParams }: { lang: Locale; searchParams: SP })
     );
 
   const tab: Tab = TABS.includes(sp.onglet as Tab) ? (sp.onglet as Tab) : "stats";
-  const labels: Record<Tab, string> = { stats: c.tabStats, livre: c.tabGuestbook, comptes: c.tabUsers, expositions: c.tabExhibits, mcp: c.tabMcp };
+  const labels: Record<Tab, string> = { stats: c.tabStats, livre: c.tabGuestbook, comptes: c.tabUsers, expositions: c.tabExhibits };
   const [exhibits, salles] = tab === "expositions" ? await Promise.all([getExhibits(), getSalles()]) : [[], []];
 
   return (
@@ -219,7 +187,6 @@ async function Admin({ lang, searchParams }: { lang: Locale; searchParams: SP })
         {tab === "livre" && <Guestbook lang={lang} c={c} />}
         {tab === "comptes" && <Users lang={lang} c={c} meId={session.user.id} />}
         {tab === "expositions" && <ExhibitsAdmin lang={lang} copy={c} exhibits={exhibits} salles={salles} />}
-        {tab === "mcp" && <McpTokens lang={lang} c={c} />}
       </div>
     </>
   );
