@@ -23,7 +23,7 @@ export function RoomCard({
   const img = imageFor(`salle-${salle.slug}`);
   const n = String(index + 1).padStart(2, "0");
   return (
-    <FadingMemory id={`salle-${salle.slug}`} className="h-full rounded-lg" minDelay={16000}>
+    <FadingMemory id={`salle-${salle.slug}`} className="h-full rounded-lg" minDelay={16000} disableFade={index === 0}>
       <Link
         href={`/${lang}/salles/${salle.slug}`}
         className="group flex h-full flex-col overflow-hidden rounded-lg bg-navy-900 text-stone-100"

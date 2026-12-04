@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getDict, isLocale } from "@/i18n/dict";
@@ -107,6 +108,19 @@ export default async function AProposPage({ params }: PageProps<"/[lang]/a-propo
           ))}
         </div>
       </div>
+
+      <section className="border-t border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-[90rem] flex-col gap-4 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-10">
+          <div>
+            <p className="eyebrow text-charcoal">{lang === "fr" ? "Transparence" : "الشفافية"}</p>
+            <h2 className="mt-2 font-display text-2xl font-semibold text-navy-900">{lang === "fr" ? "Vos données et votre confidentialité" : "بياناتك وخصوصيتك"}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-charcoal/75">{lang === "fr" ? "Consultez les données utilisées par le musée, les durées de conservation et vos choix de mesure d’audience." : "اطّلع على البيانات التي يستخدمها المتحف ومدد الاحتفاظ وخيارات قياس الزيارات."}</p>
+          </div>
+          <Link href={`/${lang}/confidentialite`} className="inline-flex shrink-0 items-center justify-center rounded-full border border-navy-900 px-5 py-3 text-sm font-semibold text-navy-900 transition hover:bg-navy-900 hover:text-white">
+            {lang === "fr" ? "Lire la politique de confidentialité" : "قراءة سياسة الخصوصية"}
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

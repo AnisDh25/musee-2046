@@ -167,7 +167,7 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
         {t.door.skip}
       </button>
 
-      <h2 id="door-title" className="door-text relative z-20 font-display text-5xl font-medium text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.5)] sm:text-7xl" dir="auto">
+      <h2 id="door-title" className="door-text relative z-20 font-display text-[2.9rem] font-medium text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.5)] sm:text-[4.25rem]" dir="auto">
         {t.door.welcome}
       </h2>
       <p className="door-text relative z-20 max-w-xl text-base text-stone-100 drop-shadow-[0_1px_6px_rgba(0,0,0,.6)] sm:text-lg">{t.door.subtitle}</p>
@@ -224,11 +224,11 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
       </div>
       </div>
 
-      <p className="door-text relative z-20 max-w-xl text-[11px] leading-relaxed text-stone-200/85 sm:text-xs">
+      <p className="door-text absolute inset-x-4 bottom-2 z-40 mx-auto max-w-xl text-[11px] leading-relaxed text-stone-100 drop-shadow-[0_1px_5px_rgba(0,0,0,.9)] sm:text-xs">
         {t.door.legalLead}{" "}
         <Link
-          href={`/${lang}/confidentialite`}
-          className="font-medium text-brass-400 underline decoration-brass-400/70 underline-offset-4 hover:text-brass-300"
+          href={`/${lang}/confidentialite?from=landing`}
+          className="font-semibold text-brass-300 underline decoration-brass-300/80 underline-offset-4 hover:text-white"
         >
           {t.door.privacyLink}
         </Link>

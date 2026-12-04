@@ -44,7 +44,7 @@
       box-shadow: 0 0 8px #FDE68A, 0 0 14px #F6C93B;
     }
     .tunisian-parade-overlay {
-      position: fixed; inset-inline: 0; bottom: 0; height: 155px;
+      position: fixed; inset-inline: 0; bottom: 0; height: 180px;
       pointer-events: none; z-index: 30; overflow: hidden;
       background: linear-gradient(to top, rgba(6,14,28,.65) 0%, rgba(6,14,28,.2) 32%, transparent 100%);
     }
@@ -53,7 +53,7 @@
       100% { transform: translateX(calc(100vw + 60px)); }
     }
     .parade-track {
-      position: absolute; bottom: 10px; left: 0; display: flex; align-items: flex-end;
+      position: absolute; bottom: 36px; left: 0; display: flex; align-items: flex-end;
       gap: 14px; width: max-content; animation: paradeWalkAcross 30s linear infinite;
       will-change: transform; pointer-events: none;
       filter: drop-shadow(0 6px 10px rgba(3,8,20,.75));
@@ -92,8 +92,8 @@
       pointer-events: none; animation: noteDrift 2.2s ease-out infinite;
     }
     @media (max-width: 480px) {
-      .tunisian-parade-overlay { height: 122px; }
-      .parade-track { bottom: 4px; gap: 7px; }
+      .tunisian-parade-overlay { height: 146px; }
+      .parade-track { bottom: 28px; gap: 7px; }
       .parade-track > div > div > svg { transform: scale(.84); transform-origin: bottom center; }
       .floating-symbol { display: none; }
     }
