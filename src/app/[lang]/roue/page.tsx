@@ -24,7 +24,7 @@ export default async function MemoryRoulettePage({ params }: PageProps<"/[lang]/
           items={[{ href: `/${lang}`, label: t.nav.accueil }, { label: t.nav.roulette }]}
         />
       </div>
-      <MemoryRoulette lang={lang} rooms={rooms} exhibits={exhibits} copy={t.roulette} />
+      <MemoryRoulette lang={lang} rooms={rooms} exhibits={exhibits} copy={t.roulette} account={t.compte} />
     </>
   );
 }

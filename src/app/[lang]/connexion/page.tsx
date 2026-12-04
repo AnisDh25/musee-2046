@@ -20,7 +20,7 @@ async function Panel({ lang, searchParams }: { lang: Locale; searchParams: SP })
   const suite = safePath(sp.suite, "") || undefined;
   const session = await getSession();
   if (session && (!session.mfaEnabled || session.aal === "aal2")) redirect(suite ?? `/${lang}/profil`);
-  return <LoginPanel lang={lang} copy={getDict(lang).compte} suite={suite} linkExpired={sp.lien === "expire"} />;
+  return <LoginPanel lang={lang} copy={getDict(lang).compte} suite={suite} linkExpired={sp.lien === "expire"} signup={sp.mode === "inscription"} />;
 }
 
 export default async function ConnexionPage({ params, searchParams }: PageProps<"/[lang]/connexion">) {

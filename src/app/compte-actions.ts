@@ -62,19 +62,20 @@ export async function creerCompte(_prev: FormState, form: FormData): Promise<For
     .object({ email: Email, password: Password, displayName: z.string().trim().min(1).max(40) })
     .safeParse({ email: form.get("email"), password: form.get("password"), displayName: form.get("displayName") });
   if (!parsed.success) return fail(String(form.get("password") ?? "").length < 8 ? "errWeak" : "errInvalid");
+  const next = safeNext(form, `/${l}/profil`);
   const db = await getServerSupabase();
   const { data, error } = await db.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       data: { display_name: parsed.data.displayName },
-      emailRedirectTo: `${await origin()}/api/auth/callback?next=/${l}/profil`,
+      emailRedirectTo: `${await origin()}/api/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) return fail(mapAuthError(error));
   // Supabase renvoie un utilisateur sans identité quand l'adresse existe déjà (sans révéler l'existence du compte).
   if (data.user && !data.user.identities?.length) return { status: "ok", message: "signupSent" };
-  if (data.session) redirect(`/${l}/profil`);
+  if (data.session) redirect(next);
   return { status: "ok", message: "signupSent" };
 }
 

@@ -42,7 +42,7 @@ export async function syncProgress() {
 /** Recharge la liste des achats (ceux du compte si connecté). */
 export async function syncPurchases() {
   const res = await listerAchats(getVisitorId());
-  if (res.source !== "local") saveAchats(res.achats);
+  if (res.source === "compte") saveAchats(res.achats);
   return res.source;
 }
 

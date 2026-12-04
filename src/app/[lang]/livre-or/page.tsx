@@ -24,7 +24,7 @@ export default async function LivrePage({ params }: PageProps<"/[lang]/livre-or"
       <div className="mx-auto grid max-w-[90rem] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[24rem_1fr] lg:gap-16 lg:px-10">
         <div className="md:sticky md:top-28 md:self-start">
           <h2 className="mb-4 font-display text-2xl font-semibold">{t.livre.formTitle}</h2>
-          <LivreForm t={t.livre} lang={lang} />
+          <LivreForm t={t.livre} account={t.compte} lang={lang} />
         </div>
         <section aria-labelledby="recent">
           <h2 id="recent" className="mb-4 font-display text-2xl font-semibold">

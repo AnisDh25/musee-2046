@@ -31,6 +31,9 @@ import { Portrait } from "./Portrait";
 import { TunisiaMap, type StageState } from "./TunisiaMap";
 import { imageFor } from "@/data/images";
 import { awardEscapeStages } from "@/lib/memory-chips";
+import type { Dict } from "@/i18n/dict";
+import { useAccount } from "@/lib/use-account";
+import { LoginRequired } from "../auth/LoginRequired";
 
 const ARCHIVE_IMG = imageFor("page-escape");
 
@@ -54,7 +57,8 @@ const btnSecondary =
   "inline-flex min-h-11 items-center justify-center rounded-full border border-white/20 bg-nuit/60 px-6 py-3 text-sable hover:border-lune hover:text-lune";
 const card = "rounded-3xl border border-white/10 bg-nuit-2/70 p-6";
 
-export function EscapeGame({ lang }: { lang: Locale }) {
+export function EscapeGame({ lang, account: accountCopy }: { lang: Locale; account: Dict["compte"] }) {
+  const account = useAccount();
   const t = escapeDict[lang];
   const save = useSyncExternalStore(subscribeSave, readSave, serverSave);
   const [screen, setScreen] = useState<Screen>("home");
@@ -62,9 +66,10 @@ export function EscapeGame({ lang }: { lang: Locale }) {
   const [enigma, setEnigma] = useState<EnigmaId>("forensics");
 
   const done = useMemo(() => new Set(save.done), [save.done]);
+  // Jetons crédités uniquement avec un compte ; à la connexion, les étapes déjà réussies sont créditées.
   useEffect(() => {
-    awardEscapeStages(save.done);
-  }, [save.done]);
+    if (account.status === "user") awardEscapeStages(save.done);
+  }, [save.done, account.status]);
   const nextId = stages.find((s) => !done.has(s.id))?.id ?? TOTAL_STAGES + 1;
   const stateOf = (id: number): StageState => {
     if (done.has(id)) return "done";
@@ -120,6 +125,11 @@ export function EscapeGame({ lang }: { lang: Locale }) {
           <img src={ARCHIVE_IMG} alt="" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] w-full object-cover opacity-35" />
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] bg-gradient-to-b from-navy-900/40 via-navy-900/80 to-navy-900" />
         </>
+      )}
+      {account.status === "guest" && (
+        <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
+          <LoginRequired lang={lang} copy={accountCopy} message={accountCopy.earnLater} tone="dark" />
+        </div>
       )}
       {screen === "home" && (
         <Home

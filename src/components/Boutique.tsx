@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { acheterSouvenir, listerAchats, type Achat } from "@/app/boutique-actions";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { acheterSouvenir, type Achat } from "@/app/boutique-actions";
 import { boutiqueItems, boutiqueKinds, type BoutiqueItem, type BoutiqueKind } from "@/data/boutique";
 import { imageFor } from "@/data/images";
 import type { Locale } from "@/data/museum";
@@ -11,18 +11,14 @@ import {
   EMPTY_ACHATS,
   downloadPostcard,
   getAchatsSnapshot,
-  getVisitorId,
   parseAchats,
   saveAchats,
   subscribeAchats,
 } from "@/lib/boutique-client";
-import {
-  emptyMemoryChipProfile,
-  getMemoryChipSnapshot,
-  parseMemoryChipProfile,
-  subscribeMemoryChipProfile,
-} from "@/lib/memory-chips";
+import { emptyMemoryChipProfile, getMemoryChipSnapshot, parseMemoryChipProfile, subscribeMemoryChipProfile } from "@/lib/memory-chips";
 import { syncProgress, syncPurchases } from "@/lib/account-sync";
+import { useAccount } from "@/lib/use-account";
+import { LoginRequired } from "./auth/LoginRequired";
 import { BadgeArt, CertificateArt, ObjectArt } from "./BoutiqueArt";
 
 type Copy = Dict["boutique"];
@@ -135,42 +131,16 @@ export function OwnedItems({ lang, copy, empty, shopLabel }: { lang: Locale; cop
   );
 }
 
-export function Boutique({ lang, copy }: { lang: Locale; copy: Copy }) {
-  const { profile, achats, balance } = useWallet();
+export function Boutique({ lang, copy, account: accountCopy }: { lang: Locale; copy: Copy; account: Dict["compte"] }) {
+  const { achats, balance } = useWallet();
+  const account = useAccount();
+  const guest = account.status === "guest";
   const [filter, setFilter] = useState<"all" | BoutiqueKind>("all");
   const [pending, setPending] = useState<BoutiqueItem | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const owned = new Set(achats.map((a) => a.itemId));
-
-  // Synchronise le carnet avec Supabase (et y envoie les échanges faits hors ligne).
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      // Connecté : progression et achats viennent du compte.
-      if (await syncProgress()) {
-        if (!cancelled) await syncPurchases();
-        return;
-      }
-      const id = getVisitorId();
-      const remote = await listerAchats(id);
-      if (cancelled || remote.source !== "db") return;
-      const local = parseAchats(getAchatsSnapshot());
-      const missing = local.filter((a) => !remote.achats.some((r) => r.itemId === a.itemId));
-      if (missing.length) {
-        const earned = parseMemoryChipProfile(getMemoryChipSnapshot()).chips;
-        for (const a of missing) await acheterSouvenir(id, a.itemId, earned);
-        const again = await listerAchats(id);
-        if (!cancelled && again.source === "db") saveAchats(again.achats);
-      } else {
-        saveAchats(remote.achats);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   function ask(item: BoutiqueItem) {
     setPending(item);
@@ -189,13 +159,15 @@ export function Boutique({ lang, copy }: { lang: Locale; copy: Copy }) {
         setMessage(copy.errInsufficient);
       } else {
         await syncProgress();
-        const res = await acheterSouvenir(getVisitorId(), item.id, profile.chips);
-        if (res.status === "ok" || res.status === "local") {
+        const res = await acheterSouvenir(item.id);
+        if (res.status === "ok") {
           add(parseAchats(getAchatsSnapshot()));
           setMessage(fmt(copy.done, { item: nom }));
         } else if (res.status === "owned") {
-          if ((await syncPurchases()) === "local") add(parseAchats(getAchatsSnapshot()));
+          await syncPurchases();
           setMessage(copy.errOwned);
+        } else if (res.status === "auth") {
+          setMessage(accountCopy.loginToBuy);
         } else {
           setMessage(res.status === "insufficient" ? copy.errInsufficient : copy.errGeneric);
         }
@@ -210,10 +182,19 @@ export function Boutique({ lang, copy }: { lang: Locale; copy: Copy }) {
   }
 
   const visible = boutiqueItems.filter((i) => filter === "all" || i.kind === filter);
-  const ownedItems = boutiqueItems.filter((i) => owned.has(i.id));
+  const ownedItems = guest ? [] : boutiqueItems.filter((i) => owned.has(i.id));
 
   function action(item: BoutiqueItem) {
-    if (owned.has(item.id)) return <OwnedAction item={item} lang={lang} copy={copy} />;
+    if (!guest && owned.has(item.id)) return <OwnedAction item={item} lang={lang} copy={copy} />;
+    if (guest)
+      return (
+        <Link
+          href={`/${lang}/connexion?suite=${encodeURIComponent(`/${lang}/boutique`)}`}
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-navy-900 px-5 py-2 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-stone-100"
+        >
+          {accountCopy.loginToBuyShort}
+        </Link>
+      );
     const lacking = item.cost - balance;
     return (
       <button
@@ -244,6 +225,8 @@ export function Boutique({ lang, copy }: { lang: Locale; copy: Copy }) {
           </li>
         </ul>
       </div>
+
+      {guest && <LoginRequired lang={lang} copy={accountCopy} message={accountCopy.loginToBuy} className="mb-8" />}
 
       <p role="status" aria-live="polite" className={message ? "mb-6 rounded-lg bg-navy-900 px-5 py-3 text-stone-100" : "sr-only"}>
         {message}
