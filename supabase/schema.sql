@@ -98,7 +98,7 @@ drop policy if exists "vue publique" on public.vues;
 create policy "vue publique" on public.vues
   for insert to anon, authenticated with check (true);
 
-revoke select on public.vues from anon, authenticated;
+revoke all privileges on table public.vues from public, anon, authenticated;
 grant insert (exhibit_id) on public.vues to anon, authenticated;
 grant select on public.top_vues to anon, authenticated;
 alter view public.top_vues reset (security_invoker);
