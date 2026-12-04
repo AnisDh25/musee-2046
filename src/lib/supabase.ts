@@ -14,7 +14,7 @@ export function getSupabase(): SupabaseClient | null {
 }
 
 /**
- * Client réservé au serveur pour les écritures de signatures après consentement.
+ * Client réservé au serveur pour les signatures consenties et les compteurs agrégés.
  * La clé service_role ne doit jamais être exposée au navigateur.
  */
 export function getSupabaseAdmin(): SupabaseClient | null {
