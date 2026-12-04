@@ -51,7 +51,7 @@ do language plpgsql
 
     execute ''drop table public.vues'';
   end if;
-end';
+end;';
 
 create view public.top_vues as
   select exhibit_id, total::int as total
