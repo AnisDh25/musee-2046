@@ -10,7 +10,7 @@ import { getAdminSupabase, getServerSupabase, userForAction } from "@/lib/supaba
 import { cleanProgression as clean, jetonsGagnes, lireProgression, type Progression } from "@/lib/progression";
 
 export type FormState = { status: "idle" | "ok" | "error"; message?: string };
-type ErrKey = "errCredentials" | "errNotConfirmed" | "errRate" | "errExists" | "errWeak" | "errInvalid" | "errGeneric" | "errCode" | "newPwExpired";
+type ErrKey = "errCredentials" | "errNotConfirmed" | "errRate" | "errEmailRate" | "errExists" | "errWeak" | "errInvalid" | "errGeneric" | "errCode" | "newPwExpired";
 const fail = (message: ErrKey): FormState => ({ status: "error", message });
 
 const lang = (form: FormData) => (form.get("lang") === "ar" ? "ar" : "fr");
@@ -28,7 +28,9 @@ function mapAuthError(e: { code?: string; message?: string; status?: number }): 
   const c = e.code ?? "";
   if (c === "invalid_credentials") return "errCredentials";
   if (c === "email_not_confirmed") return "errNotConfirmed";
-  if (c === "over_request_rate_limit" || c === "over_email_send_rate_limit" || e.status === 429) return "errRate";
+  // Limite d'envoi d'e-mails du projet (et non une erreur de la personne) : message distinct.
+  if (c === "over_email_send_rate_limit") return "errEmailRate";
+  if (c === "over_request_rate_limit" || e.status === 429) return "errRate";
   if (c === "user_already_exists" || c === "email_exists") return "errExists";
   if (c === "weak_password") return "errWeak";
   return "errGeneric";
@@ -84,7 +86,10 @@ export async function motDePasseOublie(_prev: FormState, form: FormData): Promis
   const { error } = await db.auth.resetPasswordForEmail(email.data, {
     redirectTo: `${await origin()}/api/auth/callback?next=/${l}/connexion/nouveau-mot-de-passe`,
   });
-  if (error && mapAuthError(error) === "errRate") return fail("errRate");
+  if (error) {
+    const key = mapAuthError(error);
+    if (key === "errRate" || key === "errEmailRate") return fail(key);
+  }
   return { status: "ok", message: "forgotSent" };
 }
 
