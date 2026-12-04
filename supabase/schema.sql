@@ -77,10 +77,11 @@ drop policy if exists "lecture publique" on public.livre_or;
 create policy "lecture publique" on public.livre_or for select using (true);
 drop policy if exists "signature publique" on public.livre_or;
 create policy "signature publique" on public.livre_or for insert with check (true);
+-- Les visiteurs peuvent enregistrer une vue, mais ne peuvent pas lire les événements bruts.
 drop policy if exists "lecture publique" on public.vues;
-create policy "lecture publique" on public.vues     for select using (true);
 drop policy if exists "vue publique" on public.vues;
 create policy "vue publique" on public.vues for insert with check (true);
+revoke select on public.vues from anon, authenticated;
 
--- La vue top_vues s'exécute avec les droits de l'appelant
-alter view public.top_vues set (security_invoker = true);
+-- Seuls les totaux agrégés sont exposés publiquement via la vue.
+grant select on public.top_vues to anon, authenticated;
