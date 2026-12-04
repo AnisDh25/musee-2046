@@ -18,6 +18,7 @@ import {
 } from "@/data/escape";
 import type { Locale } from "@/data/museum";
 import { addError, b64decode, b64encode, hexDecode, normalize, shake, verify, vigenereDecrypt, writeSave, type Save } from "@/lib/escape";
+import { MemoryChipReward } from "./MemoryChipReward";
 import { Timer } from "./Timer";
 
 const field =
@@ -236,6 +237,7 @@ function Puzzle({ id, lang, t, save, onContinue }: { id: EnigmaId; lang: Locale;
               <span aria-hidden="true">✔ </span>
               {t.success}
             </p>
+            <MemoryChipReward stageId={enigmaStageId[id]} lang={lang} copy={t} />
             <p className="mt-2">
               {t.solvedWith}{" "}
               <strong className="font-mono text-lune" dir="ltr">

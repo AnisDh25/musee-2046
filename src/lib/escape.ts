@@ -1,6 +1,7 @@
 // Outils côté navigateur du Cyber Escape Challenge : normalisation, Base64, Vigenère,
 // mélange stable des choix et sauvegarde dans localStorage.
 import type { CharacterId, EnigmaId, Level } from "@/data/escape";
+import { awardEscapeStages } from "@/lib/memory-chips";
 
 export const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase();
@@ -126,10 +127,12 @@ export function readSave(): Save {
 }
 
 export function writeSave(next: Save | ((s: Save) => Save)) {
+  const completedBefore = new Set(readSave().done);
   cache = typeof next === "function" ? next(readSave()) : next;
   try {
     localStorage.setItem(KEY, JSON.stringify(cache));
   } catch {}
+  awardEscapeStages(cache.done.filter((stageId) => !completedBefore.has(stageId)));
   window.dispatchEvent(new Event(EVENT));
 }
 
