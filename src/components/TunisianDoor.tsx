@@ -123,28 +123,36 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
 
   return (
     <div
-      className="door-intro isolate fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-navy-900 px-4 py-6 text-center"
+      className="door-intro isolate fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-navy-900 px-4 pt-6 pb-28 text-center sm:pb-32"
       data-state={state}
       role="dialog"
       aria-modal="true"
       aria-labelledby="door-title"
     >
       <SidiSeascape />
+      {/* Cortège décoratif affiché uniquement sur l'écran d'accueil, avant l'entrée dans le musée. */}
+      <iframe
+        src="/tunisian-parade.html"
+        title="Cortège tunisien animé : vendeur de machmoum et musiciens"
+        aria-hidden="true"
+        tabIndex={-1}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[122px] w-full border-0 sm:h-[155px]"
+      />
       <button
         type="button"
         onClick={open}
-        className="absolute end-4 top-4 rounded-full px-3 py-1.5 text-sm text-stone-200 underline-offset-4 hover:text-white hover:underline"
+        className="absolute end-4 top-4 z-30 rounded-full px-3 py-1.5 text-sm text-stone-200 underline-offset-4 hover:text-white hover:underline"
       >
         {t.door.skip}
       </button>
 
-      <h2 id="door-title" className="door-text font-display text-5xl font-medium text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.5)] sm:text-7xl" dir="auto">
+      <h2 id="door-title" className="door-text relative z-20 font-display text-5xl font-medium text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.5)] sm:text-7xl" dir="auto">
         {t.door.welcome}
       </h2>
-      <p className="door-text max-w-xl text-base text-stone-100 drop-shadow-[0_1px_6px_rgba(0,0,0,.6)] sm:text-lg">{t.door.subtitle}</p>
+      <p className="door-text relative z-20 max-w-xl text-base text-stone-100 drop-shadow-[0_1px_6px_rgba(0,0,0,.6)] sm:text-lg">{t.door.subtitle}</p>
 
       {/* La porte */}
-      <div className="door-enter">
+      <div className="door-enter relative z-20">
       <div onClick={open} className="door-frame cursor-pointer relative aspect-[400/560] h-[min(46vh,500px)] max-h-[500px] min-h-[220px]" dir="ltr">
         <svg viewBox="0 0 400 560" className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
@@ -195,7 +203,7 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
       </div>
       </div>
 
-      <p className="door-text max-w-xl text-xs leading-relaxed text-stone-200/85 sm:text-sm">
+      <p className="door-text relative z-20 max-w-xl text-xs leading-relaxed text-stone-200/85 sm:text-sm">
         {t.door.legalLead}{" "}
         <Link
           href={`/${lang}/confidentialite`}
@@ -210,7 +218,7 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
         type="button"
         onClick={open}
         aria-label={`${t.door.push} — ${t.door.label}`}
-        className="door-text rounded-full bg-brass-500 px-8 py-3.5 text-lg font-semibold text-navy-900 shadow-lg shadow-black/30 transition hover:bg-[#c7ad7d]"
+        className="door-text relative z-20 rounded-full bg-brass-500 px-8 py-3.5 text-lg font-semibold text-navy-900 shadow-lg shadow-black/30 transition hover:bg-[#c7ad7d]"
       >
         {t.door.push}{" "}
         <span aria-hidden="true" className="inline-block rtl:rotate-180">
