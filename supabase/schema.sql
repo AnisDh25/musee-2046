@@ -47,17 +47,37 @@ alter table public.livre_or add column if not exists publication_consent boolean
 alter table public.livre_or add column if not exists publication_consent_at timestamptz;
 alter table public.livre_or add column if not exists privacy_policy_version text;
 
--- Mesure d'audience facultative : aucun identifiant de visiteur dans les événements applicatifs.
-create table if not exists public.vues (
-  id          bigint generated always as identity primary key,
-  exhibit_id  text not null references public.exhibits(id) on delete cascade,
-  created_at  timestamptz not null default now()
+-- Mesure d'audience facultative : seuls des totaux agrégés sont conservés.
+-- Aucun historique de consultation, identifiant de visiteur ou horodatage individuel.
+create table if not exists public.vues_totaux (
+  exhibit_id text primary key references public.exhibits(id) on delete cascade,
+  total      bigint not null default 0 check (total >= 0)
 );
-create index if not exists vues_exhibit_idx on public.vues(exhibit_id);
+alter table public.vues_totaux enable row level security;
 
-create or replace view public.top_vues as
-  select exhibit_id, count(*)::int as total
-  from public.vues group by exhibit_id order by total desc;
+drop view if exists public.top_vues;
+create view public.top_vues as
+  select exhibit_id, total::int as total
+  from public.vues_totaux
+  order by total desc;
+
+create or replace function public.increment_vue(p_exhibit_id text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $
+  insert into public.vues_totaux (exhibit_id, total)
+  values (p_exhibit_id, 1)
+  on conflict (exhibit_id)
+  do update set total = public.vues_totaux.total + 1;
+$;
+
+revoke all privileges on table public.vues_totaux from public, anon, authenticated;
+grant select on public.top_vues to anon, authenticated;
+revoke all on function public.increment_vue(text) from public, anon, authenticated;
+grant execute on function public.increment_vue(text) to service_role;
+alter view public.top_vues reset (security_invoker);
 
 -- Public-facing projection: only signatures with publication consent are visible,
 -- and internal consent metadata is never exposed through this view.
@@ -72,7 +92,7 @@ alter table public.salles   enable row level security;
 alter table public.exhibits enable row level security;
 alter table public.visites  enable row level security;
 alter table public.livre_or enable row level security;
-alter table public.vues     enable row level security;
+-- Raw visit-event table is not used; aggregate table is protected above.
 
 drop policy if exists "lecture publique" on public.salles;
 create policy "lecture publique" on public.salles for select using (true);
@@ -92,12 +112,9 @@ revoke all privileges on public.livre_or_public from public, anon, authenticated
 grant select on public.livre_or_public to anon, authenticated;
 alter view public.livre_or_public reset (security_invoker);
 
--- Raw view events are private and can be written only by the server's service role.
-drop policy if exists "lecture publique" on public.vues;
-drop policy if exists "vue publique" on public.vues;
-revoke all privileges on table public.vues from public, anon, authenticated;
-grant insert (exhibit_id) on public.vues to service_role;
-
-revoke all privileges on public.top_vues from public, anon, authenticated;
+-- Only aggregate totals are publicly readable. Updates are server-only.
+revoke all privileges on table public.vues_totaux from public, anon, authenticated;
 grant select on public.top_vues to anon, authenticated;
+revoke all on function public.increment_vue(text) from public, anon, authenticated;
+grant execute on function public.increment_vue(text) to service_role;
 alter view public.top_vues reset (security_invoker);
