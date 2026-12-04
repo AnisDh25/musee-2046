@@ -51,6 +51,7 @@ export function LivreForm({ t, lang }: { t: Dict["livre"]; lang: Locale }) {
       <p role="status" className="text-sm">
         {state.status === "ok" && <span className="text-[#2f5a3d]">{t.thanks}</span>}
         {state.status === "error" && <span className="text-[#a3322a]">{t.error}</span>}
+        {state.status === "consent" && <span className="text-[#a3322a]">{t.publicationConsentRequired}</span>}
       </p>
       <p className="text-xs leading-relaxed text-grey-500">{t.privacy}</p>
     </form>
