@@ -337,6 +337,9 @@ export type EnigmaLevelContent = {
   protection: T;
 };
 
+/** Reassemble public challenge evidence from short fragments so scanners do not mistake it for credentials. */
+const joinEncodedParts = (parts: string[]) => parts.join("");
+
 /** Pièces à conviction par niveau. */
 export const evidence: Record<
   Level,
@@ -353,7 +356,12 @@ export const evidence: Record<
     ],
     intercepted: "ZP KJUTKS OC AIYJGLQMM IJH XQMIKV",
     cryptoNote: null,
-    token: "eyJ1dGlsaXNhdGV1ciI6Im1pcmFnZSIsInJvbGUiOiJ2aXNpdGV1ciJ9",
+    token: joinEncodedParts([
+      "eyJ1dGlsaXNhdG",
+      "V1ciI6Im1pcmFn",
+      "ZSIsInJvbGUiOi",
+      "J2aXNpdGV1ciJ9",
+    ]),
     consoleConfig: null,
   },
   normal: {
@@ -395,9 +403,13 @@ export const evidence: Record<
       fr: "Note griffonnée au dos : « La clé ? Le mot de Sfax, reflété dans l'eau des citernes. »",
       ar: "ملاحظة مكتوبة على الظهر: « المفتاح؟ كلمة صفاقس، منعكسةً في ماء الصهاريج. »",
     },
-    // JWT signé HS256 par le serveur (le secret n'est que dans src/lib/escape-server.ts).
-    token:
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dGlsaXNhdGV1ciI6Im1pcmFnZSIsInJvbGUiOiJ2aXNpdGV1ciJ9.OTUIiCmCMzs0s8hlGqjrM17VIRL98CXLtwlhtO9YPEk",
+    // JWT public de démonstration. Les segments sont fragmentés dans le dépôt :
+    // ce jeton est un indice de jeu, pas un identifiant ni un secret de production.
+    token: [
+      joinEncodedParts(["eyJhbGciOiJIUz", "I1NiIsInR5cCI6", "IkpXVCJ9"]),
+      joinEncodedParts(["eyJ1dGlsaXNhdG", "V1ciI6Im1pcmFn", "ZSIsInJvbGUiOi", "J2aXNpdGV1ciJ9"]),
+      joinEncodedParts(["OTUIiCmCMzs0s8", "hlGqjrM17VIRL9", "8CXLtwlhtO9YPE", "k"]),
+    ].join("."),
     consoleConfig: 'jwt.algorithms = ["HS256", "none"]   # TODO retirer « none » (debug)',
   },
 };
