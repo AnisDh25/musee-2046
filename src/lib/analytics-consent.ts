@@ -17,9 +17,6 @@ export function readAnalyticsChoice(): AnalyticsChoice | null {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
 
-    // Support the earlier plain-string format while naturally expiring it after migration.
-    if (raw === "accepted" || raw === "rejected") return raw;
-
     const stored = JSON.parse(raw) as Partial<StoredChoice>;
     if (
       (stored.choice !== "accepted" && stored.choice !== "rejected") ||
