@@ -70,10 +70,11 @@ const memVues = new Map<string, number>();
 const memLivre: { id: number; pseudo: string; message: string; created_at: string }[] = [];
 
 export async function addVue(exhibitId: string) {
-  // View events are written only server-side after the HttpOnly consent check.
+  // Only aggregate totals are stored. No raw visit event or timestamp is retained.
+  // This server-only call runs after the HttpOnly consent check in the server action.
   const db = getSupabaseAdmin();
   if (db) {
-    const { error } = await db.from("vues").insert({ exhibit_id: exhibitId });
+    const { error } = await db.rpc("increment_vue", { p_exhibit_id: exhibitId });
     if (error) throw error;
     return;
   }
