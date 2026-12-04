@@ -61,6 +61,22 @@
       .parade-track > div > div > svg { transform: scale(.84); transform-origin: bottom center; }
       .floating-symbol { display: none; }
     }
+    html.parent-reduced-motion .parade-track,
+    html.parent-reduced-motion .char-vendor,
+    html.parent-reduced-motion .char-musician,
+    html.parent-reduced-motion .leg-a,
+    html.parent-reduced-motion .leg-b,
+    html.parent-reduced-motion .jasmine-sway,
+    html.parent-reduced-motion .drum-arm,
+    html.parent-reduced-motion .seroual-flow,
+    html.parent-reduced-motion .floating-symbol { animation: none !important; }
+    html.parent-reduced-motion .parade-track {
+      left: 50%;
+      transform: translateX(-50%);
+      justify-content: center;
+      will-change: auto;
+    }
+    html.parent-reduced-motion .floating-symbol { display: none; }
     @media (prefers-reduced-motion: reduce) {
       .parade-track {
         left: 50%; width: max-content; max-width: 100%;
@@ -150,5 +166,26 @@
       </div>
     </div>
   </div>
+  <script>
+    // Respect the museum's own reduced-motion setting when embedded on the homepage.
+    (() => {
+      try {
+        const parentRoot = window.parent.document.documentElement;
+        const syncMotionPreference = () => {
+          document.documentElement.classList.toggle(
+            "parent-reduced-motion",
+            parentRoot.classList.contains("a11y-motion")
+          );
+        };
+        syncMotionPreference();
+        new MutationObserver(syncMotionPreference).observe(parentRoot, {
+          attributes: true,
+          attributeFilter: ["class"]
+        });
+      } catch {
+        // Standalone use still respects the operating-system preference above.
+      }
+    })();
+  </script>
 </body>
 </html>
