@@ -7,6 +7,42 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }
+    /* ===== Moving stars and occasional shooting stars across the upper sky ===== */
+    .tunisian-stars-overlay {
+      position: fixed; top: 0; left: 0; right: 0; height: 48vh;
+      pointer-events: none; z-index: 25; overflow: hidden;
+    }
+    @keyframes starDriftAndTwinkle {
+      0% { transform: translate(0, 0) scale(.85); opacity: .25; }
+      50% { transform: translate(12px, -6px) scale(1.2); opacity: 1; }
+      100% { transform: translate(24px, -12px) scale(.85); opacity: .25; }
+    }
+    .moving-star {
+      position: absolute; border-radius: 50%; background: #FFFBEB;
+      box-shadow: 0 0 8px rgba(253,230,138,.85);
+      animation: starDriftAndTwinkle var(--dur, 4.5s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    .moving-star.gold {
+      background: #FDE68A; box-shadow: 0 0 10px rgba(246,201,59,.9);
+    }
+    @keyframes shootingStar {
+      0% { transform: translate(0,0) rotate(-22deg); opacity: 0; }
+      8% { opacity: 1; }
+      32%,100% { transform: translate(-340px,135px) rotate(-22deg); opacity: 0; }
+    }
+    .shooting-star {
+      position: absolute; width: 90px; height: 1.5px;
+      background: linear-gradient(90deg,#FFFBEB 0%,rgba(253,230,138,.55) 40%,transparent 100%);
+      border-radius: 999px; opacity: 0;
+      animation: shootingStar var(--shoot-dur,7s) ease-out infinite;
+      animation-delay: var(--shoot-delay,1s);
+    }
+    .shooting-star::before {
+      content: ""; position: absolute; left: 0; top: -1.5px; width: 4px; height: 4px;
+      border-radius: 50%; background: #fff;
+      box-shadow: 0 0 8px #FDE68A, 0 0 14px #F6C93B;
+    }
     .tunisian-parade-overlay {
       position: fixed; inset-inline: 0; bottom: 0; height: 155px;
       pointer-events: none; z-index: 30; overflow: hidden;
@@ -61,6 +97,8 @@
       .parade-track > div > div > svg { transform: scale(.84); transform-origin: bottom center; }
       .floating-symbol { display: none; }
     }
+    html.parent-reduced-motion .moving-star,
+    html.parent-reduced-motion .shooting-star,
     html.parent-reduced-motion .parade-track,
     html.parent-reduced-motion .char-vendor,
     html.parent-reduced-motion .char-musician,
@@ -78,6 +116,7 @@
     }
     html.parent-reduced-motion .floating-symbol { display: none; }
     @media (prefers-reduced-motion: reduce) {
+      .moving-star, .shooting-star { animation: none !important; opacity: .65; }
       .parade-track {
         left: 50%; width: max-content; max-width: 100%;
         animation: none !important; transform: translateX(-50%);
@@ -90,6 +129,23 @@
   </style>
 </head>
 <body>
+  <!-- Transparent upper sky: softly drifting stars and occasional shooting stars -->
+  <div class="tunisian-stars-overlay" aria-hidden="true">
+    <span class="moving-star" style="top:12%;left:10%;width:2.5px;height:2.5px;--dur:4.2s;--delay:.2s"></span>
+    <span class="moving-star gold" style="top:22%;left:18%;width:3px;height:3px;--dur:5.1s;--delay:1s"></span>
+    <span class="moving-star" style="top:8%;left:28%;width:2px;height:2px;--dur:3.8s;--delay:.6s"></span>
+    <span class="moving-star gold" style="top:30%;left:35%;width:3.5px;height:3.5px;--dur:4.9s;--delay:1.7s"></span>
+    <span class="moving-star" style="top:14%;left:45%;width:2.5px;height:2.5px;--dur:4.4s;--delay:.4s"></span>
+    <span class="moving-star" style="top:26%;left:54%;width:2px;height:2px;--dur:3.9s;--delay:2.1s"></span>
+    <span class="moving-star gold" style="top:10%;left:63%;width:3px;height:3px;--dur:5.3s;--delay:.9s"></span>
+    <span class="moving-star" style="top:20%;left:72%;width:2.5px;height:2.5px;--dur:4.1s;--delay:1.4s"></span>
+    <span class="moving-star gold" style="top:15%;left:82%;width:3.2px;height:3.2px;--dur:4.7s;--delay:.3s"></span>
+    <span class="moving-star" style="top:28%;left:90%;width:2.5px;height:2.5px;--dur:3.7s;--delay:1.9s"></span>
+    <span class="moving-star" style="top:36%;left:14%;width:2px;height:2px;--dur:4.6s;--delay:2.4s"></span>
+    <span class="moving-star gold" style="top:34%;left:78%;width:2.5px;height:2.5px;--dur:5s;--delay:1.2s"></span>
+    <span class="shooting-star" style="top:12%;left:76%;--shoot-dur:7.5s;--shoot-delay:1.2s"></span>
+    <span class="shooting-star" style="top:20%;left:42%;--shoot-dur:9.2s;--shoot-delay:4.8s"></span>
+  </div>
   <div class="tunisian-parade-overlay" aria-hidden="true">
     <div class="parade-track">
       <div style="position:relative">
