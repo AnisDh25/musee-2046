@@ -105,10 +105,22 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
   return memLivre.slice(0, limit);
 }
 
-export async function signerLivreOr(pseudo: string, message: string): Promise<boolean> {
+export async function signerLivreOr(pseudo: string, message: string, privacyPolicyVersion = "1.0"): Promise<boolean> {
   const db = getSupabase();
   if (db) {
-    const { error } = await db.from("livre_or").insert({ pseudo, message });
+    const { error } = await db.from("livre_or").insert({
+      pseudo,
+      message,
+      publication_consent: true,
+      publication_consent_at: new Date().toISOString(),
+      privacy_policy_version: privacyPolicyVersion,
+    });
+    // Tant que la migration 202612040001_privacy_controls n'est pas appliquée, les colonnes
+    // de consentement n'existent pas (42703 / PGRST204) : on enregistre sans elles.
+    if (error && (error.code === "42703" || error.code === "PGRST204")) {
+      const retry = await db.from("livre_or").insert({ pseudo, message });
+      return !retry.error;
+    }
     return !error;
   }
   memLivre.unshift({ id: Date.now(), pseudo, message, created_at: new Date().toISOString() });
