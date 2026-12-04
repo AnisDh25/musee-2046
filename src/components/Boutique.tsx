@@ -71,6 +71,70 @@ function Visual({ item, className = "" }: { item: BoutiqueItem; className?: stri
   return <ObjectArt variant={item.art ?? ""} className={`h-full w-full ${className}`} />;
 }
 
+const secondary =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-navy-900 px-5 py-2 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-stone-100";
+
+/** Action sur un souvenir déjà obtenu : télécharger, voir le certificat, ou simple mention. */
+export function OwnedAction({ item, lang, copy }: { item: BoutiqueItem; lang: Locale; copy: Copy }) {
+  const photo = item.photo ? imageFor(item.photo) : null;
+  if (item.kind === "carte" && photo)
+    return (
+      <button
+        type="button"
+        onClick={() => downloadPostcard(photo, item.legende?.[lang] ?? item.nom[lang], `musee-2046-${item.id}.png`, lang === "ar")}
+        className={secondary}
+      >
+        ↓ {copy.download}
+      </button>
+    );
+  if (item.kind === "fond" && photo)
+    return (
+      <a href={photo} download={`musee-2046-${item.id}.webp`} className={secondary}>
+        ↓ {copy.download}
+      </a>
+    );
+  if (item.kind === "certificat")
+    return (
+      <Link href={`/${lang}/boutique/certificat`} className={secondary}>
+        {copy.view}
+      </Link>
+    );
+  return <span className="inline-flex min-h-11 items-center text-sm font-semibold text-[#2f5a3d]">✓ {copy.owned}</span>;
+}
+
+/** Liste des souvenirs obtenus (profil). */
+export function OwnedItems({ lang, copy, empty, shopLabel }: { lang: Locale; copy: Copy; empty: string; shopLabel: string }) {
+  const { achats } = useWallet();
+  const owned = new Set(achats.map((a) => a.itemId));
+  const items = boutiqueItems.filter((i) => owned.has(i.id));
+  if (!items.length)
+    return (
+      <p className="rounded-lg border border-dashed border-sand-400 p-6 text-charcoal/75">
+        {empty}{" "}
+        <Link href={`/${lang}/boutique`} className="font-semibold text-museum-blue underline underline-offset-4">
+          {shopLabel}
+        </Link>
+      </p>
+    );
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2">
+      {items.map((item) => (
+        <li key={item.id} className="flex items-center gap-4 rounded-lg border border-stone-200 bg-white p-3">
+          <div className="h-16 w-20 shrink-0 overflow-hidden rounded bg-stone-200">
+            <Visual item={item} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-lg leading-snug font-semibold text-navy-900">{item.nom[lang]}</p>
+            <div className="mt-1">
+              <OwnedAction item={item} lang={lang} copy={copy} />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Boutique({ lang, copy }: { lang: Locale; copy: Copy }) {
   const { profile, achats, balance } = useWallet();
   const [filter, setFilter] = useState<"all" | BoutiqueKind>("all");
@@ -145,40 +209,11 @@ export function Boutique({ lang, copy }: { lang: Locale; copy: Copy }) {
     }
   }
 
-  async function deliver(item: BoutiqueItem) {
-    const photo = item.photo ? imageFor(item.photo) : null;
-    if (item.kind === "carte" && photo)
-      await downloadPostcard(photo, item.legende?.[lang] ?? item.nom[lang], `musee-2046-${item.id}.png`, lang === "ar");
-  }
-
   const visible = boutiqueItems.filter((i) => filter === "all" || i.kind === filter);
   const ownedItems = boutiqueItems.filter((i) => owned.has(i.id));
 
   function action(item: BoutiqueItem) {
-    const photo = item.photo ? imageFor(item.photo) : null;
-    const secondary =
-      "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-navy-900 px-5 py-2 text-sm font-semibold text-navy-900 hover:bg-navy-900 hover:text-stone-100";
-    if (owned.has(item.id)) {
-      if (item.kind === "carte")
-        return (
-          <button type="button" onClick={() => deliver(item)} className={secondary}>
-            ↓ {copy.download}
-          </button>
-        );
-      if (item.kind === "fond" && photo)
-        return (
-          <a href={photo} download={`musee-2046-${item.id}.webp`} className={secondary}>
-            ↓ {copy.download}
-          </a>
-        );
-      if (item.kind === "certificat")
-        return (
-          <Link href={`/${lang}/boutique/certificat`} className={secondary}>
-            {copy.view}
-          </Link>
-        );
-      return <span className="inline-flex min-h-11 items-center text-sm font-semibold text-[#2f5a3d]">✓ {copy.owned}</span>;
-    }
+    if (owned.has(item.id)) return <OwnedAction item={item} lang={lang} copy={copy} />;
     const lacking = item.cost - balance;
     return (
       <button
