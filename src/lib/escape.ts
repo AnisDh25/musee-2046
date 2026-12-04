@@ -1,6 +1,6 @@
 // Outils côté navigateur du Cyber Escape Challenge : normalisation, Base64, Vigenère,
 // mélange stable des choix et sauvegarde dans localStorage.
-import type { CharacterId, EnigmaId } from "@/data/escape";
+import type { CharacterId, EnigmaId, Level } from "@/data/escape";
 
 export const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase();
@@ -12,7 +12,6 @@ export function b64encode(text: string) {
   bytes.forEach((b) => (bin += String.fromCharCode(b)));
   return btoa(bin);
 }
-
 export function b64decode(input: string): string | null {
   let b64 = input.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
   if (!b64 || !/^[A-Za-z0-9+/]*={0,2}$/.test(b64)) return null;
@@ -22,6 +21,18 @@ export function b64decode(input: string): string | null {
   try {
     const bin = atob(b64);
     const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+// ——— Hexadécimal → texte UTF-8 (accepte espaces, « 0x » et « : » comme séparateurs)
+export function hexDecode(input: string): string | null {
+  const hex = input.replace(/0x/gi, "").replace(/[\s:,-]+/g, "");
+  if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) return null;
+  const bytes = Uint8Array.from(hex.match(/../g)!, (h) => parseInt(h, 16));
+  try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
     return null;
@@ -57,6 +68,8 @@ export function stableShuffle<X>(items: X[], seed: number): X[] {
 // ——— Sauvegarde
 export type Save = {
   v: 1;
+  /** Niveau choisi au départ (null tant qu'il n'est pas choisi). */
+  level: Level | null;
   character: CharacterId | null;
   /** Étapes terminées (1..24). */
   done: number[];
@@ -75,6 +88,7 @@ const KEY = "escape2046";
 const EVENT = "escape2046:change";
 export const emptySave = (): Save => ({
   v: 1,
+  level: null,
   character: null,
   done: [],
   gates: [],
@@ -91,6 +105,8 @@ export function readSave(): Save {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
     cache = raw && raw.v === 1 ? { ...emptySave(), ...raw } : emptySave();
+    // Sauvegarde d'avant les niveaux : la partie en cours utilisait le contenu « Avancé ».
+    if (raw && raw.v === 1 && !("level" in raw) && (raw.character || raw.done?.length)) cache!.level = "avance";
   } catch {
     cache = emptySave();
   }
@@ -123,7 +139,7 @@ export const serverSave = () => SERVER_SAVE;
 
 // ——— Appel au serveur
 export async function verify(
-  body: { kind: "answer"; enigma: EnigmaId; answer: string } | { kind: "token"; token: string },
+  body: { kind: "answer"; enigma: EnigmaId; answer: string } | { kind: "token"; token: string; level: Level },
 ) {
   const res = await fetch("/api/escape", {
     method: "POST",
