@@ -9,6 +9,7 @@ export const ANALYTICS_CONSENT_EVENT = "musee2046:analytics-consent-change";
 
 type StoredChoice = {
   choice: AnalyticsChoice;
+  selectedAt: number;
   expiresAt: number;
 };
 
@@ -37,6 +38,7 @@ export function saveAnalyticsChoice(choice: AnalyticsChoice): boolean {
   try {
     const stored: StoredChoice = {
       choice,
+      selectedAt: Date.now(),
       expiresAt: Date.now() + CONSENT_DURATION_MS,
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
