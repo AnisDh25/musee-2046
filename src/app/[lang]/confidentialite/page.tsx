@@ -13,7 +13,7 @@ const copy = {
     updated: "Version 1.2 · Mise à jour : 4 décembre 2026",
     noticeTitle: "Points qui doivent encore être validés par l’équipe",
     notice:
-      "Le nom et les coordonnées du responsable du traitement, un contact permettant d’exercer vos droits, les durées de conservation et les journaux des prestataires restent à confirmer. Le dépôt indique Vercel cdg1 et Supabase eu-west-3 (Paris), mais les comptes de production doivent être vérifiés. La déclaration préalable requise par le droit tunisien, le fondement et la forme du consentement, l’autorisation de transfert à l’étranger et le régime applicable aux données d’enfants doivent être examinés avec l’INPDP et un conseil compétent. Cette page reste une version de travail tant que ces points ne sont pas validés.",
+      "Le nom et les coordonnées du responsable du traitement, un contact permettant d’exercer vos droits, les durées de conservation et les journaux des prestataires restent à confirmer. Le dépôt configure Vercel en région cdg1 (Paris). Il ne prouve pas la région réellement utilisée par le projet Supabase : celle-ci doit être vérifiée dans le tableau de bord de production. La déclaration préalable requise par le droit tunisien, le fondement et la forme du consentement, l’autorisation de transfert à l’étranger et le régime applicable aux données d’enfants doivent être examinés avec l’INPDP et un conseil compétent. Cette page reste une version de travail tant que ces points ne sont pas validés.",
     sections: [
       {
         title: "1. Qui est responsable du traitement ?",
@@ -72,7 +72,7 @@ const copy = {
         title: "6. Qui reçoit les données ?",
         paragraphs: [
           "Les messages du livre d’or sont accessibles aux visiteurs du site parce que leur publication est précisément l’objet de cette fonctionnalité. Les membres de l’équipe qui disposent d’un accès autorisé peuvent administrer les contenus.",
-          "Vercel fournit l’hébergement de l’application. Le dépôt configure la région cdg1 (Paris). Le projet indique également Supabase eu-west-3 (Paris) pour la base de données. Ces deux régions, les journaux techniques et les accès de support doivent être confirmés dans les comptes de production avant publication définitive.",
+          "Vercel fournit l’hébergement de l’application ; le dépôt configure la région cdg1 (Paris), à confirmer dans les paramètres du projet de production. Supabase peut héberger les données lorsque la base est configurée, mais sa région réelle n’est pas vérifiable depuis le code : l’équipe doit la relever dans le tableau de bord Supabase et confirmer les éventuels accès de support ainsi que les journaux techniques.",
           "Le site expose aussi une interface technique /api/mcp protégée par un jeton d’accès. Elle est destinée à des clients ou assistants autorisés, peut consulter les contenus du musée et peut soumettre une signature au livre d’or uniquement après confirmation explicite du texte et de sa publication publique. Elle n’est pas déclenchée automatiquement par la simple navigation d’un visiteur.",
           "Aucun transfert vers une plateforme publicitaire ou un réseau social n’est prévu par les fonctionnalités actuellement identifiées. Les prestataires techniques restent soumis à leurs propres conditions et politiques de confidentialité.",
         ],
@@ -81,7 +81,7 @@ const copy = {
       {
         title: "7. Hébergement à l’étranger et formalités",
         paragraphs: [
-          "Le dépôt du projet indique Vercel cdg1 et Supabase eu-west-3, tous deux à Paris. L’équipe doit confirmer ces régions, les éventuels accès de support et les pays dans lesquels les données sont hébergées ou accessibles.",
+          "Le dépôt configure Vercel en région cdg1 (Paris). La région réelle de Supabase n’est pas vérifiable depuis le code et doit être relevée dans le tableau de bord du projet. L’équipe doit également identifier les pays où les données sont hébergées ou accessibles, y compris les éventuels accès de support.",
           "La loi organique tunisienne n° 2004-63 prévoit notamment une déclaration préalable pour les traitements entrant dans son champ (article 7), encadre le consentement (article 27) et les transferts à l’étranger (articles 51 et 52). Ces derniers supposent notamment un niveau de protection adéquat du pays destinataire et, dans tous les cas, une autorisation de l’INPDP. L’équipe doit vérifier les formalités applicables au projet ; la présence de serveurs à Paris ne constitue pas en elle-même une autorisation.",
           "Le RGPD s’applique notamment si le responsable ou le sous-traitant dispose d’un établissement dans l’Union et traite les données dans le cadre de ses activités, ou si un responsable établi hors de l’Union propose des biens ou services à des personnes qui s’y trouvent, ou suit leur comportement dans l’Union (article 3). La seule accessibilité du site depuis l’UE, sa langue française ou l’hébergement en France ne suffisent pas à eux seuls. Si le RGPD s’applique, l’article 13 impose notamment d’indiquer l’identité et les coordonnées du responsable, les finalités et bases juridiques, les destinataires, les transferts, les durées de conservation et les droits.",
         ],
@@ -144,7 +144,7 @@ const copy = {
     updated: "الإصدار 1.2 · آخر تحديث: 4 ديسمبر 2026",
     noticeTitle: "نقاط لا يزال على الفريق تأكيدها",
     notice:
-      "لا يمكن التحقق من هوية المسؤول عن المعالجة وبيانات اتصاله أو وسيلة ممارسة الحقوق أو مدد الاحتفاظ أو سجلات مزودي الخدمات من مستودع المشروع. ويشير المشروع إلى منطقتي Vercel cdg1 وSupabase eu-west-3 (باريس)، لكن يجب التحقق من حسابات الإنتاج. كما يجب مراجعة التصريح المسبق والأساس القانوني وشكل الموافقة وترخيص النقل إلى الخارج والنظام القانوني لمعالجة بيانات الأطفال مع الهيئة الوطنية لحماية المعطيات الشخصية ومستشار مختص. وتظل هذه الصفحة نسخة عمل إلى حين تأكيد هذه النقاط.",
+      "لا يمكن التحقق من هوية المسؤول عن المعالجة وبيانات اتصاله أو وسيلة ممارسة الحقوق أو مدد الاحتفاظ أو سجلات مزودي الخدمات من مستودع المشروع. يضبط المستودع استضافة Vercel في المنطقة cdg1 (باريس)، ويجب تأكيدها في إعدادات الإنتاج. أما المنطقة الفعلية لخدمة Supabase فلا يمكن التحقق منها من الشيفرة، ويتعين على الفريق مراجعتها في لوحة تحكم الإنتاج. كما يجب مراجعة التصريح المسبق والأساس القانوني وشكل الموافقة وترخيص النقل إلى الخارج والنظام القانوني لمعالجة بيانات الأطفال مع الهيئة الوطنية لحماية المعطيات الشخصية ومستشار مختص. وتظل هذه الصفحة نسخة عمل إلى حين تأكيد هذه النقاط.",
     sections: [
       {
         title: "1. من المسؤول عن معالجة البيانات؟",
@@ -203,7 +203,7 @@ const copy = {
         title: "6. من يتلقى البيانات؟",
         paragraphs: [
           "يستطيع زوار الموقع الاطلاع على رسائل سجل الزوار لأن النشر هو الغرض من هذه الوظيفة. ويمكن لأعضاء الفريق الذين لديهم صلاحية الوصول إدارة المحتوى.",
-          "توفر Vercel استضافة التطبيق. ويحدد المستودع منطقة cdg1 (باريس)، كما يشير المشروع إلى منطقة Supabase eu-west-3 (باريس) لقاعدة البيانات. ويتعين على الفريق تأكيد المنطقتين وسجلات الاتصال التقنية ووسائل وصول فرق الدعم من حسابات الإنتاج قبل النشر النهائي.",
+          "توفر Vercel استضافة التطبيق؛ ويضبط المستودع منطقة cdg1 (باريس)، مع ضرورة تأكيدها في إعدادات الإنتاج. وقد تستضيف Supabase البيانات عند إعداد قاعدة البيانات، لكن لا يمكن التحقق من منطقتها الفعلية من الشيفرة، لذا يجب على الفريق مراجعتها في لوحة تحكم الإنتاج وتأكيد سجلات الاتصال ووسائل وصول فرق الدعم.",
           "يوفر الموقع أيضًا واجهة تقنية /api/mcp محمية برمز وصول. وهي مخصصة للعملاء أو المساعدين المصرح لهم، ويمكنها قراءة محتوى المتحف وإرسال توقيع إلى سجل الزوار فقط بعد التأكيد الصريح للنص ولنشره للعموم. ولا تُفعّل هذه الواجهة تلقائيًا بمجرد تصفح الزائر للموقع.",
           "لا تتضمن الوظائف المحددة حاليًا نقل البيانات إلى منصة إعلانية أو شبكة اجتماعية. ويظل مزودو الخدمات التقنية خاضعين لشروطهم وسياسات الخصوصية الخاصة بهم.",
         ],
@@ -212,7 +212,7 @@ const copy = {
       {
         title: "7. الاستضافة خارج تونس والإجراءات القانونية",
         paragraphs: [
-          "يشير مستودع المشروع إلى منطقتي Vercel cdg1 وSupabase eu-west-3 في باريس. ويجب على الفريق تأكيد المنطقتين وإمكانية وصول فرق الدعم إلى البيانات وتحديد البلدان التي تُستضاف فيها البيانات أو يمكن الوصول إليها.",
+          "يضبط المستودع استضافة Vercel في المنطقة cdg1 (باريس). أما المنطقة الفعلية لخدمة Supabase فلا يمكن التحقق منها من الشيفرة، ويتعين على الفريق مراجعتها في لوحة تحكم الإنتاج. كما يجب تحديد البلدان التي تُستضاف فيها البيانات أو يمكن الوصول إليها، بما في ذلك وصول فرق الدعم.",
           "ينص القانون الأساسي التونسي عدد 2004-63 على تصريح مسبق لبعض عمليات المعالجة (الفصل 7)، وينظم الموافقة (الفصل 27) ونقل المعطيات إلى الخارج (الفصلان 51 و52). ويشترط النقل إلى الخارج مستوى حماية مناسبًا في البلد المستقبل وترخيصًا من الهيئة الوطنية لحماية المعطيات الشخصية في جميع الحالات. يجب على الفريق التحقق من الإجراءات المنطبقة على المشروع؛ فوجود الخوادم في باريس لا يمثل بحد ذاته ترخيصًا.",
           "تنطبق اللائحة العامة لحماية البيانات في الاتحاد الأوروبي (RGPD)، على وجه الخصوص، إذا كان المسؤول أو المعالج له مؤسسة في الاتحاد وتتم المعالجة في إطار أنشطتها، أو إذا كان مسؤول خارج الاتحاد يعرض سلعًا أو خدمات لأشخاص موجودين فيه، أو يتابع سلوكهم داخل الاتحاد (الفصل 3). ولا يكفي مجرد إمكانية الوصول إلى الموقع من الاتحاد أو استعمال الفرنسية أو الاستضافة في فرنسا وحدها. وإذا انطبقت اللائحة، يفرض الفصل 13 تقديم معلومات تشمل هوية المسؤول وبيانات الاتصال به وأغراض المعالجة وأسسها القانونية والجهات المستلمة وعمليات النقل ومدد الاحتفاظ والحقوق.",
         ],
