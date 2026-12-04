@@ -157,7 +157,7 @@ export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
         title="Cortège tunisien animé : vendeur de machmoum et musiciens"
         aria-hidden="true"
         tabIndex={-1}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[122px] w-full border-0 sm:h-[155px]"
+        className="pointer-events-none absolute inset-0 z-30 h-full w-full border-0"
       />
       <button
         type="button"
