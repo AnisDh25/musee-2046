@@ -115,7 +115,7 @@ export function MemoryRoulette({
   const wheelBackground = useMemo(() => {
     if (!wheelRooms.length) return "#101d2a";
     const segment = 360 / wheelRooms.length;
-    const wedges = wheelRooms.map((room, index) => `${room.couleur} ${index * segment}deg ${(index + 1) * segment - 1.5}deg`);
+    const wedges = wheelRooms.map((room, index) => `color-mix(in srgb, ${room.couleur} 42%, #101d2a) ${index * segment}deg ${(index + 1) * segment - 1.5}deg`);
     return `conic-gradient(${wedges.join(", ")})`;
   }, [wheelRooms]);
 
@@ -252,19 +252,36 @@ export function MemoryRoulette({
 
       <section className="mx-auto grid max-w-[90rem] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(20rem,0.9fr)_1.1fr] lg:items-center lg:px-10 lg:py-16">
         <div className="mx-auto w-full max-w-md">
-          <div className="relative mx-auto aspect-square w-full max-w-[24rem]">
-            <span aria-hidden="true" className="absolute start-1/2 top-0 z-10 -translate-x-1/2 border-x-[1rem] border-t-[1.7rem] border-x-transparent border-t-brass-500 drop-shadow-lg" />
+          <div className="mb-4 flex items-center justify-between border-b border-sand-400/70 pb-3 text-xs font-semibold uppercase tracking-[0.16em] text-grey-500">
+            <span>{copy.room}</span>
+            <span className="font-mono tracking-normal text-brass-600">2046 / {String(wheelRooms.length).padStart(2, "0")}</span>
+          </div>
+          <div className="relative mx-auto aspect-square w-full max-w-[24rem] rounded-full border border-sand-400/70 bg-white p-2 shadow-[0_22px_55px_-38px_rgba(16,29,42,0.65)] [container-type:inline-size]">
+            <span aria-hidden="true" className="absolute start-1/2 top-1 z-20 -translate-x-1/2 border-x-[0.8rem] border-t-[1.35rem] border-x-transparent border-t-brass-500 drop-shadow-md" />
             <div
               role="img"
               aria-label={copy.wheelLabel}
-              className="absolute inset-3 rounded-full border-[10px] border-navy-900 shadow-[0_22px_60px_-25px_rgba(16,29,42,0.8)] ring-4 ring-brass-500/50"
+              className="absolute inset-3 rounded-full border-[8px] border-navy-900 shadow-[inset_0_0_0_2px_rgba(183,155,105,.7),0_15px_32px_-22px_rgba(16,29,42,.7)] ring-2 ring-brass-500/60"
               style={{
                 background: wheelBackground,
                 transform: `rotate(${rotation}deg)`,
                 transition: "transform 3s cubic-bezier(0.12, 0.72, 0.08, 1)",
               }}
             >
-              <div className="absolute inset-[28%] grid place-items-center rounded-full border-4 border-brass-500 bg-navy-900 text-center text-white shadow-xl">
+              {wheelRooms.map((room, index) => {
+                const angle = (index * 360) / wheelRooms.length + 180 / wheelRooms.length;
+                return (
+                  <span
+                    key={room.slug}
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-1/2 grid h-7 w-7 place-items-center rounded-full border border-brass-500/70 bg-navy-900 font-mono text-[0.65rem] text-stone-100 shadow-md"
+                    style={{ transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-32cqw) rotate(-${angle}deg)` }}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                );
+              })}
+              <div className="absolute inset-[29%] grid place-items-center rounded-full border-[5px] border-brass-500 bg-navy-900 text-center text-white shadow-xl ring-4 ring-navy-900/40">
                 <span className="font-mono text-xs tracking-[0.3em] text-brass-500">MUSÉE</span>
                 <span className="font-display text-3xl font-semibold">2046</span>
               </div>
@@ -291,7 +308,12 @@ export function MemoryRoulette({
             disabled={spinning || wheelRooms.length === 0}
             className="mt-7 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-navy-900 px-7 py-3 font-semibold text-white transition hover:bg-navy-700 disabled:cursor-wait disabled:opacity-60"
           >
-            <span aria-hidden="true">◉</span>{spinning ? copy.spinning : copy.spin}
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-brass-500" stroke="currentColor" strokeWidth="1.6">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3v18M3 12h18M5.64 5.64l12.72 12.72M18.36 5.64 5.64 18.36" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+            </svg>
+            {spinning ? copy.spinning : copy.spin}
           </button>
 
           {pick && (
