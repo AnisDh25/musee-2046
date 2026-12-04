@@ -45,7 +45,7 @@ const copy = {
           "afficher les expositions, les salles, les visites et les contenus bilingues ;",
           "mémoriser sur votre appareil les préférences d’accessibilité, les souvenirs restaurés et la progression du jeu ;",
           "publier dans le livre d’or le pseudonyme et le message que vous avez expressément accepté de rendre publics ;",
-          "produire, si vous l’autorisez, des statistiques agrégées sur les expositions consultées ;",
+          "établir, si vous l’autorisez, un classement des expositions à partir des consultations ;",
           "vérifier les réponses du Cyber Escape et protéger le fonctionnement du service.",
         ],
       },
@@ -54,7 +54,7 @@ const copy = {
         paragraphs: [
           "La signature est facultative. Avant l’envoi, une case non cochée par défaut vous demande d’autoriser séparément la publication publique de votre pseudonyme et de votre message. Le parcours normal du site refuse l’envoi si cette case n’est pas cochée. La configuration Supabase actuelle ne conserve toutefois pas l’horodatage ni la version de politique de cet accord.",
           "Le livre d’or utilise la table publique existante : les visiteurs peuvent lire les signatures et les règles RLS d’origine autorisent les insertions avec la clé publique. Le contrôle de la case est donc appliqué par le parcours de l’application, mais pas comme une restriction distincte au niveau de la base contre les appels directs. N’ajoutez pas d’adresse, de numéro de téléphone, d’information médicale, de mot de passe, de donnée sensible ou d’information privée concernant une autre personne.",
-          "N’ajoutez pas d’adresse, de numéro de téléphone, d’information médicale, de mot de passe, de donnée sensible ou d’information privée concernant une autre personne. Vous pouvez demander le retrait d’une signature via le contact officiel du responsable, qui reste à publier.",
+          "Vous pouvez demander le retrait d’une signature via le contact officiel du responsable, qui reste à publier.",
         ],
         bullets: [],
       },
@@ -111,7 +111,7 @@ const copy = {
         paragraphs: [
           "Le site ne demande pas de compte ni de date de naissance et aucun parcours de consentement parental n’est intégré. L’article 28 de la loi tunisienne n° 2004-63 prévoit que le traitement de données personnelles concernant un enfant requiert le consentement de son tuteur et l’autorisation du juge de la famille. Le projet ne doit donc pas solliciter de données personnelles d’enfants tant que le responsable n’a pas obtenu un avis juridique sur les autorisations et procédures applicables. Les journaux techniques pouvant concerner des visiteurs mineurs doivent également être examinés avec les prestataires et le conseil juridique.",
           "La configuration Supabase actuellement utilisée conserve les règles RLS initiales : les contenus du musée et du livre d’or sont publiquement lisibles, les insertions publiques dans le livre d’or et la table « vues » sont autorisées, et aucun champ de preuve du consentement au livre d’or n’est stocké. Le parcours applicatif vérifie les choix exprimés dans son interface, mais ces vérifications ne remplacent pas une restriction RLS dédiée. Les événements de consultation stockent l’exposition et l’horodatage, sans identifiant de visiteur.",
-          "Le musée ne réalise pas de profilage des visiteurs ni de décision automatisée produisant un effet juridique ou un effet similaire à leur égard. Le classement des expositions les plus consultées est calculé à partir des événements de la table « vues ».
+          "Le musée ne réalise pas de profilage des visiteurs ni de décision automatisée produisant un effet juridique ou un effet similaire à leur égard. Le classement des expositions les plus consultées est calculé à partir des événements de la table « vues ».",
           "Cette politique sera mise à jour si les traitements changent. La version et la date figurent en haut de page.",
         ],
         bullets: [],
@@ -176,7 +176,7 @@ const copy = {
           "عرض المعارض والقاعات والجولات والمحتوى باللغتين؛",
           "حفظ إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة على جهازك؛",
           "نشر الاسم المستعار والرسالة اللذين وافقت صراحة على عرضهما في سجل الزوار؛",
-          "إعداد إحصاءات مجمعة عن المعارض التي تمت مشاهدتها، إذا وافقت على ذلك؛",
+          "إعداد ترتيب للمعارض استنادًا إلى الزيارات، إذا وافقت على ذلك؛",
           "التحقق من إجابات لعبة الهروب وحماية تشغيل الخدمة.",
         ],
       },
@@ -185,7 +185,7 @@ const copy = {
         paragraphs: [
           "المشاركة في سجل الزوار اختيارية. قبل الإرسال، يطلب منك مربع غير محدد مسبقًا الموافقة على نشر اسمك المستعار ورسالتك للعموم بصورة مستقلة. ويرفض مسار الموقع إرسال التوقيع إذا لم تحدد هذا المربع. لكن إعداد Supabase الحالي لا يحفظ توقيت هذه الموافقة أو إصدار السياسة المرتبط بها.",
           "يستخدم سجل الزوار جدول Supabase العام الموجود: يستطيع الزوار قراءة التوقيعات، وتسمح قواعد RLS الأصلية بالإدراج باستخدام المفتاح العام. لذلك يُطبّق التحقق من المربع في مسار التطبيق، وليس كقيد منفصل في قاعدة البيانات يمنع الطلبات المباشرة. لا تضف عنوانًا أو رقم هاتف أو معلومات طبية أو كلمة مرور أو بيانات حساسة أو معلومات خاصة بشخص آخر.",
-          "يرجى عدم إدراج عنوان أو رقم هاتف أو معلومات طبية أو كلمة مرور أو بيانات حساسة أو معلومات خاصة تخص شخصًا آخر. يمكنك طلب إزالة توقيعك عبر وسيلة الاتصال الرسمية للمسؤول، التي لا يزال يتعين على الفريق نشرها.",
+          "يمكنك طلب إزالة توقيعك عبر وسيلة الاتصال الرسمية للمسؤول، التي لا يزال يتعين على الفريق نشرها.",
         ],
         bullets: [],
       },
@@ -242,7 +242,7 @@ const copy = {
         paragraphs: [
           "لا يطلب الموقع إنشاء حساب أو إدخال تاريخ الميلاد، ولا يتضمن مسارًا للحصول على موافقة الولي. وينص الفصل 28 من القانون التونسي عدد 2004-63 على أن معالجة المعطيات الشخصية المتعلقة بطفل تستوجب موافقة وليه وإذن قاضي الأسرة. لذلك يجب ألا يطلب المشروع بيانات شخصية تخص الأطفال قبل أن يتحقق المسؤول قانونيًا من التراخيص والإجراءات اللازمة. كما ينبغي مراجعة سجلات الاتصال التقنية التي قد تشمل زوارًا قُصّرًا مع مزودي الخدمات والمستشار القانوني.",
           "يحتفظ إعداد Supabase المستخدم حاليًا بقواعد RLS الأصلية: محتوى المتحف وسجل الزوار قابلان للقراءة العامة، كما يُسمح بالإدراج العام في سجل الزوار وجدول «vues»، ولا يُخزّن حقل مستقل لإثبات موافقة النشر. ويتحقق مسار التطبيق من الاختيارات التي تتم عبر الواجهة، لكن هذه الفحوص لا تحل محل قيد RLS مخصص. وتخزن أحداث الزيارة معرّف المعرض والتوقيت دون معرّف للزائر.",
-          "لا ينشئ المتحف ملفات تعريف للزوار ولا يتخذ قرارات آلية ذات آثار قانونية أو آثار مماثلة عليهم. ويُحسب ترتيب المعارض الأكثر مشاهدة من أحداث جدول «vues».
+          "لا ينشئ المتحف ملفات تعريف للزوار ولا يتخذ قرارات آلية ذات آثار قانونية أو آثار مماثلة عليهم. ويُحسب ترتيب المعارض الأكثر مشاهدة من أحداث جدول «vues».",
           "سيتم تحديث هذه السياسة إذا تغيرت المعالجات. ويظهر الإصدار وتاريخ التحديث في أعلى الصفحة.",
         ],
         bullets: [],
