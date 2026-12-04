@@ -32,7 +32,7 @@ create table if not exists public.visites (
   etapes      text[] not null default '{}'
 );
 
--- Livre d'or (réutilisable par les défis MCP / Data Detective)
+-- Livre d'or : seules les signatures avec accord explicite de publication sont visibles publiquement.
 create table if not exists public.livre_or (
   id          bigint generated always as identity primary key,
   pseudo      text not null check (char_length(pseudo) between 1 and 40),
@@ -43,12 +43,11 @@ create table if not exists public.livre_or (
   created_at  timestamptz not null default now()
 );
 
--- Migration sûre pour les bases déjà créées avant l’ajout du consentement.
 alter table public.livre_or add column if not exists publication_consent boolean not null default false;
 alter table public.livre_or add column if not exists publication_consent_at timestamptz;
 alter table public.livre_or add column if not exists privacy_policy_version text;
 
--- Compteur de vues anonyme (aucune donnée personnelle)
+-- Mesure d'audience facultative : aucun identifiant de visiteur dans les événements applicatifs.
 create table if not exists public.vues (
   id          bigint generated always as identity primary key,
   exhibit_id  text not null references public.exhibits(id) on delete cascade,
@@ -68,22 +67,31 @@ alter table public.livre_or enable row level security;
 alter table public.vues     enable row level security;
 
 drop policy if exists "lecture publique" on public.salles;
-create policy "lecture publique" on public.salles   for select using (true);
+create policy "lecture publique" on public.salles for select using (true);
 drop policy if exists "lecture publique" on public.exhibits;
 create policy "lecture publique" on public.exhibits for select using (true);
 drop policy if exists "lecture publique" on public.visites;
-create policy "lecture publique" on public.visites  for select using (true);
+create policy "lecture publique" on public.visites for select using (true);
+
 drop policy if exists "lecture publique" on public.livre_or;
-create policy "lecture publique" on public.livre_or for select using (true);
 drop policy if exists "signature publique" on public.livre_or;
-create policy "signature publique" on public.livre_or for insert with check (true);
--- Les visiteurs peuvent enregistrer une vue, mais ne peuvent pas lire les événements bruts.
+drop policy if exists "lecture publique consentie" on public.livre_or;
+create policy "lecture publique consentie" on public.livre_or
+  for select to anon, authenticated
+  using (publication_consent = true);
+
+-- Public visitors may read only the fields rendered in the guestbook.
+revoke all privileges on table public.livre_or from public, anon, authenticated;
+grant select (id, pseudo, message, created_at) on public.livre_or to anon, authenticated;
+grant insert on public.livre_or to service_role;
+
+-- Raw view events are private; only opted-in visits are inserted and only aggregate totals are exposed.
 drop policy if exists "lecture publique" on public.vues;
 drop policy if exists "vue publique" on public.vues;
-create policy "vue publique" on public.vues for insert with check (true);
-revoke select on public.vues from anon, authenticated;
+create policy "vue publique" on public.vues
+  for insert to anon, authenticated with check (true);
 
--- Seuls les totaux agrégés sont exposés publiquement via la vue.
+revoke select on public.vues from anon, authenticated;
+grant insert (exhibit_id) on public.vues to anon, authenticated;
 grant select on public.top_vues to anon, authenticated;
--- Si l’option avait été activée lors d’un déploiement précédent, revenir au mode SECURITY DEFINER.
 alter view public.top_vues reset (security_invoker);
