@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { Dict } from "@/i18n/dict";
+import type { Locale } from "@/data/museum";
 import { SidiSeascape } from "@/components/SidiSeascape";
 
 const KEY = "door-seen";
@@ -82,7 +84,7 @@ function Leaf({ mirror }: { mirror?: boolean }) {
   );
 }
 
-export function TunisianDoor({ t }: { t: Dict }) {
+export function TunisianDoor({ t, lang }: { t: Dict; lang: Locale }) {
   const [state, setState] = useState<"closed" | "opening" | "gone">("closed");
   const btn = useRef<HTMLButtonElement>(null);
 
@@ -121,7 +123,7 @@ export function TunisianDoor({ t }: { t: Dict }) {
 
   return (
     <div
-      className="door-intro isolate fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 overflow-hidden bg-navy-900 px-4 py-6 text-center"
+      className="door-intro isolate fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-navy-900 px-4 py-6 text-center"
       data-state={state}
       role="dialog"
       aria-modal="true"
@@ -143,7 +145,7 @@ export function TunisianDoor({ t }: { t: Dict }) {
 
       {/* La porte */}
       <div className="door-enter">
-      <div onClick={open} className="door-frame cursor-pointer relative aspect-[400/560] h-[52vh] max-h-[560px] min-h-[260px]" dir="ltr">
+      <div onClick={open} className="door-frame cursor-pointer relative aspect-[400/560] h-[min(46vh,500px)] max-h-[500px] min-h-[220px]" dir="ltr">
         <svg viewBox="0 0 400 560" className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
             <radialGradient id="door-light" cx="50%" cy="60%" r="60%">
@@ -192,6 +194,16 @@ export function TunisianDoor({ t }: { t: Dict }) {
         </div>
       </div>
       </div>
+
+      <p className="door-text max-w-xl text-xs leading-relaxed text-stone-200/85 sm:text-sm">
+        {t.door.legalLead}{" "}
+        <Link
+          href={`/${lang}/confidentialite`}
+          className="font-medium text-brass-400 underline decoration-brass-400/70 underline-offset-4 hover:text-brass-300"
+        >
+          {t.door.privacyLink}
+        </Link>
+      </p>
 
       <button
         ref={btn}

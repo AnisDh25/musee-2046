@@ -37,8 +37,16 @@ create table if not exists public.livre_or (
   id          bigint generated always as identity primary key,
   pseudo      text not null check (char_length(pseudo) between 1 and 40),
   message     text not null check (char_length(message) between 1 and 500),
+  publication_consent boolean not null default false,
+  publication_consent_at timestamptz,
+  privacy_policy_version text,
   created_at  timestamptz not null default now()
 );
+
+-- Migration sûre pour les bases déjà créées avant l’ajout du consentement.
+alter table public.livre_or add column if not exists publication_consent boolean not null default false;
+alter table public.livre_or add column if not exists publication_consent_at timestamptz;
+alter table public.livre_or add column if not exists privacy_policy_version text;
 
 -- Compteur de vues anonyme (aucune donnée personnelle)
 create table if not exists public.vues (
@@ -69,10 +77,13 @@ drop policy if exists "lecture publique" on public.livre_or;
 create policy "lecture publique" on public.livre_or for select using (true);
 drop policy if exists "signature publique" on public.livre_or;
 create policy "signature publique" on public.livre_or for insert with check (true);
+-- Les visiteurs peuvent enregistrer une vue, mais ne peuvent pas lire les événements bruts.
 drop policy if exists "lecture publique" on public.vues;
-create policy "lecture publique" on public.vues     for select using (true);
 drop policy if exists "vue publique" on public.vues;
 create policy "vue publique" on public.vues for insert with check (true);
+revoke select on public.vues from anon, authenticated;
 
--- La vue top_vues s'exécute avec les droits de l'appelant
-alter view public.top_vues set (security_invoker = true);
+-- Seuls les totaux agrégés sont exposés publiquement via la vue.
+grant select on public.top_vues to anon, authenticated;
+-- Si l’option avait été activée lors d’un déploiement précédent, revenir au mode SECURITY DEFINER.
+alter view public.top_vues reset (security_invoker);
