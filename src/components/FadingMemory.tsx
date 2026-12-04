@@ -13,12 +13,14 @@ export function FadingMemory({
   className = "",
   minDelay = 10000,
   maxDelay = 25000,
+  disableFade = false,
 }: {
   id: string;
   children: ReactNode;
   className?: string;
   minDelay?: number;
   maxDelay?: number;
+  disableFade?: boolean;
 }) {
   const [faded, setFaded] = useState(false);
   const [flash, setFlash] = useState(false);
@@ -34,13 +36,14 @@ export function FadingMemory({
   }, [minDelay, maxDelay]);
 
   useEffect(() => {
-    schedule();
+    if (!disableFade) schedule();
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [schedule]);
+  }, [schedule, disableFade]);
 
   const restore = () => {
+    if (disableFade) return;
     hovering.current = true;
     if (faded) {
       setFaded(false);
@@ -50,6 +53,7 @@ export function FadingMemory({
     }
   };
   const leave = () => {
+    if (disableFade) return;
     hovering.current = false;
     schedule();
   };
@@ -57,7 +61,7 @@ export function FadingMemory({
   return (
     <div
       className={`memory ${className}`}
-      data-faded={faded}
+      data-faded={disableFade ? false : faded}
       data-restored={flash}
       onPointerEnter={restore}
       onPointerLeave={leave}

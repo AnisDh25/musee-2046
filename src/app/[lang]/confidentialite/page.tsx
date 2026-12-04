@@ -45,11 +45,17 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/confidenti
  if (!isLocale(lang)) return {};
  return { title: lang === "fr" ? "Politique de confidentialité" : "سياسة الخصوصية", description: lang === "fr" ? "Données, finalités, conservation, prestataires et droits." : "البيانات والأغراض ومدد الاحتفاظ ومزودو الخدمات والحقوق." };
 }
-export default async function PrivacyPage({ params }: PageProps<"/[lang]/confidentialite">) {
- const { lang } = await params;
+export default async function PrivacyPage({ params, searchParams }: PageProps<"/[lang]/confidentialite">) {
+ const [{ lang }, query] = await Promise.all([params, searchParams]);
  if (!isLocale(lang)) notFound();
  const ar = lang === "ar";
+ const fromLanding = query.from === "landing";
  return <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16" dir={ar ? "rtl" : "ltr"}>
+  {fromLanding && <nav aria-label={ar ? "العودة" : "Retour"} className="sticky top-[4.5rem] z-30 -mx-4 mb-6 flex items-center border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+   <Link href={"/" + lang} className="inline-flex items-center gap-2 text-sm font-semibold text-navy-900 hover:text-museum-blue">
+    <span aria-hidden="true">{ar ? "→" : "←"}</span>{ar ? "العودة إلى الصفحة الرئيسية" : "Retour à l’accueil"}
+   </Link>
+  </nav>}
   <header className="border-b border-stone-200 pb-8">
    <p className="eyebrow text-charcoal">{ar ? "الشفافية والاختيار" : "Transparence et choix"}</p>
    <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-navy-900 sm:text-5xl">{ar ? "سياسة الخصوصية" : "Politique de confidentialité"}</h1>
