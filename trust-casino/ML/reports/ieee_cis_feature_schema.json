@@ -1,0 +1,53 @@
+{
+  "train_rows": 590540,
+  "test_rows": 506691,
+  "target": "isFraud",
+  "target_in_test": false,
+  "test_identity_header_normalization": {
+    "id-XX": "id_XX"
+  },
+  "identifier": "TransactionID",
+  "split_time": "TransactionDT",
+  "predictor_exclusions": [
+    "TransactionID",
+    "isFraud",
+    "TransactionDT"
+  ],
+  "categorical_source_features": [
+    "DeviceInfo",
+    "DeviceType",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "P_emaildomain",
+    "ProductCD",
+    "R_emaildomain",
+    "card4",
+    "card6",
+    "id_12",
+    "id_15",
+    "id_16",
+    "id_23",
+    "id_27",
+    "id_28",
+    "id_29",
+    "id_30",
+    "id_31",
+    "id_32",
+    "id_33",
+    "id_34",
+    "id_35",
+    "id_36",
+    "id_37",
+    "id_38"
+  ],
+  "numeric_source_feature_count": 400,
+  "train_identity_join_coverage": 0.2442391709283029,
+  "test_identity_join_coverage": 0.28006615471756946
+}

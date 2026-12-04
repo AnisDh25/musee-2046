@@ -34,7 +34,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <TunisianDoor t={t} />
+      <TunisianDoor t={t} lang={lang} />
 
       {/* 1 — Hero : architecture de Sidi Bou Saïd, texte sur voile marine */}
       <section className="dark-zone relative isolate overflow-hidden">
@@ -51,7 +51,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-900 via-navy-900/80 to-navy-900/0 rtl:bg-gradient-to-l max-lg:bg-navy-900/70"
         />
-        <div className="mx-auto flex min-h-[min(88vh,46rem)] max-w-[90rem] flex-col justify-center px-4 py-16 sm:px-6 lg:px-10">
+        <div className="relative z-20 mx-auto flex min-h-[min(88vh,46rem)] max-w-[90rem] flex-col justify-center px-4 pt-16 pb-16 sm:px-6 sm:pb-20 lg:px-10">
           <div className="max-w-2xl">
             <h1 className="font-display text-5xl leading-[1.02] font-medium text-white sm:text-7xl">{t.home.heroTitle}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-200">{t.home.heroLead}</p>
@@ -67,6 +67,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-stone-100/60 px-7 py-3.5 font-semibold text-white transition hover:border-white hover:bg-white/10"
               >
                 {t.home.discoverFrise}
+              </Link>
+              <Link
+                href={`/${lang}/roue`}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-brass-500/70 px-7 py-3.5 font-semibold text-brass-500 transition hover:bg-brass-500/10"
+              >
+                ◉ {t.nav.roulette}
               </Link>
             </div>
             <dl className="mt-12 flex flex-wrap gap-y-4 divide-white/20 sm:divide-x rtl:sm:divide-x-reverse">
@@ -85,7 +91,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <a
           href="#salles-title"
           aria-label={t.home.scroll}
-          className="absolute end-6 bottom-6 hidden h-11 w-11 place-items-center rounded-full border border-white/50 text-white hover:bg-white/10 md:grid"
+          className="absolute end-6 bottom-6 z-20 hidden h-11 w-11 place-items-center rounded-full border border-white/50 text-white hover:bg-white/10 md:grid"
         >
           <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M8 2v11M4 9l4 4 4-4" />
