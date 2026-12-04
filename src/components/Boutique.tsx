@@ -22,6 +22,7 @@ import {
   parseMemoryChipProfile,
   subscribeMemoryChipProfile,
 } from "@/lib/memory-chips";
+import { syncProgress, syncPurchases } from "@/lib/account-sync";
 import { BadgeArt, CertificateArt, ObjectArt } from "./BoutiqueArt";
 
 type Copy = Dict["boutique"];
@@ -83,6 +84,11 @@ export function Boutique({ lang, copy }: { lang: Locale; copy: Copy }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      // Connecté : progression et achats viennent du compte.
+      if (await syncProgress()) {
+        if (!cancelled) await syncPurchases();
+        return;
+      }
       const id = getVisitorId();
       const remote = await listerAchats(id);
       if (cancelled || remote.source !== "db") return;
@@ -118,12 +124,13 @@ export function Boutique({ lang, copy }: { lang: Locale; copy: Copy }) {
       if (balance < item.cost) {
         setMessage(copy.errInsufficient);
       } else {
+        await syncProgress();
         const res = await acheterSouvenir(getVisitorId(), item.id, profile.chips);
         if (res.status === "ok" || res.status === "local") {
           add(parseAchats(getAchatsSnapshot()));
           setMessage(fmt(copy.done, { item: nom }));
         } else if (res.status === "owned") {
-          add(parseAchats(getAchatsSnapshot()));
+          if ((await syncPurchases()) === "local") add(parseAchats(getAchatsSnapshot()));
           setMessage(copy.errOwned);
         } else {
           setMessage(res.status === "insufficient" ? copy.errInsufficient : copy.errGeneric);

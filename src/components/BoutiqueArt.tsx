@@ -17,6 +17,26 @@ const BADGE_MOTIF: Record<string, ReactNode> = {
       <path d="M40 80c6-4 10-4 16 0s10 4 16 0 10-4 16 0" />
     </g>
   ),
+  porte: (
+    <g fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
+      <path d="M48 82V58a12 12 0 0 1 24 0v24Z" />
+      <path d="M60 46v36" />
+      <circle cx="55" cy="66" r="1.6" fill="currentColor" />
+      <circle cx="65" cy="66" r="1.6" fill="currentColor" />
+    </g>
+  ),
+  savoir: (
+    <g fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
+      <path d="M40 52c8-4 14-4 20 0v28c-6-4-12-4-20 0Z" />
+      <path d="M80 52c-8-4-14-4-20 0v28c6-4 12-4 20 0Z" />
+    </g>
+  ),
+  energie: (
+    <g fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+      <circle cx="60" cy="64" r="9" />
+      <path d="M60 46v5M60 77v5M42 64h5M73 64h5M47 51l4 4M69 73l4 4M47 77l4-4M69 55l4-4" />
+    </g>
+  ),
   etoiles: (
     <g fill="currentColor">
       <path d="M66 44a20 20 0 1 0 0 36 16 16 0 1 1 0-36Z" />

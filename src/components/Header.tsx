@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/data/museum";
 import type { Dict } from "@/i18n/dict";
 import { A11yMenu } from "./A11yMenu";
+import { AccountButton } from "./AccountButton";
 import { LangSwitch } from "./LangSwitch";
 import { RestoredCounter } from "./RestoredCounter";
 import { MobileNav } from "./MobileNav";
@@ -38,6 +39,7 @@ export function Header({ lang, t, total }: { lang: Locale; t: Dict; total: numbe
           <RestoredCounter total={total} label={t.restored} />
           <LangSwitch lang={lang} label={t.langSwitch} aria={t.langSwitchLabel} />
           <A11yMenu t={t.a11y} />
+          <AccountButton lang={lang} copy={t.compte} />
           <MobileNav links={links} t={t} lang={lang} />
         </div>
       </div>
