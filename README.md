@@ -20,6 +20,8 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase · Vercel (r
 
 La mécanique Casino est intégrée au musée sur [`/fr/roue`](http://localhost:3000/fr/roue) (et sa version arabe `/ar/roue`). La roue tire une salle du musée, puis un conservateur adaptatif recommande une exposition réelle à partir des souvenirs déjà restaurés. Restaurer une œuvre attribue un jeton mémoire virtuel, synchronisé avec le compteur de souvenirs du site. Aucun argent n'est en jeu. Le prototype FastAPI et les notebooks de recherche associés restent disponibles dans [`trust-casino/`](trust-casino/README.md).
 
+Après le tirage, le visiteur peut interroger le conservateur IA sur l'exposition révélée. Le serveur répond à partir de la fiche du musée, en français ou en arabe. Pour l'activer, configurez `OPENAI_API_KEY` côté serveur (`.env.local` en local, variables d'environnement en production) ; `OPENAI_MODEL` est facultatif. Ne préfixez jamais cette clé par `NEXT_PUBLIC_`.
+
 ## Démarrer
 ```bash
 npm install
