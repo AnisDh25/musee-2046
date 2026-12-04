@@ -1,191 +1,265 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AnalyticsPreferences } from "@/components/AnalyticsConsent";
 import { isLocale } from "@/i18n/dict";
 
 const copy = {
   fr: {
     title: "Politique de confidentialité",
+    description: "Informations sur les données utilisées par Musée 2046, les finalités, les choix de mesure d’audience et les droits des visiteurs.",
     intro:
-      "Cette page explique quelles informations sont utilisées par Musée 2046, à quelles fins et quels choix sont disponibles. Elle décrit les fonctionnalités identifiées dans le code du projet.",
-    updated: "Version 1.0 · Mise à jour : 4 décembre 2026",
-    transparencyTitle: "Informations à confirmer par l’équipe",
-    transparency:
-      "Le dépôt ne désigne pas encore une personne ou une entité responsable du traitement, un contact dédié à la protection des données ni une durée de conservation précise. Ces informations doivent être validées et ajoutées par l’équipe avant de présenter cette page comme une politique définitive.",
+      "Musée 2046 applique un principe de minimisation : le parcours du musée ne nécessite pas de compte visiteur. Cette politique décrit les traitements identifiés dans le code du site au 4 décembre 2026 et les choix proposés.",
+    updated: "Version 1.1 · Mise à jour : 4 décembre 2026",
+    noticeTitle: "Points qui doivent encore être validés par l’équipe",
+    notice:
+      "Le nom et les coordonnées du responsable du traitement, un contact permettant d’exercer vos droits, les durées de conservation en base et la région réelle de Supabase ne sont pas vérifiables dans le dépôt. La région Vercel configurée dans le projet est cdg1 (Paris), à confirmer dans le compte de production. Ces éléments et les formalités applicables auprès de l’INPDP doivent être validés avant de présenter cette politique comme définitive.",
     sections: [
       {
-        title: "1. Présentation et responsable du traitement",
+        title: "1. Qui est responsable du traitement ?",
         paragraphs: [
-          "Musée 2046 est un projet étudiant réalisé depuis la Tunisie dans le cadre de la Nuit de l’Info 2026. Le site est un musée numérique bilingue proposant des expositions, des visites guidées, un livre d’or et un jeu Cyber Escape.",
-          "L’identité et les coordonnées du responsable du traitement doivent être confirmées par l’équipe du projet. Aucun nom ni contact personnel n’est inventé ou publié dans cette version.",
+          "Musée 2046 est un musée numérique étudiant réalisé depuis la Tunisie dans le cadre de la Nuit de l’Info 2026. Le dépôt identifie le projet et son équipe, mais ne permet pas d’établir quelle personne physique ou morale assume juridiquement la responsabilité des traitements.",
+          "Cette identité, une adresse de contact officielle et, le cas échéant, les coordonnées du délégué à la protection des données doivent être ajoutées par l’équipe. Aucune adresse personnelle n’est publiée sans autorisation.",
         ],
         bullets: [],
       },
       {
-        title: "2. Informations traitées",
+        title: "2. Quelles données sont utilisées ?",
         paragraphs: [
-          "Livre d’or : si vous envoyez un message, le site enregistre le pseudo que vous avez choisi, le texte du message et la date de création. Le pseudo et le message sont affichés publiquement dans le livre d’or. Le formulaire ne demande pas d’adresse e-mail.",
-          "Mesure des consultations : lorsqu’une fiche d’exposition est consultée, l’application peut enregistrer l’identifiant de cette exposition et la date/heure de l’événement dans la base de données afin de calculer les expositions les plus consultées. Une clé temporaire dans la session du navigateur limite le comptage à une fois par exposition et par session. Le schéma de cette table ne comporte pas de champ d’identification du visiteur. La configuration SQL mise à jour retire la lecture publique des événements bruts et expose uniquement les totaux agrégés via la vue top_vues.",
-          "Stockage local dans le navigateur : les préférences d’accessibilité, les souvenirs restaurés et la progression du Cyber Escape sont enregistrés dans le navigateur pour que ces fonctionnalités conservent leur état. La session mémorise également si l’introduction de la porte a déjà été affichée.",
-          "Données techniques : les fournisseurs d’hébergement et de base de données peuvent traiter des données techniques nécessaires à la fourniture, à la sécurité et au diagnostic de leurs services, conformément à leurs propres politiques et journaux techniques.",
+          "Livre d’or : lorsque vous choisissez de publier une signature, le site traite le pseudonyme, le texte du message et la date de création. Il conserve également en interne la preuve de l’accord de publication : statut, date de l’accord et version de la politique. Le formulaire ne demande ni nom civil ni adresse e-mail. Le pseudonyme, le message et la date affichée sont visibles par tous les visiteurs.",
+          "Mesure des expositions : uniquement après votre accord facultatif, le site transmet au serveur l’identifiant de l’exposition consultée. La base enregistre cet identifiant et l’horodatage de l’événement. Le tableau applicatif ne contient pas de compte visiteur, d’identifiant de personne ou de champ IP. Un marqueur de session évite de recompter la même exposition à chaque rechargement dans une même session d’onglet.",
+          "Jeu Cyber Escape : les préférences de personnage, les étapes terminées, les indices, les réponses résolues et l’état de la console sont conservés dans le stockage local de votre navigateur. Lorsqu’une réponse ou un jeton est soumis, il est envoyé au point de terminaison du site /api/escape pour vérification. Le code de cette route vérifie la réponse sans l’enregistrer dans la base de données du musée.",
+          "Autres données locales : les options d’accessibilité et les identifiants des souvenirs restaurés sont conservés sur votre appareil. Une donnée de session mémorise également si l’introduction de la porte a déjà été affichée.",
+          "Données techniques de connexion : comme tout service web hébergé, les infrastructures techniques peuvent traiter des informations de requête nécessaires à la transmission, à la sécurité et au diagnostic, par exemple l’adresse IP, le type de navigateur, des en-têtes techniques et l’heure de la requête. Les journaux et leurs durées dépendent des paramètres et politiques des fournisseurs ; l’équipe doit les vérifier.",
+          "Lecture audio : le bouton d’écoute utilise l’API de synthèse vocale du navigateur ou du système. Le code du site ne demande pas l’accès au microphone et n’enregistre pas votre voix. Le traitement exact du texte par les voix disponibles dépend du navigateur et du système utilisés.",
         ],
         bullets: [],
       },
       {
-        title: "3. Finalités",
-        paragraphs: ["Les informations sont utilisées pour faire fonctionner les fonctionnalités suivantes :"],
+        title: "3. Pourquoi ces données sont-elles utilisées ?",
+        paragraphs: ["Les traitements ont des finalités limitées aux fonctions suivantes :"],
         bullets: [
-          "afficher le musée, ses expositions et ses fonctionnalités en français et en arabe ;",
-          "mémoriser localement les préférences d’accessibilité, les souvenirs restaurés et l’avancement du jeu ;",
-          "publier les contributions que les visiteurs saisissent dans le livre d’or ;",
-          "calculer un classement agrégé des expositions les plus consultées ;",
-          "héberger, sécuriser et maintenir le service.",
+          "afficher les expositions, les salles, les visites et les contenus bilingues ;",
+          "mémoriser sur votre appareil les préférences d’accessibilité, les souvenirs restaurés et la progression du jeu ;",
+          "publier dans le livre d’or le pseudonyme et le message que vous avez expressément accepté de rendre publics ;",
+          "produire, si vous l’autorisez, des statistiques agrégées sur les expositions consultées ;",
+          "vérifier les réponses du Cyber Escape et protéger le fonctionnement du service.",
         ],
       },
       {
-        title: "4. Publication du livre d’or et mesure d’audience",
+        title: "4. Livre d’or : publication volontaire",
         paragraphs: [
-          "La publication du pseudo et du message rend ces informations accessibles aux autres visiteurs. Avant l’envoi, le formulaire demande une autorisation distincte pour afficher publiquement votre pseudo et votre message. Cette case n’est pas cochée par défaut et le serveur refuse l’envoi si elle n’est pas activée. La base enregistre le statut de l’autorisation, sa date et la version de la présente politique.",
-          "N’inscrivez pas dans le livre d’or de données sensibles, de coordonnées privées ou d’informations concernant une autre personne. Une demande de retrait doit pouvoir être adressée à l’équipe du projet par un canal de contact officiel, qui reste à publier.",
-          "Le compteur de vues est une mesure d’audience interne. Son éventuelle exemption de consentement au titre des règles applicables aux traceurs doit être vérifiée au regard de ses modalités réelles et des conditions fixées par l’autorité compétente. Cette page ne prétend pas établir cette exemption.",
-        ],
-        bullets: [],
-      },
-      {
-        title: "5. Stockage dans le navigateur et traceurs",
-        paragraphs: [
-          "Le code du site utilise localStorage pour conserver les préférences d’accessibilité, les souvenirs restaurés et la sauvegarde du Cyber Escape. Il utilise sessionStorage pour mémoriser l’introduction déjà affichée et limiter le comptage des vues pendant une session. Ces éléments servent aux fonctionnalités du musée et ne sont pas présentés comme des cookies publicitaires.",
-          "Le code applicatif examiné ne contient pas d’intégration déclarée à un outil publicitaire ou à un SDK de partage social. Les mécanismes techniques ajoutés par le navigateur, l’hébergeur ou les fournisseurs tiers doivent néanmoins être vérifiés dans l’environnement de production.",
-          "Vous pouvez supprimer les données locales depuis les paramètres de votre navigateur. Cela peut réinitialiser vos préférences, souvenirs restaurés ou votre progression dans le jeu.",
+          "La signature est facultative. Avant l’envoi, une case non cochée par défaut vous demande d’autoriser séparément la publication publique de votre pseudonyme et de votre message. Sans cette autorisation, le serveur refuse la signature. La version actuelle enregistre la date et la version de politique associées à cet accord.",
+          "Seules les signatures portant l’accord de publication sont destinées à être affichées. Les visiteurs publics peuvent lire uniquement le pseudonyme, le message et la date nécessaires à l’affichage ; les champs internes de preuve du consentement ne sont pas exposés dans la lecture publique. L’écriture publique directe dans la table est désactivée : l’enregistrement doit passer par le serveur après vérification de l’accord.",
+          "N’ajoutez pas d’adresse, de numéro de téléphone, d’information médicale, de mot de passe, de donnée sensible ou d’information privée concernant une autre personne. Vous pouvez demander le retrait d’une signature via le contact officiel du responsable, qui reste à publier.",
         ],
         bullets: [],
       },
       {
-        title: "6. Destinataires et prestataires",
+        title: "5. Stockage local et mesure d’audience",
         paragraphs: [
-          "Les données du livre d’or et les événements de consultation sont enregistrés dans Supabase lorsque la base est configurée. Le dépôt du projet indique une région Supabase eu-west-3 (Paris) et un déploiement Vercel en région cdg1 (Paris). L’équipe doit vérifier que ces paramètres correspondent toujours à la configuration de production.",
-          "Les membres autorisés de l’équipe peuvent accéder aux données pour administrer le musée. Les messages du livre d’or sont publics par conception. Les fournisseurs techniques peuvent traiter des données dans le cadre de l’hébergement, du stockage et de la sécurité de leurs services.",
+          "Le site n’utilise pas de compte visiteur. Les préférences fonctionnelles et la progression du jeu restent sur l’appareil, sauf les réponses du Cyber Escape envoyées au serveur pour vérification. Les stockages du navigateur ne sont pas des cookies publicitaires ; ils peuvent néanmoins relever des règles applicables à l’accès aux informations d’un terminal.",
+          "La mesure d’audience est désactivée par défaut. La bannière affichée lors de la première visite propose « Autoriser » ou « Refuser ». Votre choix est mémorisé sur cet appareil. Le refus ne bloque aucune page et ne limite aucune fonctionnalité du musée. Vous pouvez modifier votre choix dans le panneau ci-dessous.",
+          "Si vous retirez votre accord, les nouvelles consultations ne sont plus comptées. Les événements déjà enregistrés ne peuvent pas être reliés à votre navigateur, car le tableau d’événements ne contient pas d’identifiant visiteur ; ils restent donc dans les statistiques jusqu’à leur agrégation ou suppression selon la durée qui devra être définie par l’équipe.",
+          "Aucun outil publicitaire, pixel de publicité ou SDK externe de mesure d’audience n’a été identifié dans le code applicatif examiné. La configuration réellement chargée en production doit néanmoins être vérifiée.",
         ],
         bullets: [],
       },
       {
-        title: "7. Durée de conservation",
+        title: "6. Qui reçoit les données ?",
         paragraphs: [
-          "Les données enregistrées dans localStorage restent dans votre navigateur jusqu’à leur suppression par vos soins ou par le navigateur. Les données de session sont supprimées à la fin de la session selon le fonctionnement du navigateur.",
-          "Les données du livre d’or et de mesure d’audience restent dans la base de données jusqu’à leur suppression. Le dépôt ne définit pas encore de durée de conservation métier. L’équipe doit fixer et appliquer une durée adaptée à chaque finalité, puis supprimer ou anonymiser les données à son terme.",
+          "Les messages du livre d’or sont accessibles aux visiteurs du site parce que leur publication est précisément l’objet de cette fonctionnalité. Les membres de l’équipe qui disposent d’un accès autorisé peuvent administrer les contenus.",
+          "Vercel fournit l’hébergement de l’application. Le dépôt configure la région cdg1 (Paris), mais l’équipe doit confirmer la région et les journaux effectivement utilisés en production. Supabase peut héberger les données du livre d’or et les événements de consultation lorsque la base est configurée ; sa région réelle n’est pas vérifiable dans le code et doit être confirmée dans le tableau de bord du projet.",
+          "Le site expose aussi une interface technique /api/mcp protégée par un jeton d’accès. Elle est destinée à des clients ou assistants autorisés, peut consulter les contenus du musée et peut soumettre une signature au livre d’or uniquement après confirmation explicite du texte et de sa publication publique. Elle n’est pas déclenchée automatiquement par la simple navigation d’un visiteur.",
+          "Aucun transfert vers une plateforme publicitaire ou un réseau social n’est prévu par les fonctionnalités actuellement identifiées. Les prestataires techniques restent soumis à leurs propres conditions et politiques de confidentialité.",
         ],
         bullets: [],
       },
       {
-        title: "8. Vos droits et contact",
+        title: "7. Hébergement à l’étranger et formalités",
         paragraphs: [
-          "Selon les règles applicables à votre situation, vous pouvez notamment demander l’accès aux données vous concernant, leur rectification ou leur effacement, vous opposer à certains traitements ou retirer un consentement lorsque le traitement repose sur celui-ci.",
-          "Pour exercer vos droits ou demander le retrait d’un message du livre d’or, contactez l’équipe via le canal officiel du projet. Une adresse de contact dédiée doit être ajoutée ici par l’équipe avant la mise en production définitive. Vous pouvez également saisir l’autorité de contrôle compétente, notamment l’INPDP en Tunisie, selon les conditions prévues par la loi.",
+          "La configuration du dépôt indique une région d’hébergement Vercel à Paris. La localisation de la base Supabase et les éventuels accès de support doivent être vérifiés. L’équipe doit cartographier les pays dans lesquels les données sont hébergées ou accessibles.",
+          "La loi organique tunisienne n° 2004-63 encadre notamment les transferts de données personnelles vers l’étranger. Ses articles 51 et 52 prévoient des conditions relatives au niveau de protection du pays destinataire et une autorisation de l’INPDP. L’applicabilité exacte et les formalités nécessaires au projet doivent être vérifiées avant le traitement de données personnelles depuis la Tunisie ; la seule présence d’un serveur à Paris ne vaut pas autorisation.",
         ],
         bullets: [],
       },
       {
-        title: "9. Sécurité et mises à jour",
+        title: "8. Combien de temps les données sont-elles conservées ?",
         paragraphs: [
-          "L’équipe limite l’accès administratif aux personnes autorisées et s’appuie sur les contrôles d’accès des services utilisés. Aucun service en ligne ne peut toutefois garantir une sécurité absolue.",
-          "Cette politique peut être mise à jour si les fonctionnalités ou les traitements changent. La date de mise à jour sera indiquée en haut de la page.",
+          "localStorage : les préférences d’accessibilité, les souvenirs restaurés, la progression du jeu et votre choix de mesure d’audience restent sur l’appareil jusqu’à leur suppression par vous-même ou par le navigateur.",
+          "sessionStorage : le marqueur de l’introduction et le marqueur anti-comptage des expositions sont conservés pendant la session du navigateur, selon le comportement de celui-ci.",
+          "Base de données : le code actuel ne définit pas de durée automatique de suppression pour les signatures du livre d’or ni pour les événements de consultation. Ils peuvent donc rester stockés jusqu’à une suppression manuelle. L’équipe doit décider, documenter et appliquer une durée de conservation par finalité avant de considérer ce point comme résolu.",
+          "Journaux des prestataires : leur durée dépend des paramètres et des politiques de Vercel, Supabase et des autres fournisseurs éventuellement utilisés. Elle doit être confirmée séparément.",
+        ],
+        bullets: [],
+      },
+      {
+        title: "9. Vos choix et vos droits",
+        paragraphs: [
+          "Vous pouvez refuser la mesure d’audience ou retirer votre accord à tout moment depuis les réglages ci-dessous. Ce choix n’a aucun effet sur l’accès au musée. Vous pouvez aussi effacer les données locales depuis les paramètres de votre navigateur ; cela réinitialisera certaines préférences et la progression du Cyber Escape.",
+          "Selon les conditions prévues par la loi applicable, vous pouvez notamment demander l’accès aux données qui vous concernent, leur rectification ou leur mise à jour, demander leur effacement ou leur destruction lorsque les conditions sont réunies, et vous opposer à certains traitements. Vous pouvez retirer l’accord donné pour la publication d’une signature et demander son retrait du livre d’or.",
+          "Pour exercer ces droits, une adresse de contact officielle du responsable doit être ajoutée ici par l’équipe. Elle ne figure pas encore dans le dépôt. Vous pouvez également vous informer auprès de l’Instance Nationale de Protection des Données Personnelles (INPDP) en Tunisie.",
+        ],
+        bullets: [],
+      },
+      {
+        title: "10. Enfants, sécurité et décisions automatisées",
+        paragraphs: [
+          "Le site ne demande pas de compte ni de date de naissance et n’est pas conçu pour recueillir des informations privées sur des enfants. Le livre d’or est public : les mineurs ne devraient pas y publier d’informations permettant de les identifier. Les conditions spécifiques applicables au traitement des données d’enfants doivent être validées par le responsable avant toute collecte les concernant.",
+          "Le projet applique des contrôles d’accès côté base de données : les signatures non autorisées pour publication ne sont pas destinées à être visibles publiquement, les champs internes de consentement sont limités et les événements bruts de consultation ne sont pas exposés aux visiteurs. Ces protections dépendent de l’application effective des migrations SQL sur la base de production.",
+          "Le musée ne réalise pas de profilage des visiteurs ni de décision automatisée produisant un effet juridique ou un effet similaire à leur égard. Le classement des expositions les plus consultées repose sur des totaux agrégés.",
+          "Cette politique sera mise à jour si les traitements changent. La version et la date figurent en haut de page.",
         ],
         bullets: [],
       },
     ],
+    storageTitle: "Stockage utilisé dans votre navigateur",
+    storageIntro: "Voici les clés de stockage applicatif identifiées dans le code et leur usage. Elles ne sont pas envoyées ensemble à une base de données.",
+    storage: [
+      ["localStorage · musee2046-a11y", "Préférences d’accessibilité : contraste, taille, lisibilité et réduction des animations."],
+      ["localStorage · musee2046-restored", "Identifiants des souvenirs ou expositions que vous avez restaurés."],
+      ["localStorage · escape2046", "Personnage choisi, étapes terminées, indices, réponses résolues et progression du Cyber Escape."],
+      ["localStorage · musee2046-analytics-consent", "Votre choix « Autoriser » ou « Refuser » la mesure d’audience."],
+      ["sessionStorage · door-seen", "Mémorise que l’introduction animée de la porte a déjà été affichée dans cette session."],
+      ["sessionStorage · vue-[id]", "Évite de recompter plusieurs fois la même exposition dans une même session d’onglet, lorsque vous avez autorisé la mesure."],
+    ],
+    referencesTitle: "Textes et informations de référence",
+    law: "Consulter la loi organique tunisienne n° 2004-63 du 27 juillet 2004 (texte en français).",
+    inpdp: "Site de l’Instance Nationale de Protection des Données Personnelles (INPDP).",
+    legal: "Mentions légales",
     home: "Retour au musée",
   },
   ar: {
     title: "سياسة الخصوصية",
+    description: "معلومات حول البيانات التي يستخدمها متحف 2046 وأغراض استخدامها وخيارات قياس الزيارات وحقوق الزوار.",
     intro:
-      "توضح هذه الصفحة المعلومات التي يستخدمها متحف 2046، وأغراض استخدامها، والخيارات المتاحة للزوار. وهي تصف الوظائف التي تم تحديدها في الشيفرة الحالية للمشروع.",
-    updated: "الإصدار 1.0 · آخر تحديث: 4 ديسمبر 2026",
-    transparencyTitle: "معلومات يتعيّن على الفريق تأكيدها",
-    transparency:
-      "لا يحدد مستودع المشروع بعد الشخص أو الجهة المسؤولة عن معالجة البيانات، ولا جهة اتصال مخصصة لحماية البيانات، ولا مدة دقيقة للاحتفاظ بها. يجب على الفريق تأكيد هذه المعلومات وإضافتها قبل اعتبار هذه الصفحة سياسة نهائية.",
+      "يعتمد متحف 2046 مبدأ تقليل البيانات: لا يتطلب تصفح المتحف إنشاء حساب للزائر. وتصف هذه السياسة المعالجات المحددة في شيفرة الموقع بتاريخ 4 ديسمبر 2026 والخيارات المتاحة.",
+    updated: "الإصدار 1.1 · آخر تحديث: 4 ديسمبر 2026",
+    noticeTitle: "نقاط لا يزال على الفريق تأكيدها",
+    notice:
+      "لا يتيح مستودع المشروع التحقق من اسم الجهة المسؤولة عن المعالجة وبيانات اتصالها، أو وسيلة الاتصال لممارسة الحقوق، أو مدد الاحتفاظ في قاعدة البيانات، أو المنطقة الفعلية لخدمة Supabase. وتُظهر إعدادات المشروع منطقة Vercel المسماة cdg1 (باريس)، ويجب تأكيدها في حساب الإنتاج. يجب على الفريق أيضًا التحقق من الإجراءات المطلوبة لدى الهيئة الوطنية لحماية المعطيات الشخصية قبل اعتبار هذه السياسة نهائية.",
     sections: [
       {
-        title: "1. تقديم الموقع والمسؤول عن المعالجة",
+        title: "1. من المسؤول عن معالجة البيانات؟",
         paragraphs: [
-          "متحف 2046 مشروع طلابي أُنجز من تونس في إطار ليلة الإعلامية 2026. وهو متحف رقمي ثنائي اللغة يضم معارض وجولات موجهة وسجلًا للزوار ولعبة الهروب السيبراني.",
-          "يجب على فريق المشروع تأكيد هوية وبيانات الاتصال بالجهة المسؤولة عن معالجة البيانات. لم تتم إضافة أي اسم أو بيانات اتصال شخصية دون تأكيد.",
+          "متحف 2046 متحف رقمي طلابي أُنجز من تونس في إطار ليلة الإعلامية 2026. يحدد المستودع المشروع وفريقه، لكنه لا يحدد الشخص الطبيعي أو المعنوي الذي يتحمل قانونيًا مسؤولية المعالجة.",
+          "يتعين على الفريق إضافة هوية المسؤول ووسيلة اتصال رسمية، وبيانات مسؤول حماية البيانات عند الاقتضاء. لم تتم إضافة أي عنوان شخصي دون موافقة صاحبه.",
         ],
         bullets: [],
       },
       {
-        title: "2. المعلومات التي تتم معالجتها",
+        title: "2. ما البيانات التي تُستخدم؟",
         paragraphs: [
-          "سجل الزوار: عند إرسال رسالة، يسجل الموقع الاسم المستعار الذي اخترته ونص الرسالة وتاريخ إنشائها. ويُعرض الاسم المستعار والرسالة للعموم في سجل الزوار. لا يطلب النموذج عنوان بريد إلكتروني.",
-          "قياس زيارات المعارض: عند زيارة صفحة معرض، قد يسجل التطبيق معرّف المعرض وتاريخ ووقت الحدث في قاعدة البيانات لحساب المعارض الأكثر زيارة. ويحدّ مفتاح مؤقت في جلسة المتصفح من احتساب المعرض نفسه أكثر من مرة في الجلسة الواحدة. ولا يحتوي مخطط جدول الزيارات على حقل يعرّف الزائر. يسحب إعداد SQL المحدّث إمكانية القراءة العامة لأحداث الزيارات الخام، ولا يتيح للعموم سوى الإجماليات المجمّعة عبر العرض top_vues.",
-          "التخزين المحلي في المتصفح: تُحفظ إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم لعبة الهروب السيبراني في المتصفح حتى تحتفظ هذه الوظائف بحالتها. كما تحفظ الجلسة معلومة تفيد بأن مقدمة الباب قد عُرضت من قبل.",
-          "البيانات التقنية: قد يعالج مزودو الاستضافة وقاعدة البيانات معلومات تقنية لازمة لتقديم خدماتهم وحمايتها وتشخيص الأعطال، وفق سياساتهم وسجلاتهم التقنية الخاصة.",
+          "سجل الزوار: عند اختيارك نشر توقيع، يعالج الموقع الاسم المستعار ونص الرسالة وتاريخ إنشائها. كما يحتفظ داخليًا بإثبات الموافقة على النشر: حالة الموافقة وتاريخها وإصدار السياسة. لا يطلب النموذج الاسم الحقيقي أو البريد الإلكتروني. ويظهر للزوار الاسم المستعار والرسالة والتاريخ المعروض.",
+          "قياس مشاهدة المعارض: لا يحدث ذلك إلا بعد موافقتك الاختيارية. يرسل الموقع إلى الخادم معرّف المعرض الذي تمت زيارته، وتسجل قاعدة البيانات هذا المعرّف وتوقيت الحدث. ولا يتضمن جدول الأحداث التطبيقي حسابًا للزائر أو معرّفًا لشخص أو حقلًا لعنوان IP. ويمنع مؤشر الجلسة احتساب المعرض نفسه مع كل إعادة تحميل ضمن جلسة علامة تبويب واحدة.",
+          "لعبة الهروب السيبراني: تُحفظ الشخصية المختارة والمراحل المكتملة والتلميحات والإجابات المحلولة وحالة وحدة التحكم في التخزين المحلي للمتصفح. وعند إرسال إجابة أو رمز، يُرسل إلى نقطة النهاية /api/escape للتحقق منه. وتتحقق الشيفرة من الإجابة دون تسجيلها في قاعدة بيانات المتحف.",
+          "بيانات محلية أخرى: تُحفظ خيارات إمكانية النفاذ ومعرّفات الذكريات المستعادة على جهازك. كما تحفظ بيانات الجلسة ما إذا كانت مقدمة الباب قد عُرضت من قبل.",
+          "بيانات الاتصال التقنية: قد تعالج البنية التحتية للاستضافة معلومات الطلب اللازمة للنقل والأمن وتشخيص الأعطال، مثل عنوان IP ونوع المتصفح وبعض ترويسات الاتصال ووقت الطلب. وتعتمد السجلات ومدد الاحتفاظ بها على إعدادات وسياسات مزودي الخدمات، ويتعين على الفريق التحقق منها.",
+          "القراءة الصوتية: يستخدم زر الاستماع واجهة تحويل النص إلى كلام في المتصفح أو نظام التشغيل. لا تطلب شيفرة الموقع الوصول إلى الميكروفون ولا تسجل صوتك. وتعتمد كيفية معالجة النص على الأصوات التي يوفرها المتصفح والنظام.",
         ],
         bullets: [],
       },
       {
-        title: "3. أغراض الاستخدام",
-        paragraphs: ["تُستخدم المعلومات لتشغيل الوظائف التالية:"],
+        title: "3. لماذا تُستخدم هذه البيانات؟",
+        paragraphs: ["تقتصر أغراض المعالجة على الوظائف التالية:"],
         bullets: [
-          "عرض المتحف ومعارضه ووظائفه باللغتين الفرنسية والعربية؛",
-          "حفظ إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة محليًا؛",
-          "نشر المساهمات التي يرسلها الزوار في سجل الزوار؛",
-          "حساب ترتيب المعارض الأكثر زيارة بصورة إجمالية؛",
-          "استضافة الخدمة وحمايتها وصيانتها.",
+          "عرض المعارض والقاعات والجولات والمحتوى باللغتين؛",
+          "حفظ إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة على جهازك؛",
+          "نشر الاسم المستعار والرسالة اللذين وافقت صراحة على عرضهما في سجل الزوار؛",
+          "إعداد إحصاءات مجمعة عن المعارض التي تمت مشاهدتها، إذا وافقت على ذلك؛",
+          "التحقق من إجابات لعبة الهروب وحماية تشغيل الخدمة.",
         ],
       },
       {
-        title: "4. نشر رسائل سجل الزوار وقياس الجمهور",
+        title: "4. سجل الزوار: النشر اختياري",
         paragraphs: [
-          "يؤدي نشر الاسم المستعار والرسالة إلى إتاحتهما للزوار الآخرين. قبل الإرسال، يطلب النموذج موافقة مستقلة على عرض لقبك ورسالتك للعموم. لا تكون هذه الخانة محددة مسبقًا، ويرفض الخادم الإرسال إذا لم يتم تفعيلها. وتسجل قاعدة البيانات حالة الموافقة وتاريخها وإصدار سياسة الخصوصية المعمول بها.",
-          "يرجى عدم إدراج بيانات حساسة أو معلومات اتصال خاصة أو معلومات تخص شخصًا آخر في سجل الزوار. يجب أن يتمكن صاحب الرسالة من طلب حذفها عبر قناة الاتصال الرسمية للمشروع، التي يتعين على الفريق نشرها.",
-          "يُستخدم عداد الزيارات لقياس جمهور المتحف داخليًا. ويجب التحقق مما إذا كان هذا القياس يستوفي شروط الإعفاء من الموافقة المسبقة وفق القواعد المطبقة. لا تدّعي هذه الصفحة أن الإعفاء متحقق تلقائيًا.",
-        ],
-        bullets: [],
-      },
-      {
-        title: "5. التخزين في المتصفح وأدوات التتبع",
-        paragraphs: [
-          "تستخدم شيفرة الموقع localStorage لحفظ إعدادات إمكانية النفاذ والذكريات المستعادة وبيانات لعبة الهروب السيبراني. كما تستخدم sessionStorage لتذكر عرض مقدمة الباب والحد من احتساب الزيارات خلال الجلسة. تخدم هذه العناصر وظائف المتحف ولا تُعرض على أنها ملفات تعريف ارتباط إعلانية.",
-          "لم يُعثر في الشيفرة التطبيقية التي تمت مراجعتها على تكامل معلن مع أداة إعلانية أو مكتبة مشاركة اجتماعية. ومع ذلك، ينبغي التحقق من الآليات التقنية التي قد يضيفها المتصفح أو مزود الاستضافة أو مزودو الخدمات في بيئة الإنتاج.",
-          "يمكنك حذف البيانات المحلية من إعدادات المتصفح. وقد يؤدي ذلك إلى إعادة ضبط تفضيلاتك والذكريات المستعادة وتقدمك في اللعبة.",
+          "المشاركة في سجل الزوار اختيارية. قبل الإرسال، يطلب منك مربع غير محدد مسبقًا الموافقة على نشر اسمك المستعار ورسالتك للعموم بصورة مستقلة. يرفض الخادم التوقيع دون هذه الموافقة. ويسجل الإصدار الحالي تاريخ الموافقة وإصدار السياسة المرتبط بها.",
+          "لا يُفترض عرض سوى التوقيعات التي تحمل موافقة على النشر. ولا يمكن للزوار قراءة سوى الاسم المستعار والرسالة والتاريخ اللازم للعرض؛ ولا تُعرض حقول إثبات الموافقة الداخلية في القراءة العامة. كما تم تعطيل الإدراج العام المباشر في الجدول، ويجب أن تمر الكتابة عبر الخادم بعد التحقق من الموافقة.",
+          "يرجى عدم إدراج عنوان أو رقم هاتف أو معلومات طبية أو كلمة مرور أو بيانات حساسة أو معلومات خاصة تخص شخصًا آخر. يمكنك طلب إزالة توقيعك عبر وسيلة الاتصال الرسمية للمسؤول، التي لا يزال يتعين على الفريق نشرها.",
         ],
         bullets: [],
       },
       {
-        title: "6. الجهات المستلمة ومزودو الخدمات",
+        title: "5. التخزين المحلي وقياس الزيارات",
         paragraphs: [
-          "تُحفظ بيانات سجل الزوار وأحداث الزيارات في Supabase عند إعداد قاعدة البيانات. ويشير مستودع المشروع إلى منطقة Supabase eu-west-3 (باريس) وإلى نشر Vercel في منطقة cdg1 (باريس). يجب على الفريق التحقق من أن هذه الإعدادات ما زالت مطابقة لبيئة الإنتاج.",
-          "يمكن لأعضاء الفريق المصرح لهم الوصول إلى البيانات لإدارة المتحف. رسائل سجل الزوار متاحة للعموم بطبيعتها. وقد يعالج مزودو الخدمات التقنية البيانات في إطار الاستضافة والتخزين وأمن خدماتهم.",
+          "لا يستخدم الموقع حسابًا للزائر. تبقى الإعدادات الوظيفية وتقدم اللعبة على جهازك، باستثناء إجابات لعبة الهروب التي تُرسل إلى الخادم للتحقق منها. ولا تُستخدم تقنيات التخزين في المتصفح لأغراض الإعلانات، لكنها قد تخضع للقواعد المتعلقة بالوصول إلى معلومات الجهاز.",
+          "قياس الزيارات معطّل افتراضيًا. وتتيح اللافتة التي تظهر في الزيارة الأولى اختيار «موافقة» أو «رفض». يُحفظ اختيارك على هذا الجهاز. ولا يمنع الرفض فتح أي صفحة أو استخدام أي وظيفة في المتحف. ويمكنك تغيير اختيارك من الإعدادات أدناه.",
+          "عند سحب الموافقة، تتوقف عمليات احتساب الزيارات الجديدة. أما الأحداث التي سبق تسجيلها فلا يمكن ربطها بمتصفحك لعدم وجود معرّف للزائر في جدول الأحداث؛ لذلك تبقى ضمن الإحصاءات إلى حين تجميعها أو حذفها وفق مدة يجب أن يحددها الفريق.",
+          "لم يتم العثور في الشيفرة التطبيقية التي تمت مراجعتها على أداة إعلانية أو بكسل إعلاني أو مكتبة خارجية لقياس الزيارات. ومع ذلك، يجب التحقق من الإعدادات المحمّلة فعليًا في بيئة الإنتاج.",
         ],
         bullets: [],
       },
       {
-        title: "7. مدة الاحتفاظ",
+        title: "6. من يتلقى البيانات؟",
         paragraphs: [
-          "تبقى البيانات المخزنة في localStorage داخل المتصفح إلى أن تحذفها أنت أو المتصفح. وتحذف بيانات الجلسة عند انتهاء الجلسة وفق آلية عمل المتصفح.",
-          "تبقى بيانات سجل الزوار وقياس الزيارات في قاعدة البيانات إلى أن يتم حذفها. لا يحدد مستودع المشروع حاليًا مدة احتفاظ معتمدة؛ لذلك يجب على الفريق تحديد مدة مناسبة لكل غرض وتطبيقها، ثم حذف البيانات أو جعلها مجهولة الهوية عند انتهائها.",
+          "يستطيع زوار الموقع الاطلاع على رسائل سجل الزوار لأن النشر هو الغرض من هذه الوظيفة. ويمكن لأعضاء الفريق الذين لديهم صلاحية الوصول إدارة المحتوى.",
+          "توفر Vercel استضافة التطبيق. ويحدد المستودع منطقة cdg1 (باريس)، لكن يتعين على الفريق تأكيد المنطقة وسجلات الاتصال المستخدمة فعليًا في الإنتاج. وقد تستضيف Supabase بيانات سجل الزوار وأحداث الزيارات عند إعداد قاعدة البيانات؛ ولا يمكن التحقق من منطقتها الفعلية من الشيفرة، لذا يجب تأكيدها من لوحة تحكم المشروع.",
+          "يوفر الموقع أيضًا واجهة تقنية /api/mcp محمية برمز وصول. وهي مخصصة للعملاء أو المساعدين المصرح لهم، ويمكنها قراءة محتوى المتحف وإرسال توقيع إلى سجل الزوار فقط بعد التأكيد الصريح للنص ولنشره للعموم. ولا تُفعّل هذه الواجهة تلقائيًا بمجرد تصفح الزائر للموقع.",
+          "لا تتضمن الوظائف المحددة حاليًا نقل البيانات إلى منصة إعلانية أو شبكة اجتماعية. ويظل مزودو الخدمات التقنية خاضعين لشروطهم وسياسات الخصوصية الخاصة بهم.",
         ],
         bullets: [],
       },
       {
-        title: "8. حقوقك ووسيلة الاتصال",
+        title: "7. الاستضافة خارج تونس والإجراءات القانونية",
         paragraphs: [
-          "وفق القواعد المطبقة على حالتك، يمكنك طلب الوصول إلى بياناتك أو تصحيحها أو حذفها، والاعتراض على بعض المعالجات، أو سحب الموافقة عندما تستند المعالجة إليها.",
-          "لممارسة حقوقك أو طلب حذف رسالة من سجل الزوار، يرجى التواصل مع الفريق عبر قناة الاتصال الرسمية للمشروع. يجب على الفريق إضافة عنوان اتصال مخصص هنا قبل النشر النهائي. ويمكنك أيضًا اللجوء إلى سلطة الرقابة المختصة، ومنها الهيئة الوطنية لحماية المعطيات الشخصية في تونس، وفق الشروط القانونية.",
+          "تشير إعدادات المستودع إلى منطقة استضافة Vercel في باريس. ويجب التحقق من الموقع الفعلي لقاعدة Supabase ومن إمكانية وصول فرق الدعم إلى البيانات، مع تحديد البلدان التي تُستضاف فيها البيانات أو يمكن الوصول إليها.",
+          "ينظم القانون الأساسي التونسي عدد 2004-63 نقل المعطيات الشخصية إلى الخارج. وتنص الفصول 51 و52 على شروط تتعلق بمستوى حماية البلد المستقبل وعلى ترخيص من الهيئة الوطنية لحماية المعطيات الشخصية. يجب على الفريق التحقق من مدى انطباق هذه القواعد والإجراءات اللازمة قبل معالجة بيانات شخصية من تونس؛ فوجود الخادم في باريس لا يعني الحصول على الترخيص.",
         ],
         bullets: [],
       },
       {
-        title: "9. الأمن والتحديثات",
+        title: "8. مدة الاحتفاظ بالبيانات",
         paragraphs: [
-          "يقتصر الوصول الإداري على الأشخاص المصرح لهم، ويستفيد المشروع من ضوابط الوصول التي توفرها الخدمات المستخدمة. ومع ذلك، لا يمكن لأي خدمة عبر الإنترنت ضمان أمن مطلق.",
-          "قد يتم تحديث هذه السياسة عند تغيير الوظائف أو عمليات معالجة البيانات. ويُذكر تاريخ التحديث في أعلى الصفحة.",
+          "localStorage: تبقى إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة واختيار قياس الزيارات على الجهاز إلى أن تحذفها أنت أو المتصفح.",
+          "sessionStorage: يبقى مؤشر المقدمة ومؤشر منع تكرار احتساب المعارض خلال جلسة المتصفح، وفق سلوك المتصفح.",
+          "قاعدة البيانات: لا تحدد الشيفرة الحالية مدة حذف تلقائي لتوقيعات سجل الزوار أو أحداث المشاهدة. لذلك قد تبقى محفوظة إلى حين حذفها يدويًا. ويتعين على الفريق تحديد مدة احتفاظ لكل غرض وتوثيقها وتطبيقها قبل اعتبار هذه النقطة محلولة.",
+          "سجلات مزودي الخدمات: تعتمد مدد الاحتفاظ بها على إعدادات وسياسات Vercel وSupabase وأي مزود آخر يُستخدم، ويتعين التحقق منها بصورة مستقلة.",
+        ],
+        bullets: [],
+      },
+      {
+        title: "9. اختياراتك وحقوقك",
+        paragraphs: [
+          "يمكنك رفض قياس الزيارات أو سحب موافقتك في أي وقت من الإعدادات أدناه. ولا يؤثر ذلك على إمكانية دخول المتحف. كما يمكنك حذف البيانات المحلية من إعدادات المتصفح، لكن ذلك قد يعيد ضبط بعض التفضيلات وتقدم لعبة الهروب السيبراني.",
+          "وفق الشروط التي يحددها القانون المطبق، يمكنك طلب الاطلاع على البيانات المتعلقة بك أو تصحيحها أو تحديثها، وطلب محوها أو إتلافها عند توفر الشروط، والاعتراض على بعض المعالجات. ويمكنك سحب الموافقة على نشر توقيعك وطلب إزالته من سجل الزوار.",
+          "لممارسة هذه الحقوق، يجب على الفريق إضافة عنوان اتصال رسمي بالمسؤول إلى هذه الصفحة. وهو غير موجود حاليًا في المستودع. ويمكنك أيضًا الاستعلام لدى الهيئة الوطنية لحماية المعطيات الشخصية في تونس.",
+        ],
+        bullets: [],
+      },
+      {
+        title: "10. الأطفال والأمن والقرارات الآلية",
+        paragraphs: [
+          "لا يطلب الموقع إنشاء حساب أو إدخال تاريخ الميلاد، ولم يُصمم لجمع معلومات خاصة عن الأطفال. وسجل الزوار متاح للعموم؛ لذلك ينبغي ألا ينشر القاصرون معلومات تسمح بتحديد هويتهم. ويجب على المسؤول التحقق من الشروط الخاصة بمعالجة بيانات الأطفال قبل جمع أي بيانات تخصهم.",
+          "يطبق المشروع ضوابط وصول على مستوى قاعدة البيانات: لا يُفترض أن تكون التوقيعات غير المصرح بنشرها مرئية للعموم، وتكون حقول الموافقة الداخلية محدودة الوصول، ولا تُعرض أحداث المشاهدة الخام للزوار. وتعتمد هذه الحماية على تطبيق ترحيلات SQL على قاعدة الإنتاج.",
+          "لا ينشئ المتحف ملفات تعريف للزوار ولا يتخذ قرارات آلية ذات آثار قانونية أو آثار مماثلة عليهم. ويعتمد ترتيب المعارض الأكثر مشاهدة على إجماليات مجمعة.",
+          "سيتم تحديث هذه السياسة إذا تغيرت المعالجات. ويظهر الإصدار وتاريخ التحديث في أعلى الصفحة.",
         ],
         bullets: [],
       },
     ],
+    storageTitle: "التخزين المستخدم في متصفحك",
+    storageIntro: "فيما يلي مفاتيح التخزين التي تم تحديدها في شيفرة التطبيق والغرض منها. ولا تُرسل هذه المفاتيح مجتمعة إلى قاعدة بيانات.",
+    storage: [
+      ["localStorage · musee2046-a11y", "إعدادات إمكانية النفاذ: التباين والحجم وسهولة القراءة وتقليل الحركة."],
+      ["localStorage · musee2046-restored", "معرّفات الذكريات أو المعارض التي قمت باستعادتها."],
+      ["localStorage · escape2046", "الشخصية المختارة والمراحل المكتملة والتلميحات والإجابات المحلولة وتقدم لعبة الهروب."],
+      ["localStorage · musee2046-analytics-consent", "اختيارك «موافقة» أو «رفض» قياس الزيارات."],
+      ["sessionStorage · door-seen", "يتذكر أن مقدمة الباب المتحركة قد عُرضت خلال الجلسة الحالية."],
+      ["sessionStorage · vue-[id]", "يمنع احتساب المعرض نفسه عدة مرات خلال جلسة علامة تبويب واحدة، عند الموافقة على القياس."],
+    ],
+    referencesTitle: "النصوص والمعلومات المرجعية",
+    law: "الاطلاع على القانون الأساسي التونسي عدد 2004-63 المؤرخ في 27 جويلية 2004 (النص بالفرنسية).",
+    inpdp: "موقع الهيئة الوطنية لحماية المعطيات الشخصية (INPDP).",
+    legal: "البيانات القانونية",
     home: "العودة إلى المتحف",
   },
 } as const;
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/confidentialite">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  return { title: copy[lang].title, description: copy[lang].description };
+}
 
 export default async function PrivacyPage({ params }: PageProps<"/[lang]/confidentialite">) {
   const { lang } = await params;
@@ -193,23 +267,23 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/confide
   const t = copy[lang];
 
   return (
-    <article className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:py-20" dir={lang === "ar" ? "rtl" : "ltr"}>
+    <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16" dir={lang === "ar" ? "rtl" : "ltr"}>
       <header className="border-b border-stone-200 pb-8">
-        <p className="eyebrow text-charcoal">{lang === "fr" ? "Transparence" : "الشفافية"}</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">{t.title}</h1>
-        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-charcoal/80">{t.intro}</p>
+        <p className="eyebrow text-charcoal">{lang === "fr" ? "Transparence et choix" : "الشفافية والاختيار"}</p>
+        <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-navy-900 sm:text-5xl">{t.title}</h1>
+        <p className="mt-5 max-w-3xl text-base leading-relaxed text-charcoal/80">{t.intro}</p>
         <p className="mt-4 text-xs text-grey-500">{t.updated}</p>
       </header>
 
-      <aside className="mt-8 rounded-lg border border-brass-500/50 bg-brass-500/10 p-5" aria-labelledby="privacy-transparency">
-        <h2 id="privacy-transparency" className="font-semibold text-navy-900">{t.transparencyTitle}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-charcoal/80">{t.transparency}</p>
+      <aside className="mt-8 rounded-lg border border-brass-500/50 bg-brass-500/10 p-5" aria-labelledby="privacy-notice">
+        <h2 id="privacy-notice" className="font-semibold text-navy-900">{t.noticeTitle}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-charcoal/85">{t.notice}</p>
       </aside>
 
       <div className="mt-10 space-y-10">
         {t.sections.map((section) => (
           <section key={section.title}>
-            <h2 className="font-display text-2xl font-semibold">{section.title}</h2>
+            <h2 className="font-display text-2xl font-semibold text-navy-900">{section.title}</h2>
             <div className="mt-3 space-y-3 text-sm leading-7 text-charcoal/85">
               {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               {section.bullets.length > 0 && (
@@ -222,10 +296,55 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/confide
         ))}
       </div>
 
-      <nav className="mt-12 border-t border-stone-200 pt-6" aria-label={lang === "fr" ? "Navigation de la page" : "التنقل في الصفحة"}>
-        <Link href={`/${lang}`} className="inline-flex rounded-full bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700">
-          {t.home}
-        </Link>
+      <section className="mt-12" aria-labelledby="storage-title">
+        <h2 id="storage-title" className="font-display text-2xl font-semibold text-navy-900">{t.storageTitle}</h2>
+        <p className="mt-2 text-sm leading-7 text-charcoal/80">{t.storageIntro}</p>
+        <div className="mt-4 overflow-x-auto rounded-lg border border-stone-200 bg-white">
+          <table className="w-full min-w-[36rem] border-collapse text-start text-sm">
+            <thead className="bg-stone-100">
+              <tr>
+                <th scope="col" className="p-3 text-start font-semibold text-navy-900">{lang === "fr" ? "Stockage" : "نوع التخزين"}</th>
+                <th scope="col" className="p-3 text-start font-semibold text-navy-900">{lang === "fr" ? "Utilisation" : "الغرض من الاستخدام"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.storage.map(([name, purpose]) => (
+                <tr key={name} className="border-t border-stone-200 align-top">
+                  <th scope="row" className="p-3 text-start font-mono text-xs font-medium text-charcoal">{name}</th>
+                  <td className="p-3 leading-relaxed text-charcoal/80">{purpose}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <AnalyticsPreferences lang={lang} />
+
+      <section className="mt-12 border-t border-stone-200 pt-8" aria-labelledby="privacy-references">
+        <h2 id="privacy-references" className="font-display text-xl font-semibold text-navy-900">{t.referencesTitle}</h2>
+        <ul className="mt-3 space-y-2 text-sm leading-relaxed">
+          <li>
+            <a
+              href="https://www.ins.tn/sites/default/files-ftp3/files/2020-04/Loi%2063-2004%20Fr.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="text-museum-blue underline underline-offset-4 hover:text-navy-900"
+            >
+              {t.law}
+            </a>
+          </li>
+          <li>
+            <a href="https://www.inpdp.tn/" target="_blank" rel="noreferrer" className="text-museum-blue underline underline-offset-4 hover:text-navy-900">
+              {t.inpdp}
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <nav className="mt-10 flex flex-wrap gap-5 border-t border-stone-200 pt-6" aria-label={lang === "fr" ? "Navigation de la page" : "التنقل في الصفحة"}>
+        <Link href={`/${lang}/mentions-legales`} className="text-sm font-semibold text-museum-blue underline underline-offset-4">{t.legal}</Link>
+        <Link href={`/${lang}`} className="text-sm font-semibold text-museum-blue underline underline-offset-4">{t.home}</Link>
       </nav>
     </article>
   );
