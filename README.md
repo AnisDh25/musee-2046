@@ -10,11 +10,19 @@ Un prompt tapé au hasard dans une obscure IA nous a projetés en 2046. Nous en 
 - **Frise interactive** 2006 → 2046, filtrable par salle, navigable au clavier
 - **Visites guidées** étape par étape
 - **Livre d'or** et **compteur de vues** (Supabase)
-- **Serveur MCP** (`/api/mcp`) : une IA peut interroger et utiliser le musée (recherche, détails, visites, signature du livre d'or avec confirmation humaine)
+- **Conservateur IA** (`/api/curator`, Gemini) : répond sur une exposition à partir de sa fiche, en distinguant clairement les faits réels (2006–2026) des souvenirs imaginés
+- **Comptes visiteurs** : inscription, profil, avatar (médailles photographiées), progression, double authentification (TOTP)
+- **Boutique souvenirs** : badges, objets symboliques et certificat, payés en jetons mémoire virtuels (aucun argent réel)
+- **Cyber Escape Challenge** : 24 étapes de Tataouine à Bizerte, 3 niveaux, 3 grandes énigmes vérifiées côté serveur
+- **Data Detective** (`/fr/detective`) : vérifier d'où vient chaque chiffre affiché, détecter les anomalies, simuler une correction puis décider
+- **Espace d'administration** (`/fr/admin`, admin + 2FA) : modération du livre d'or, édition des expositions, rôles, jetons MCP
+- **Serveur MCP** (`/api/mcp`, 17 outils) : une IA peut interroger et utiliser le musée (recherche, détails, visites, Cyber Escape, signature du livre d'or avec confirmation humaine)
 - **Accessibilité** : FR/AR avec RTL, contraste élevé, texte agrandi, police Atkinson Hyperlegible, réduction des animations, lecture audio, lien d'évitement, navigation clavier
 
+Rapport de présentation complet : [rapport.md](rapport.md) ([PDF](rapport.pdf)).
+
 ## Stack
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase · Vercel (région `cdg1` Paris)
+Next.js 16.5 (App Router, React 19) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, RLS) · Zod · Gemini · Vercel (région `cdg1` Paris)
 
 ## Parcours surprise — Roulette des souvenirs
 
@@ -35,7 +43,38 @@ npm run dev                  # http://localhost:3000 → redirige vers /fr ou /a
 3. Schéma : `npx tsx --env-file=.env.local scripts/apply-schema.ts` (ou coller `supabase/schema.sql` dans l'éditeur SQL)
 4. Données : `npx tsx --env-file=.env.local scripts/seed.ts`
 
+Sur une base existante, appliquer plutôt les migrations de `supabase/migrations/` dans l'ordre :
+
+| Migration | Contenu |
+| --- | --- |
+| `…0001_privacy_controls` | consentement de mesure d'audience, colonnes publiques du livre d'or |
+| `…0002_boutique` | achats de la boutique (jetons virtuels) |
+| `…0003_comptes` / `…0004_compte_obligatoire` | profils, rôles, progression ; compte requis pour signer et acheter |
+| `…0005_escape_scores` | scores du Cyber Escape |
+| `…0006_mcp_tokens` | jetons MCP personnels (empreinte SHA-256 uniquement) |
+| `…0007_data_detective` | état de travail du Data Detective (lecture/écriture serveur seulement) |
+
+Variables d'environnement (voir `.env.example`) : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (serveur uniquement), `GEMINI_API_KEY`, `MCP_AUTH_TOKEN`, `ESCAPE_SECRET`, et pour le Data Detective `VERIFICATION_MODE` (`demo` par défaut, ou `production`).
+
 Production : https://musee-2046-navy.vercel.app
+
+## Comptes, administration et sécurité
+
+- Connexion par e-mail et mot de passe (Supabase Auth), réinitialisation du mot de passe, double authentification TOTP depuis Profil → Sécurité.
+- L'espace `/fr/admin` exige le rôle administrateur **et** une session validée par le second facteur (niveau `aal2`). Onglets : livre d'or (masquer/afficher), expositions (édition), utilisateurs (rôles, réinitialisation de la 2FA), boutique, jetons MCP.
+- Toutes les tables ont la RLS activée ; la clé de service n'est utilisée que côté serveur.
+
+## Data Detective
+
+Page `/fr/detective` (lien en pied de page). Pour chaque chiffre affiché par le musée (réussites d'une décennie, expositions d'une salle, étapes d'une visite, classement des plus vues, compteurs de l'accueil), le moteur :
+
+1. **inspecte** la source et la règle de calcul ;
+2. **détecte** les anomalies avec 24 règles réparties en 10 catégories (doublons, champs manquants, valeurs invalides, incohérences temporelles, classification, références cassées, bilinguisme, valeurs atypiques, dérive des compteurs, provenance) ;
+3. **simule** la correction sans rien écrire (avant / après / écart) ;
+4. fait **décider** un administrateur (2FA), avec une justification obligatoire ;
+5. **trace** tout dans un journal append-only, avec annulation exacte d'une correction.
+
+En mode `demo` (par défaut), des erreurs volontaires étiquetées `demo` sont ajoutées à une copie de travail ; le catalogue publié n'est jamais modifié. Stockage : fichier JSON local en développement, table Supabase `verification_state` sur Vercel. Auto-test : `src/verification/selftest.ts` (41 vérifications).
 
 ## Cyber Escape Challenge « La route des souvenirs »
 
@@ -52,7 +91,8 @@ Guide d'intégration complet : [docs/mcp-integration.md](docs/mcp-integration.md
 - Endpoint (prod) : `https://musee-2046-navy.vercel.app/api/mcp`
 - Endpoint (local) : `http://localhost:3000/api/mcp`
 - Transport : HTTP Streamable MCP (`POST`/`GET`/`DELETE`, `OPTIONS` pour CORS)
-- Auth : `Authorization: Bearer <MCP_AUTH_TOKEN>`
+- Auth : `Authorization: Bearer <jeton>` — jeton personnel `m46_…` (demandé depuis le profil, section « Accès MCP », puis approuvé par un administrateur) ou jeton d'équipe `MCP_AUTH_TOKEN`
+- Limite : 60 requêtes par minute et par adresse IP
 
 ### Configuration
 
@@ -116,15 +156,20 @@ Le brief du défi est disponible dans [`docs/Cyberg.txt`](docs/Cyberg.txt).
 ## Structure
 ```
 src/
-  app/[lang]/        pages localisées (fr | ar)
-  app/api/mcp/       serveur MCP HTTP (Streamable MCP)
-  app/actions.ts     server actions (vues, livre d'or)
-  components/        UI (Header, FadingMemory, Timeline, ReadAloud…)
-  data/museum.ts     contenus du musée (source du seed)
-  i18n/dict.ts       textes de l'interface FR/AR
-  lib/museum.ts      accès aux données (Supabase avec repli local)
-  lib/mcp.ts         outils MCP branchés sur les données du musée
-supabase/schema.sql  tables + RLS
+  app/[lang]/              pages localisées (fr | ar)
+  app/api/mcp/             serveur MCP HTTP (Streamable MCP)
+  app/api/curator/         conservateur IA (Gemini)
+  app/api/escape/          vérification des réponses du Cyber Escape
+  app/api/verification/    API du Data Detective
+  app/*-actions.ts         server actions (vues, livre d'or, comptes, boutique, admin, jetons MCP)
+  components/              UI (Header, FadingMemory, Timeline, escape/, detective/, admin/, auth/…)
+  data/                    contenus du musée, boutique, Cyber Escape, index des images
+  i18n/dict.ts             textes de l'interface FR/AR
+  lib/museum.ts            accès aux données (Supabase avec repli local)
+  lib/mcp.ts, mcp-tokens.ts outils MCP et jetons personnels
+  verification/            moteur du Data Detective (règles, corrections, stockage, auto-test)
+scripts/                   schéma, seed, prompts et optimisation des images (WebP)
+supabase/schema.sql        tables + RLS ; migrations/ pour une base existante
 ```
 
 Équipe et défis : voir [CONTRIBUTING.md](CONTRIBUTING.md).
