@@ -6,9 +6,12 @@ import {
   chapterColor,
   chapterPassword,
   characters,
+  cooldownSeconds,
   enigmas,
   enigmaStageId,
   escapeDict,
+  LEVELS,
+  levelInfo,
   quickStagesOf,
   stages,
   TOTAL_STAGES,
@@ -16,6 +19,7 @@ import {
   type CharacterId,
   type EnigmaId,
   type EscapeDict,
+  type Level,
   type QuickStage,
   type Stage,
 } from "@/data/escape";
@@ -28,7 +32,19 @@ import { imageFor } from "@/data/images";
 
 const ARCHIVE_IMG = imageFor("page-escape");
 
-type Screen = "home" | "characters" | "map" | "enigma" | "victory";
+type Screen = "home" | "level" | "characters" | "map" | "enigma" | "victory";
+
+/** Photo-souvenir d'une étape (niveaux Normal et Avancé), si elle a été générée. */
+const photoFor = (stage: Stage, level: Level) => (levelInfo[level].photos ? imageFor(`escape-${stage.slug}`) : null);
+
+function Stars({ n }: { n: number }) {
+  return (
+    <span aria-hidden="true" className="tracking-widest text-lune">
+      {"★".repeat(n)}
+      <span className="text-brume/40">{"★".repeat(3 - n)}</span>
+    </span>
+  );
+}
 
 const btnPrimary =
   "inline-flex min-h-11 items-center justify-center rounded-full bg-lune px-7 py-3.5 text-lg font-bold text-nuit hover:brightness-110 disabled:opacity-50";
@@ -104,14 +120,15 @@ export function EscapeGame({ lang }: { lang: Locale }) {
         <Home
           t={t}
           save={save}
-          onStart={() => go(save.character ? "map" : "characters")}
+          onStart={() => go(!save.level ? "level" : save.character ? "map" : "characters")}
           onJury={() => {
             writeSave((s) => ({ ...s, jury: true }));
-            go(save.character ? "map" : "characters");
+            go(!save.level ? "level" : save.character ? "map" : "characters");
           }}
           onRestart={restart}
         />
       )}
+      {screen === "level" && <LevelScreen lang={lang} t={t} save={save} onGo={() => go(save.character ? "map" : "characters")} />}
       {screen === "characters" && <Characters lang={lang} t={t} save={save} onGo={() => go("map")} />}
       {screen === "map" && (
         <MapScreen
@@ -200,6 +217,66 @@ function Home({
           {t.progress} : <strong className="text-lune">{save.done.length}</strong> / {TOTAL_STAGES} {t.restored}
         </p>
       )}
+    </section>
+  );
+}
+
+// ——— A bis. Choix du niveau
+function LevelScreen({ lang, t, save, onGo }: { lang: Locale; t: EscapeDict; save: Save; onGo: () => void }) {
+  return (
+    <section className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <fieldset>
+        <legend>
+          <h2 id="escape-screen-title" tabIndex={-1} className="font-display text-3xl font-bold sm:text-4xl">
+            {t.levelTitle}
+          </h2>
+        </legend>
+        <p className="mt-2 text-brume">{t.levelHelp}</p>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {LEVELS.map((id) => {
+            const info = levelInfo[id];
+            const checked = save.level === id;
+            return (
+              <label
+                key={id}
+                className={`relative block cursor-pointer rounded-3xl border bg-nuit-2/70 p-6 transition hover:-translate-y-1 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-lune ${
+                  checked ? "border-lune" : "border-white/10 hover:border-lune/60"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="level"
+                  value={id}
+                  checked={checked}
+                  onChange={() => writeSave((s) => ({ ...s, level: id }))}
+                  className="sr-only"
+                />
+                {checked && (
+                  <span className="absolute end-5 top-5 grid h-9 w-9 place-items-center rounded-full bg-lune font-bold text-nuit">
+                    <span aria-hidden="true">✓</span>
+                    <span className="sr-only">{t.chosen}</span>
+                  </span>
+                )}
+                <p className="text-2xl">
+                  <Stars n={info.stars} />
+                  <span className="sr-only">{info.stars} / 3</span>
+                </p>
+                <p className="mt-3 font-display text-2xl font-bold">{info.name[lang]}</p>
+                <p className="mt-2 leading-relaxed text-sable/90">{info.desc[lang]}</p>
+                {info.photos && (
+                  <p className="mt-4 rounded-2xl bg-white/5 px-4 py-2 text-sm text-lune">
+                    <span aria-hidden="true">📷 </span>
+                    {t.levelPhotos}
+                  </p>
+                )}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <button type="button" onClick={onGo} disabled={!save.level} className={`${btnPrimary} mt-8`}>
+        {t.levelNext}
+      </button>
     </section>
   );
 }
@@ -320,6 +397,11 @@ function MapScreen({
           <p className="mt-1 text-lg" aria-live="polite">
             <strong className="text-lune">{save.done.length}</strong> / {TOTAL_STAGES} {t.restored}
           </p>
+          {save.level && (
+            <p className="mt-1 text-sm text-brume">
+              {t.level} : <strong className="text-sable">{levelInfo[save.level].name[lang]}</strong> <Stars n={levelInfo[save.level].stars} />
+            </p>
+          )}
         </div>
         <ChapterLetters chapter={stage.chapter} save={save} t={t} />
       </div>
@@ -466,18 +548,30 @@ function QuickPanel({
   onNext: () => void;
 }) {
   const isDone = save.done.includes(stage.id);
-  const order = useMemo(() => stableShuffle([0, 1, 2], stage.id), [stage.id]);
+  const level: Level = save.level ?? "avance";
+  const variant = stage.variants[level];
+  const photo = photoFor(stage, level);
+  const order = useMemo(() => stableShuffle(variant.choices.map((_, i) => i), stage.id), [variant, stage.id]);
   const [wrong, setWrong] = useState<number[]>([]);
+  // Difficulté progressive : après une erreur, attente plus longue à chaque chapitre.
+  const [wait, setWait] = useState(0);
   const shakeRef = useRef<HTMLDivElement>(null);
   const character = save.character ?? "elissa";
   const line = characters[character].lines[stage.id % characters[character].lines.length];
 
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = window.setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [wait]);
+
   const pick = (i: number) => {
-    if (isDone) return;
+    if (isDone || wait > 0 || wrong.includes(i)) return;
     if (i === 0) {
       writeSave((s) => ({ ...s, done: [...new Set([...s.done, stage.id])].sort((a, b) => a - b) }));
     } else {
       setWrong((w) => [...w, i]);
+      setWait(cooldownSeconds[level][stage.chapter]);
       shake(shakeRef.current);
     }
   };
@@ -487,11 +581,16 @@ function QuickPanel({
       <StageHeader stage={stage} lang={lang} t={t} />
 
       <div className="relative mt-5 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-nuit-3 to-nuit">
-        <div className="escape-memory grid h-40 place-items-center" data-restored={isDone}>
-          <span className="text-7xl" role="img" aria-label={stage.place[lang]}>
-            {stage.icon}
-          </span>
-        </div>
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt={`${stage.governorate[lang]} — ${stage.place[lang]}`} className="escape-memory h-48 w-full object-cover sm:h-56" data-restored={isDone} />
+        ) : (
+          <div className="escape-memory grid h-40 place-items-center" data-restored={isDone}>
+            <span className="text-7xl" role="img" aria-label={stage.place[lang]}>
+              {stage.icon}
+            </span>
+          </div>
+        )}
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-nuit to-transparent" />
       </div>
 
@@ -502,8 +601,11 @@ function QuickPanel({
         </p>
       </div>
 
-      <fieldset className="mt-6">
-        <legend className="text-xl font-semibold">{stage.question[lang]}</legend>
+      <p className="mt-6 text-sm text-brume">
+        {t.level} : {levelInfo[level].name[lang]} <Stars n={levelInfo[level].stars} />
+      </p>
+      <fieldset className="mt-2">
+        <legend className="text-xl font-semibold">{variant.question[lang]}</legend>
         <div ref={shakeRef} className="mt-4 grid gap-3">
           {order.map((i) => {
             const isRight = isDone && i === 0;
@@ -514,19 +616,22 @@ function QuickPanel({
                 type="button"
                 onClick={() => pick(i)}
                 disabled={isDone && !isRight}
+                aria-disabled={!isDone && (wait > 0 || isWrong) ? true : undefined}
                 aria-pressed={isRight || isWrong}
                 className={`min-h-12 rounded-2xl border px-4 py-3 text-start transition ${
                   isRight
                     ? "border-lune bg-lune/15 font-semibold text-lune"
                     : isWrong
                       ? "border-[#ff9b8a]/60 text-brume line-through"
-                      : "border-white/15 hover:border-lune hover:bg-white/5 disabled:opacity-50"
+                      : wait > 0
+                        ? "cursor-wait border-white/15 opacity-60"
+                        : "border-white/15 hover:border-lune hover:bg-white/5 disabled:opacity-50"
                 }`}
               >
                 <span aria-hidden="true" className="me-2">
                   {isRight ? "✔" : isWrong ? "✖" : "◇"}
                 </span>
-                {stage.choices[i][lang]}
+                {variant.choices[i][lang]}
               </button>
             );
           })}
@@ -555,6 +660,11 @@ function QuickPanel({
             <p className="font-semibold text-[#ff9b8a]">
               <span aria-hidden="true">✖ </span>
               {t.wrongQuick}
+              {wait > 0 && (
+                <span aria-hidden="true" className="ms-2 font-normal text-brume">
+                  {t.cooldown.replace("{n}", String(wait))}
+                </span>
+              )}
             </p>
           )
         )}
@@ -579,20 +689,27 @@ function EnigmaCard({
   onOpen: () => void;
 }) {
   const en = enigmas[stage.enigma];
+  const level: Level = save.level ?? "avance";
+  const photo = photoFor(stage, level);
   const solved = save.solved[stage.enigma];
   return (
     <article className={card}>
       <StageHeader stage={stage} lang={lang} t={t} />
-      <div className="mt-5 grid h-40 place-items-center rounded-2xl border border-lune/40 bg-gradient-to-br from-nuit-3 to-nuit">
-        <span className="text-7xl" aria-hidden="true">
-          {stage.icon}
-        </span>
-      </div>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt={`${stage.governorate[lang]} — ${stage.place[lang]}`} className="mt-5 h-48 w-full rounded-2xl border border-lune/40 object-cover sm:h-56" />
+      ) : (
+        <div className="mt-5 grid h-40 place-items-center rounded-2xl border border-lune/40 bg-gradient-to-br from-nuit-3 to-nuit">
+          <span className="text-7xl" aria-hidden="true">
+            {stage.icon}
+          </span>
+        </div>
+      )}
       <p className="mt-5 inline-block rounded-full border border-lune/70 px-3 py-1 text-sm text-lune">
         ✷ {t.bigEnigma} · {en.domain[lang]}
       </p>
       <h4 className="mt-3 font-display text-2xl font-bold">{en.title[lang]}</h4>
-      <p className="mt-2 text-brume">{en.intro[lang]}</p>
+      <p className="mt-2 text-brume">{en.levels[level].intro[lang]}</p>
       {solved && (
         <p className="mt-3 text-lune">
           <span aria-hidden="true">✔ </span>
@@ -616,7 +733,12 @@ function EnigmaCard({
 // ——— F. Victoire
 function Victory({ lang, t, save, onReplay }: { lang: Locale; t: EscapeDict; save: Save; onReplay: () => void }) {
   const character = save.character ?? "elissa";
-  const hints = (Object.keys(enigmas) as EnigmaId[]).reduce((n, id) => n + Math.max(0, (save.hints[id] ?? 0) - 1), 0);
+  const level: Level = save.level ?? "avance";
+  // Les indices offerts par le personnage ne comptent pas.
+  const hints = (Object.keys(enigmas) as EnigmaId[]).reduce(
+    (n, id) => n + Math.max(0, (save.hints[id] ?? 0) - (enigmas[id].levels[level].free ? 1 : 0)),
+    0,
+  );
   return (
     <section className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -651,7 +773,7 @@ function Victory({ lang, t, save, onReplay }: { lang: Locale; t: EscapeDict; sav
         <div>
           <h3 className="font-display text-2xl font-bold">{t.recap}</h3>
           <p className="mt-1 text-brume">
-            {save.done.length} / {TOTAL_STAGES} {t.restored} · {hints} {t.hintsUsed}
+            {t.level} {levelInfo[level].name[lang]} · {save.done.length} / {TOTAL_STAGES} {t.restored} · {hints} {t.hintsUsed}
           </p>
           <ol className="mt-5 space-y-4">
             {(Object.keys(enigmas) as EnigmaId[]).map((id, i) => (
@@ -670,7 +792,7 @@ function Victory({ lang, t, save, onReplay }: { lang: Locale; t: EscapeDict; sav
                     <span aria-hidden="true">🛡️ </span>
                     {t.protectTitle} :
                   </strong>{" "}
-                  {enigmas[id].protection[lang]}
+                  {enigmas[id].levels[level].protection[lang]}
                 </p>
               </li>
             ))}
