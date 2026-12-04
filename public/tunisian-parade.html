@@ -167,25 +167,93 @@
     </div>
   </div>
   <script>
-    // Respect the museum's own reduced-motion setting when embedded on the homepage.
-    (() => {
+  // Sync reduced-motion settings and briefly disable the entry button while the parade crosses it.
+  (() => {
+    const parentWindow = window.parent;
+    const frame = window.frameElement;
+    const track = document.querySelector('.parade-track');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let parentRoot = null;
+    let lastBlocking = null;
+
+    const publishBlockingState = (blocking) => {
+      if (blocking === lastBlocking) return;
+      lastBlocking = blocking;
       try {
-        const parentRoot = window.parent.document.documentElement;
-        const syncMotionPreference = () => {
-          document.documentElement.classList.toggle(
-            "parent-reduced-motion",
-            parentRoot.classList.contains("a11y-motion")
-          );
-        };
-        syncMotionPreference();
-        new MutationObserver(syncMotionPreference).observe(parentRoot, {
-          attributes: true,
-          attributeFilter: ["class"]
-        });
+        parentWindow.postMessage(
+          { type: 'museum-parade-button-state', blocking },
+          window.location.origin
+        );
       } catch {
-        // Standalone use still respects the operating-system preference above.
+        // If the parent cannot be reached, keep the entry button usable.
       }
-    })();
-  </script>
+    };
+
+    const syncMotionPreference = () => {
+      try {
+        parentRoot = parentWindow.document.documentElement;
+        const siteReducedMotion = parentRoot.classList.contains('a11y-motion');
+        const shouldReduceMotion = siteReducedMotion || reducedMotion.matches;
+        document.documentElement.classList.toggle('parent-reduced-motion', siteReducedMotion);
+        if (frame) frame.style.zIndex = shouldReduceMotion ? '10' : '30';
+        if (shouldReduceMotion) publishBlockingState(false);
+      } catch {
+        // Standalone use still respects the operating-system preference.
+      }
+    };
+
+    const checkButtonOverlap = () => {
+      try {
+        if (!frame || !track || !parentRoot || reducedMotion.matches ||
+            parentRoot.classList.contains('a11y-motion') || document.visibilityState === 'hidden') {
+          publishBlockingState(false);
+          return;
+        }
+
+        const button = parentWindow.document.querySelector('[data-parade-gated-button]');
+        if (!button) {
+          publishBlockingState(false);
+          return;
+        }
+
+        const frameRect = frame.getBoundingClientRect();
+        const trackRect = track.getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+        const paradeLeft = frameRect.left + trackRect.left;
+        const paradeTop = frameRect.top + trackRect.top;
+        const paradeRight = paradeLeft + trackRect.width;
+        const paradeBottom = paradeTop + trackRect.height;
+        const overlapsButton =
+          paradeLeft < buttonRect.right &&
+          paradeRight > buttonRect.left &&
+          paradeTop < buttonRect.bottom &&
+          paradeBottom > buttonRect.top;
+
+        publishBlockingState(overlapsButton);
+      } catch {
+        publishBlockingState(false);
+      }
+    };
+
+    syncMotionPreference();
+    if (parentRoot) {
+      new MutationObserver(() => {
+        syncMotionPreference();
+        checkButtonOverlap();
+      }).observe(parentRoot, { attributes: true, attributeFilter: ['class'] });
+    }
+    reducedMotion.addEventListener?.('change', () => {
+      syncMotionPreference();
+      checkButtonOverlap();
+    });
+    window.addEventListener('resize', checkButtonOverlap);
+    const overlapTimer = window.setInterval(checkButtonOverlap, 80);
+    window.addEventListener('pagehide', () => {
+      window.clearInterval(overlapTimer);
+      publishBlockingState(false);
+    });
+    checkButtonOverlap();
+  })();
+</script>
 </body>
 </html>
