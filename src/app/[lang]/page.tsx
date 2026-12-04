@@ -68,6 +68,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               >
                 {t.home.discoverFrise}
               </Link>
+              <Link
+                href={`/${lang}/roue`}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-brass-500/70 px-7 py-3.5 font-semibold text-brass-500 transition hover:bg-brass-500/10"
+              >
+                ◉ {t.nav.roulette}
+              </Link>
             </div>
             <dl className="mt-12 flex flex-wrap gap-y-4 divide-white/20 sm:divide-x rtl:sm:divide-x-reverse">
               {stats.map((s) => (
