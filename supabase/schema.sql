@@ -92,13 +92,12 @@ revoke all privileges on public.livre_or_public from public, anon, authenticated
 grant select on public.livre_or_public to anon, authenticated;
 alter view public.livre_or_public reset (security_invoker);
 
--- Raw view events are private; only opted-in visits are inserted and only aggregate totals are exposed.
+-- Raw view events are private and can be written only by the server's service role.
 drop policy if exists "lecture publique" on public.vues;
 drop policy if exists "vue publique" on public.vues;
-create policy "vue publique" on public.vues
-  for insert to anon, authenticated with check (true);
-
 revoke all privileges on table public.vues from public, anon, authenticated;
-grant insert (exhibit_id) on public.vues to anon, authenticated;
+grant insert (exhibit_id) on public.vues to service_role;
+
+revoke all privileges on public.top_vues from public, anon, authenticated;
 grant select on public.top_vues to anon, authenticated;
 alter view public.top_vues reset (security_invoker);
