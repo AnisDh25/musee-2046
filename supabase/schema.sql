@@ -66,12 +66,10 @@ returns void
 language sql
 security definer
 set search_path = ''
-as $
-  insert into public.vues_totaux (exhibit_id, total)
-  values (p_exhibit_id, 1)
-  on conflict (exhibit_id)
-  do update set total = public.vues_totaux.total + 1;
-$;
+as 'insert into public.vues_totaux (exhibit_id, total)
+     values (p_exhibit_id, 1)
+     on conflict (exhibit_id)
+     do update set total = public.vues_totaux.total + 1';
 
 revoke all privileges on table public.vues_totaux from public, anon, authenticated;
 grant select on public.top_vues to anon, authenticated;
