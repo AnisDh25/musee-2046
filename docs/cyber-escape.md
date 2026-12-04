@@ -155,6 +155,33 @@ En Normal et Avancé, chaque étape affiche une photo de son gouvernorat, floue 
 
 Tant qu'une photo manque, l'étape affiche son icône : le jeu fonctionne sans aucune photo.
 
+## 4 ter. Chronomètre, score et classement
+
+- **Chronomètre** : il démarre au départ en mission et s'arrête quand l'énigme 3 est résolue. C'est le **temps réel**, qui continue même si la page est fermée. Il s'affiche en haut de la carte et des énigmes. Le départ et l'arrivée sont **signés par le serveur** (jetons HMAC) : le temps ne peut pas être modifié dans le navigateur.
+- **Score** (même formule côté serveur et dans l'affichage : `scoreBreakdown`, `src/data/escape.ts`) :
+
+  | Élément | Points |
+  |---|---|
+  | Base du niveau | Débutant 1000 · Normal 2000 · Avancé 3000 |
+  | Bonus de temps | `round(1500 × (1 − secondes / 3600))`, soit 0 après une heure |
+  | Indice utilisé (hors indice offert par le personnage) | −50 |
+  | Erreur (étape rapide, mot de passe de chapitre, grande énigme) | −20 |
+
+  Le total ne descend pas sous 0.
+- **Page de score** (écran de victoire) : détail du calcul, temps final, publication avec un pseudo (2 à 20 caractères : lettres, chiffres, espace, `-`, `_`, mots grossiers refusés), puis rang et top 10 du niveau.
+- **Écran « Classement »** (bouton sur l'accueil) : top 10 de chaque niveau, en onglets. En cas d'égalité, le temps le plus court passe devant.
+- **Anti-triche** (`POST /api/escape`, `kind: "score"`). Le serveur :
+  - vérifie la signature de la partie ;
+  - revérifie les 3 réponses ;
+  - refuse une partie publiée deux fois (`run_id` unique) ;
+  - refuse une partie plus rapide que le minimum plausible : 2 min en Débutant, 3 min en Normal, 4 min en Avancé.
+
+  Le mode jury et les parties dont le chronomètre n'a pas pu être signé sont **hors classement**. **Limite connue** : le nombre d'indices et d'erreurs est déclaré par le navigateur (borné de 0 à 200).
+- **Stockage** : table `escape_scores` (`supabase/schema.sql`). La lecture est publique. **Aucune insertion publique** : seul le serveur écrit, avec la clé de service. Sans Supabase configuré (développement local), le classement est gardé en mémoire tant que le serveur tourne.
+- **Mise en production** :
+  1. appliquer le schéma : `npx tsx --env-file=.env.local scripts/apply-schema.ts` ;
+  2. dans Vercel, définir `SUPABASE_SERVICE_ROLE_KEY` (écriture des scores) et `ESCAPE_SECRET` (signature des chronomètres ; une longue chaîne aléatoire).
+
 ## 5. Choix techniques
 
 | Élément | Fichier |
@@ -167,6 +194,8 @@ Tant qu'une photo manque, l'étape affiche son icône : le jeu fonctionne sans a
 | Portraits SVG originaux | `src/components/escape/Portrait.tsx` |
 | Contenus FR/AR par niveau (questions, énigmes, indices, textes) | `src/data/escape.ts` |
 | Outils navigateur et sauvegarde | `src/lib/escape.ts` |
+| Chronomètre (affichage) | `src/components/escape/Timer.tsx` |
+| Classement (Supabase ou mémoire) | `src/lib/escape-scores.ts`, `supabase/schema.sql` |
 | **Vérification côté serveur** | `src/lib/escape-server.ts`, `src/app/api/escape/route.ts` |
 
 - **Les réponses des grandes énigmes et le secret HS256 ne sont jamais envoyés au navigateur.** L'API `POST /api/escape` vérifie `{kind:"answer", enigma, answer}` et `{kind:"token", token}` (signature HS256 vérifiée, faille `alg: none` volontaire), et c'est elle seule qui délivre `BIZERTE-2046`. Les mots de passe de chapitre, eux, sont publics par construction (ce sont les lettres gagnées) ; le mode jury les affiche volontairement.

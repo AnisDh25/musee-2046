@@ -17,8 +17,9 @@ import {
   type Level,
 } from "@/data/escape";
 import type { Locale } from "@/data/museum";
-import { b64decode, b64encode, hexDecode, normalize, shake, verify, vigenereDecrypt, writeSave, type Save } from "@/lib/escape";
+import { addError, b64decode, b64encode, hexDecode, normalize, shake, verify, vigenereDecrypt, writeSave, type Save } from "@/lib/escape";
 import { MemoryChipReward } from "./MemoryChipReward";
+import { Timer } from "./Timer";
 
 const field =
   "w-full rounded-xl border border-white/15 bg-nuit-2 px-4 py-3 text-sable placeholder:text-brume/60 focus:outline-none focus:ring-2 focus:ring-lune";
@@ -67,12 +68,15 @@ export function Enigma({
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <button type="button" onClick={onBack} className={btnSecondary}>
-        <span aria-hidden="true" className="me-2 inline-block rtl:rotate-180">
-          ←
-        </span>
-        {t.back}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onClick={onBack} className={btnSecondary}>
+          <span aria-hidden="true" className="me-2 inline-block rtl:rotate-180">
+            ←
+          </span>
+          {t.back}
+        </button>
+        <Timer save={save} label={t.timer} />
+      </div>
 
       <header className="mt-6">
         <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -114,6 +118,7 @@ function Gate({ id, t, save }: { id: EnigmaId; lang: Locale; t: EscapeDict; save
       writeSave((s) => ({ ...s, gates: [...new Set([...s.gates, id])] }));
     } else {
       setFeedback({ kind: "error", text: t.gateWrong });
+      addError();
       shake(shakeRef.current);
     }
   };
@@ -189,7 +194,9 @@ function Puzzle({ id, lang, t, save, onContinue }: { id: EnigmaId; lang: Locale;
     if (!answer.trim()) return;
     setBusy(true);
     try {
-      const res = (await verify({ kind: "answer", enigma: id, answer })) as { ok: boolean };
+      // L'énigme 3 termine la partie : le serveur fige alors le chronomètre (jeton « finish » signé).
+      const run = id === "web" ? (save.run?.token ?? undefined) : undefined;
+      const res = (await verify({ kind: "answer", enigma: id, answer, run })) as { ok: boolean; finish?: string; finishedAt?: number };
       if (res.ok) {
         const stageId = enigmaStageId[id];
         writeSave((s) => ({
@@ -197,10 +204,17 @@ function Puzzle({ id, lang, t, save, onContinue }: { id: EnigmaId; lang: Locale;
           solved: { ...s.solved, [id]: normalize(answer) },
           gates: [...new Set([...s.gates, id])],
           done: [...new Set([...s.done, stageId])].sort((a, b) => a - b),
+          finish:
+            id !== "web" || s.finish
+              ? s.finish
+              : res.finish && res.finishedAt
+                ? { token: res.finish, finishedAt: res.finishedAt }
+                : { token: null, finishedAt: Date.now() },
         }));
         setFeedback(null);
       } else {
         setFeedback({ kind: "error", text: t.wrong });
+        addError();
         shake(shakeRef.current);
       }
     } catch {

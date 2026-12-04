@@ -252,6 +252,24 @@ export const cooldownSeconds: Record<Level, Record<Chapter, number>> = {
   avance: { 1: 5, 2: 8, 3: 12 },
 };
 
+/** Score final (calculé par le serveur avec ces mêmes valeurs, voir src/lib/escape-server.ts). */
+export const SCORE = {
+  base: { debutant: 1000, normal: 2000, avance: 3000 } as Record<Level, number>,
+  timeBonusMax: 1500,
+  /** Le bonus de temps tombe à 0 après ce nombre de secondes. */
+  timeBonusSeconds: 3600,
+  hintPenalty: 50,
+  errorPenalty: 20,
+};
+
+export function scoreBreakdown(level: Level, seconds: number, hints: number, errors: number) {
+  const base = SCORE.base[level];
+  const bonus = Math.round(SCORE.timeBonusMax * Math.max(0, 1 - seconds / SCORE.timeBonusSeconds));
+  const hintsPts = hints * SCORE.hintPenalty;
+  const errorsPts = errors * SCORE.errorPenalty;
+  return { base, bonus, hintsPts, errorsPts, total: Math.max(0, base + bonus - hintsPts - errorsPts) };
+}
+
 /** Présentation des niveaux (écran de choix). */
 export const levelInfo: Record<Level, { name: T; stars: number; desc: T; photos: boolean }> = {
   debutant: {
@@ -267,8 +285,8 @@ export const levelInfo: Record<Level, { name: T; stars: number; desc: T; photos:
     name: { fr: "Normal", ar: "متوسّط" },
     stars: 2,
     desc: {
-      fr: "Des pièges plausibles et de petits calculs. Jusqu'à 4 choix, 3 à 8 s d'attente après une erreur, énigmes en deux couches, photos-souvenirs de la Tunisie.",
-      ar: "فخاخ مقنعة وحسابات صغيرة. حتى 4 خيارات، انتظار من 3 إلى 8 ث بعد الخطأ، ألغاز من طبقتين، وصور تذكارية لتونس.",
+      fr: "Des pièges plausibles et de petits calculs. Jusqu'à 4 choix, 3 à 8 s d'attente après une erreur, énigmes en deux couches.",
+      ar: "فخاخ مقنعة وحسابات صغيرة. حتى 4 خيارات، انتظار من 3 إلى 8 ث بعد الخطأ، ألغاز من طبقتين.",
     },
     photos: true,
   },
@@ -276,8 +294,8 @@ export const levelInfo: Record<Level, { name: T; stars: number; desc: T; photos:
     name: { fr: "Avancé", ar: "متقدّم" },
     stars: 3,
     desc: {
-      fr: "Pour les passionnés : investigation, cryptographie et failles web réelles. 4 choix, 5 à 12 s d'attente, énigmes à plusieurs étapes, aucun indice offert par le personnage, photos-souvenirs.",
-      ar: "للمتحمّسين: تحقيق رقمي وتشفير وثغرات ويب حقيقية. 4 خيارات، انتظار من 5 إلى 12 ث، ألغاز متعدّدة الخطوات، دون تلميح مجاني من الشخصية، وصور تذكارية.",
+      fr: "Pour les passionnés : investigation, cryptographie et failles web réelles. 4 choix, 5 à 12 s d'attente, énigmes à plusieurs étapes, aucun indice offert par le personnage.",
+      ar: "للمتحمّسين: تحقيق رقمي وتشفير وثغرات ويب حقيقية. 4 خيارات، انتظار من 5 إلى 12 ث، ألغاز متعدّدة الخطوات، دون تلميح مجاني من الشخصية.",
     },
     photos: true,
   },
@@ -624,8 +642,37 @@ const fr = {
   difficulty: "Difficulté",
   level: "Niveau",
   levelTitle: "Choisissez votre niveau",
-  levelHelp: "Le niveau s'applique à toute la partie. Pour en changer, il faudra recommencer.",
-  levelPhotos: "Photos-souvenirs de la Tunisie",
+  levelHelp: "Le niveau s'applique à toute la partie. Pour en changer, il faudra recommencer. Le chronomètre démarre au départ en mission et continue même si vous fermez la page.",
+  timer: "Temps",
+  scoreTitle: "Votre score",
+  scoreBase: "Base du niveau",
+  scoreTime: "Bonus de temps",
+  scoreHints: "Indices",
+  scoreErrors: "Erreurs",
+  scoreTotal: "Total",
+  points: "points",
+  finalTime: "Temps final",
+  publish: "Publier mon score",
+  pseudo: "Pseudo",
+  pseudoHelp: "2 à 20 caractères : lettres, chiffres, espace, - ou _.",
+  publishing: "Envoi…",
+  published: "Score publié ! Vous êtes n° {rank} du classement {level}.",
+  errPseudo: "Ce pseudo n'est pas accepté. Choisissez-en un autre.",
+  errRun: "Cette partie ne peut pas entrer au classement : son chronomètre n'a pas été vérifié par le serveur.",
+  errDuplicate: "Le score de cette partie a déjà été publié.",
+  errTooFast: "Partie trop rapide pour être vérifiée : elle n'entre pas au classement.",
+  errStorage: "Le classement est indisponible pour le moment. Réessayez plus tard.",
+  offJury: "Partie en mode jury : elle ne compte pas pour le classement.",
+  offRun: "Le serveur n'a pas pu vérifier le chronomètre de cette partie : elle ne compte pas pour le classement.",
+  leaderboard: "Classement",
+  leaderboardLead: "Les 10 meilleurs scores de chaque niveau. En cas d'égalité, le temps le plus court passe devant.",
+  rank: "Rang",
+  score: "Score",
+  time: "Temps",
+  date: "Date",
+  emptyBoard: "Aucun score pour l'instant. Soyez le premier !",
+  loading: "Chargement…",
+  you: "vous",
   levelNext: "Choisir mon personnage",
   noFreeHint: "En niveau Avancé, votre personnage n'offre pas d'indice.",
   wrong: "Pas encore. Observez bien l'indice.",
@@ -741,8 +788,37 @@ const ar: EscapeDict = {
   difficulty: "الصعوبة",
   level: "المستوى",
   levelTitle: "اختر مستواك",
-  levelHelp: "ينطبق المستوى على كامل اللعبة. لتغييره، يجب البدء من جديد.",
-  levelPhotos: "صور تذكارية لتونس",
+  levelHelp: "ينطبق المستوى على كامل اللعبة. لتغييره، يجب البدء من جديد. يبدأ المؤقّت عند الانطلاق في المهمّة ويستمرّ حتى لو أغلقت الصفحة.",
+  timer: "الوقت",
+  scoreTitle: "نتيجتك",
+  scoreBase: "قاعدة المستوى",
+  scoreTime: "مكافأة الوقت",
+  scoreHints: "التلميحات",
+  scoreErrors: "الأخطاء",
+  scoreTotal: "المجموع",
+  points: "نقطة",
+  finalTime: "الوقت النهائي",
+  publish: "انشر نتيجتي",
+  pseudo: "الاسم المستعار",
+  pseudoHelp: "من 2 إلى 20 حرفًا: حروف، أرقام، مسافة، - أو _.",
+  publishing: "جارٍ الإرسال…",
+  published: "نُشرت نتيجتك! ترتيبك {rank} في ترتيب المستوى {level}.",
+  errPseudo: "هذا الاسم المستعار غير مقبول. اختر اسمًا آخر.",
+  errRun: "لا يمكن إدراج هذه اللعبة في الترتيب: لم يتحقّق الخادم من توقيتها.",
+  errDuplicate: "سبق نشر نتيجة هذه اللعبة.",
+  errTooFast: "لعبة أسرع من أن يُتحقَّق منها: لا تُدرج في الترتيب.",
+  errStorage: "الترتيب غير متاح حاليًا. حاول لاحقًا.",
+  offJury: "لعبة في وضع لجنة التحكيم: لا تُحتسب في الترتيب.",
+  offRun: "لم يتمكّن الخادم من التحقّق من توقيت هذه اللعبة: لا تُحتسب في الترتيب.",
+  leaderboard: "الترتيب",
+  leaderboardLead: "أفضل 10 نتائج في كلّ مستوى. عند التعادل، يتقدّم الأسرع.",
+  rank: "المرتبة",
+  score: "النتيجة",
+  time: "الوقت",
+  date: "التاريخ",
+  emptyBoard: "لا توجد نتائج بعد. كن الأوّل!",
+  loading: "جارٍ التحميل…",
+  you: "أنت",
   levelNext: "اختيار شخصيّتي",
   noFreeHint: "في المستوى المتقدّم، لا تقدّم شخصيّتك أيّ تلميح.",
   wrong: "ليس بعد. تأمّل التلميح جيدًا.",

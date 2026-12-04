@@ -13,6 +13,7 @@ import {
   LEVELS,
   levelInfo,
   quickStagesOf,
+  scoreBreakdown,
   stages,
   TOTAL_STAGES,
   type Chapter,
@@ -24,7 +25,21 @@ import {
   type Stage,
 } from "@/data/escape";
 import type { Locale } from "@/data/museum";
-import { clearSave, readSave, serverSave, shake, stableShuffle, subscribeSave, writeSave, type Save } from "@/lib/escape";
+import {
+  addError,
+  clearSave,
+  formatDuration,
+  readSave,
+  serverSave,
+  shake,
+  stableShuffle,
+  startRun,
+  subscribeSave,
+  verify,
+  writeSave,
+  type Save,
+} from "@/lib/escape";
+import { Timer } from "./Timer";
 import { Enigma } from "./Enigma";
 import { MemoryChipReward } from "./MemoryChipReward";
 import { Portrait } from "./Portrait";
@@ -37,7 +52,16 @@ import { LoginRequired } from "../auth/LoginRequired";
 
 const ARCHIVE_IMG = imageFor("page-escape");
 
-type Screen = "home" | "level" | "characters" | "map" | "enigma" | "victory";
+type Screen = "home" | "level" | "characters" | "map" | "enigma" | "victory" | "leaderboard";
+
+/** Indices utilisés (ceux offerts par le personnage ne comptent pas). */
+const hintsUsed = (save: Save) => {
+  const level: Level = save.level ?? "avance";
+  return (Object.keys(enigmas) as EnigmaId[]).reduce(
+    (n, id) => n + Math.max(0, (save.hints[id] ?? 0) - (enigmas[id].levels[level].free ? 1 : 0)),
+    0,
+  );
+};
 
 /** Photo-souvenir d'une étape (niveaux Normal et Avancé), si elle a été générée. */
 const photoFor = (stage: Stage, level: Level) => (levelInfo[level].photos ? imageFor(`escape-${stage.slug}`) : null);
@@ -92,7 +116,11 @@ export function EscapeGame({ lang, account: accountCopy }: { lang: Locale; accou
 
   const go = (s: Screen) => {
     // L'étape affichée reste fixe : elle ne saute pas à la suivante dès qu'on répond juste.
-    if (s === "map") setSelected((sel) => sel ?? Math.min(nextId, TOTAL_STAGES));
+    if (s === "map") {
+      setSelected((sel) => sel ?? Math.min(nextId, TOTAL_STAGES));
+      // Le chronomètre démarre au départ en mission (ou à la reprise d'une partie qui n'en avait pas).
+      if (!save.run && save.level && !save.done.includes(TOTAL_STAGES)) void startRun(save.level);
+    }
     setScreen(s);
   };
   const openStage = (id: number) => {
@@ -141,8 +169,10 @@ export function EscapeGame({ lang, account: accountCopy }: { lang: Locale; accou
             go(!save.level ? "level" : save.character ? "map" : "characters");
           }}
           onRestart={restart}
+          onLeaderboard={() => go("leaderboard")}
         />
       )}
+      {screen === "leaderboard" && <Leaderboard lang={lang} t={t} initial={save.level ?? "normal"} onBack={() => go("home")} />}
       {screen === "level" && <LevelScreen lang={lang} t={t} save={save} onGo={() => go(save.character ? "map" : "characters")} />}
       {screen === "characters" && <Characters lang={lang} t={t} save={save} onGo={() => go("map")} />}
       {screen === "map" && (
@@ -173,12 +203,14 @@ function Home({
   onStart,
   onJury,
   onRestart,
+  onLeaderboard,
 }: {
   t: EscapeDict;
   save: Save;
   onStart: () => void;
   onJury: () => void;
   onRestart: () => void;
+  onLeaderboard: () => void;
 }) {
   const [confirm, setConfirm] = useState(false);
   const hasSave = Boolean(save.character) || save.done.length > 0;
@@ -209,6 +241,12 @@ function Home({
             ⚖️
           </span>
           {t.jury}
+        </button>
+        <button type="button" onClick={onLeaderboard} className={btnSecondary}>
+          <span aria-hidden="true" className="me-2">
+            🏆
+          </span>
+          {t.leaderboard}
         </button>
         {hasSave &&
           (confirm ? (
@@ -278,12 +316,6 @@ function LevelScreen({ lang, t, save, onGo }: { lang: Locale; t: EscapeDict; sav
                 </p>
                 <p className="mt-3 font-display text-2xl font-bold">{info.name[lang]}</p>
                 <p className="mt-2 leading-relaxed text-sable/90">{info.desc[lang]}</p>
-                {info.photos && (
-                  <p className="mt-4 rounded-2xl bg-white/5 px-4 py-2 text-sm text-lune">
-                    <span aria-hidden="true">📷 </span>
-                    {t.levelPhotos}
-                  </p>
-                )}
               </label>
             );
           })}
@@ -412,6 +444,9 @@ function MapScreen({
           <p className="mt-1 text-lg" aria-live="polite">
             <strong className="text-lune">{save.done.length}</strong> / {TOTAL_STAGES} {t.restored}
           </p>
+          <div className="mt-2">
+            <Timer save={save} label={t.timer} />
+          </div>
           {save.level && (
             <p className="mt-1 text-sm text-brume">
               {t.level} : <strong className="text-sable">{levelInfo[save.level].name[lang]}</strong> <Stars n={levelInfo[save.level].stars} />
@@ -586,6 +621,7 @@ function QuickPanel({
       writeSave((s) => ({ ...s, done: [...new Set([...s.done, stage.id])].sort((a, b) => a - b) }));
     } else {
       setWrong((w) => [...w, i]);
+      addError();
       setWait(cooldownSeconds[level][stage.chapter]);
       shake(shakeRef.current);
     }
@@ -750,11 +786,7 @@ function EnigmaCard({
 function Victory({ lang, t, save, onReplay }: { lang: Locale; t: EscapeDict; save: Save; onReplay: () => void }) {
   const character = save.character ?? "elissa";
   const level: Level = save.level ?? "avance";
-  // Les indices offerts par le personnage ne comptent pas.
-  const hints = (Object.keys(enigmas) as EnigmaId[]).reduce(
-    (n, id) => n + Math.max(0, (save.hints[id] ?? 0) - (enigmas[id].levels[level].free ? 1 : 0)),
-    0,
-  );
+  const hints = hintsUsed(save);
   return (
     <section className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -783,6 +815,8 @@ function Victory({ lang, t, save, onReplay }: { lang: Locale; t: EscapeDict; sav
           </p>
         </div>
       </div>
+
+      <ScorePanel lang={lang} t={t} save={save} level={level} hints={hints} />
 
       <div className="relative mt-12 grid gap-8 lg:grid-cols-[minmax(0,320px)_1fr]">
         <TunisiaMap lang={lang} stateOf={() => "done"} selected={0} onSelect={() => {}} label={t.victoryTitle} insetLabel={t.greaterTunis} />
@@ -822,6 +856,260 @@ function Victory({ lang, t, save, onReplay }: { lang: Locale; t: EscapeDict; sav
             </button>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+// ——— G. Score et classement
+type BoardRow = { pseudo: string; level: Level; score: number; seconds: number; hints: number; errors: number; created_at: string };
+
+function useTopScores(level: Level, refresh: number) {
+  const [state, setState] = useState<{ level: Level; refresh: number; rows: BoardRow[] | null; error: boolean }>({
+    level,
+    refresh,
+    rows: null,
+    error: false,
+  });
+  useEffect(() => {
+    let alive = true;
+    verify({ kind: "top", level })
+      .then((r: { scores: BoardRow[] }) => alive && setState({ level, refresh, rows: r.scores, error: false }))
+      .catch(() => alive && setState({ level, refresh, rows: [], error: true }));
+    return () => {
+      alive = false;
+    };
+  }, [level, refresh]);
+  // Tant que la nouvelle liste n'est pas arrivée, on affiche « Chargement… ».
+  return state.level === level && state.refresh === refresh ? state : { rows: null, error: false };
+}
+
+function BoardTable({ lang, t, level, rows, error, highlight }: { lang: Locale; t: EscapeDict; level: Level; rows: BoardRow[] | null; error: boolean; highlight?: string }) {
+  if (rows === null) return <p className="mt-4 text-brume">{t.loading}</p>;
+  if (error) return <p className="mt-4 text-[#ff9b8a]">{t.errStorage}</p>;
+  if (rows.length === 0) return <p className="mt-4 text-brume">{t.emptyBoard}</p>;
+  const fmtDate = new Intl.DateTimeFormat(lang === "ar" ? "ar-TN" : "fr-FR", { day: "numeric", month: "short" });
+  return (
+    <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
+      <table className="w-full text-start text-sm">
+        <caption className="sr-only">
+          {t.leaderboard} — {levelInfo[level].name[lang]}
+        </caption>
+        <thead className="bg-white/5 text-brume">
+          <tr>
+            <th scope="col" className="px-3 py-2 text-start font-semibold">{t.rank}</th>
+            <th scope="col" className="px-3 py-2 text-start font-semibold">{t.pseudo}</th>
+            <th scope="col" className="px-3 py-2 text-end font-semibold">{t.score}</th>
+            <th scope="col" className="px-3 py-2 text-end font-semibold">{t.time}</th>
+            <th scope="col" className="hidden px-3 py-2 text-end font-semibold sm:table-cell">{t.date}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => {
+            const me = highlight !== undefined && r.pseudo === highlight;
+            return (
+              <tr key={`${r.pseudo}-${r.created_at}`} className={`border-t border-white/5 ${me ? "bg-lune/15 font-semibold text-lune" : ""}`}>
+                <td className="px-3 py-2" dir="ltr">
+                  {i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}
+                </td>
+                <td className="px-3 py-2 break-all">
+                  <bdi>{r.pseudo}</bdi>
+                  {me && <span className="ms-2 text-xs">({t.you})</span>}
+                </td>
+                <td className="px-3 py-2 text-end font-mono tabular-nums" dir="ltr">{r.score}</td>
+                <td className="px-3 py-2 text-end font-mono tabular-nums" dir="ltr">{formatDuration(r.seconds * 1000)}</td>
+                <td className="hidden px-3 py-2 text-end text-brume sm:table-cell">{fmtDate.format(new Date(r.created_at))}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ScorePanel({ lang, t, save, level, hints }: { lang: Locale; t: EscapeDict; save: Save; level: Level; hints: number }) {
+  const startedAt = save.run?.startedAt;
+  const finishedAt = save.finish?.finishedAt;
+  const seconds = startedAt && finishedAt ? Math.round((finishedAt - startedAt) / 1000) : 0;
+  const b = scoreBreakdown(level, seconds, hints, save.errors ?? 0);
+  const ranked = !save.jury && Boolean(save.run?.token && save.finish?.token);
+  const [pseudo, setPseudo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const board = useTopScores(level, refresh);
+  const levelName = levelInfo[level].name[lang];
+
+  const publish = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!save.finish?.token || busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = (await verify({
+        kind: "score",
+        finish: save.finish.token,
+        pseudo,
+        hints,
+        errors: save.errors ?? 0,
+        answers: {
+          forensics: save.solved.forensics ?? "",
+          crypto: save.solved.crypto ?? "",
+          web: save.solved.web ?? "",
+        },
+      })) as { ok: true; score: number; rank: number } | { ok: false; reason: "run" | "answers" | "pseudo" | "duplicate" | "storage" | "tooFast" };
+      if (res.ok) {
+        writeSave((s) => ({ ...s, submitted: { pseudo: pseudo.trim(), score: res.score, rank: res.rank } }));
+        setRefresh((n) => n + 1);
+      } else {
+        const text = { run: t.errRun, answers: t.errRun, tooFast: t.errTooFast, pseudo: t.errPseudo, duplicate: t.errDuplicate, storage: t.errStorage }[res.reason];
+        setMessage({ kind: "error", text });
+      }
+    } catch {
+      setMessage({ kind: "error", text: t.network });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const lines: [string, string][] = [
+    [t.scoreBase, `${b.base}`],
+    [`${t.scoreTime} (${formatDuration(seconds * 1000)})`, `+${b.bonus}`],
+    [`${t.scoreHints} (${hints})`, `−${b.hintsPts}`],
+    [`${t.scoreErrors} (${save.errors ?? 0})`, `−${b.errorsPts}`],
+  ];
+
+  return (
+    <div className="relative mx-auto mt-12 grid max-w-5xl gap-6 lg:grid-cols-2">
+      <div className={`${card} border-lune/60`}>
+        <h3 className="font-display text-2xl font-bold">
+          <span aria-hidden="true">🏅 </span>
+          {t.scoreTitle}
+        </h3>
+        <p className="mt-1 text-brume">
+          {t.level} {levelName} <Stars n={levelInfo[level].stars} /> · {t.finalTime}{" "}
+          <strong dir="ltr" className="font-mono text-sable">
+            {formatDuration(seconds * 1000)}
+          </strong>
+        </p>
+        <dl className="mt-5 space-y-2">
+          {lines.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 border-b border-white/5 pb-2">
+              <dt className="text-sable/90">{k}</dt>
+              <dd dir="ltr" className="font-mono tabular-nums">{v}</dd>
+            </div>
+          ))}
+          <div className="flex items-baseline justify-between gap-4 pt-2">
+            <dt className="font-display text-xl font-bold">{t.scoreTotal}</dt>
+            <dd dir="ltr" className="font-display text-4xl font-bold text-lune tabular-nums">
+              {b.total} <span className="text-base font-normal text-brume">{t.points}</span>
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mt-6" aria-live="polite">
+          {save.submitted ? (
+            <p className="rounded-2xl bg-lune/10 px-4 py-3 font-semibold text-lune">
+              <span aria-hidden="true">✔ </span>
+              {t.published.replace("{rank}", String(save.submitted.rank)).replace("{level}", levelName)}
+            </p>
+          ) : !ranked ? (
+            <p className="rounded-2xl bg-white/5 px-4 py-3 text-brume">{save.jury ? t.offJury : t.offRun}</p>
+          ) : (
+            <form onSubmit={publish}>
+              <label htmlFor="escape-pseudo" className="block font-semibold">
+                {t.pseudo}
+              </label>
+              <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+                <input
+                  id="escape-pseudo"
+                  value={pseudo}
+                  onChange={(e) => setPseudo(e.target.value)}
+                  minLength={2}
+                  maxLength={20}
+                  required
+                  autoComplete="nickname"
+                  aria-describedby="escape-pseudo-help"
+                  className="w-full rounded-xl border border-white/15 bg-nuit-2 px-4 py-3 text-sable focus:outline-none focus:ring-2 focus:ring-lune"
+                />
+                <button type="submit" disabled={busy} className={btnPrimary}>
+                  {busy ? t.publishing : t.publish}
+                </button>
+              </div>
+              <p id="escape-pseudo-help" className="mt-2 text-sm text-brume">
+                {t.pseudoHelp}
+              </p>
+              {message && (
+                <p className="mt-2 font-semibold text-[#ff9b8a]">
+                  <span aria-hidden="true">✖ </span>
+                  {message.text}
+                </p>
+              )}
+            </form>
+          )}
+        </div>
+      </div>
+
+      <div className={card}>
+        <h3 className="font-display text-2xl font-bold">
+          <span aria-hidden="true">🏆 </span>
+          {t.leaderboard} — {levelName}
+        </h3>
+        <BoardTable lang={lang} t={t} level={level} rows={board.rows} error={board.error} highlight={save.submitted?.pseudo} />
+      </div>
+    </div>
+  );
+}
+
+function Leaderboard({ lang, t, initial, onBack }: { lang: Locale; t: EscapeDict; initial: Level; onBack: () => void }) {
+  const [level, setLevel] = useState<Level>(initial);
+  const board = useTopScores(level, 0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKey = (ev: React.KeyboardEvent, i: number) => {
+    const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+    if (!dir) return;
+    const rtl = document.documentElement.dir === "rtl";
+    const next = (i + (rtl ? -dir : dir) + LEVELS.length) % LEVELS.length;
+    setLevel(LEVELS[next]);
+    tabs.current[next]?.focus();
+  };
+  return (
+    <section className="relative mx-auto max-w-4xl px-4 py-14 sm:px-6">
+      <button type="button" onClick={onBack} className={btnSecondary}>
+        <span aria-hidden="true" className="me-2 inline-block rtl:rotate-180">
+          ←
+        </span>
+        {t.back}
+      </button>
+      <h2 id="escape-screen-title" tabIndex={-1} className="mt-6 font-display text-3xl font-bold sm:text-4xl">
+        <span aria-hidden="true">🏆 </span>
+        {t.leaderboard}
+      </h2>
+      <p className="mt-2 text-brume">{t.leaderboardLead}</p>
+      <div role="tablist" aria-label={t.level} className="mt-6 flex flex-wrap gap-2">
+        {LEVELS.map((l, i) => (
+          <button
+            key={l}
+            ref={(el) => {
+              tabs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`board-tab-${l}`}
+            aria-selected={level === l}
+            aria-controls="board-panel"
+            tabIndex={level === l ? 0 : -1}
+            onClick={() => setLevel(l)}
+            onKeyDown={(ev) => onKey(ev, i)}
+            className={`rounded-full border px-4 py-2 font-semibold ${level === l ? "border-lune bg-lune text-nuit" : "border-white/20 hover:border-lune"}`}
+          >
+            {levelInfo[l].name[lang]}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="board-panel" aria-labelledby={`board-tab-${level}`} className={`${card} mt-4`}>
+        <BoardTable lang={lang} t={t} level={level} rows={board.rows} error={board.error} />
       </div>
     </section>
   );

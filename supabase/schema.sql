@@ -60,6 +60,20 @@ create or replace view public.top_vues as
   select exhibit_id, count(*)::int as total
   from public.vues group by exhibit_id order by total desc;
 
+-- Classement du Cyber Escape Challenge (voir supabase/migrations/202612040004_escape_scores.sql)
+create table if not exists public.escape_scores (
+  id          bigint generated always as identity primary key,
+  run_id      text not null unique,
+  pseudo      text not null check (char_length(pseudo) between 2 and 20),
+  level       text not null check (level in ('debutant', 'normal', 'avance')),
+  score       int  not null check (score >= 0),
+  seconds     int  not null check (seconds >= 0),
+  hints       int  not null default 0 check (hints between 0 and 200),
+  errors      int  not null default 0 check (errors between 0 and 200),
+  created_at  timestamptz not null default now()
+);
+create index if not exists escape_scores_rank_idx on public.escape_scores(level, score desc, seconds asc);
+
 -- ——— Row Level Security
 alter table public.salles   enable row level security;
 alter table public.exhibits enable row level security;
@@ -82,6 +96,11 @@ drop policy if exists "lecture publique" on public.vues;
 drop policy if exists "vue publique" on public.vues;
 create policy "vue publique" on public.vues for insert with check (true);
 revoke select on public.vues from anon, authenticated;
+
+-- Classement : lecture publique ; AUCUNE règle d'insertion (seul le serveur écrit, avec la clé de service)
+alter table public.escape_scores enable row level security;
+drop policy if exists "lecture publique" on public.escape_scores;
+create policy "lecture publique" on public.escape_scores for select using (true);
 
 -- Seuls les totaux agrégés sont exposés publiquement via la vue.
 grant select on public.top_vues to anon, authenticated;
