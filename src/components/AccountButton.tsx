@@ -5,12 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/data/museum";
 import type { Dict } from "@/i18n/dict";
 import { seDeconnecter } from "@/app/compte-actions";
-import { clearLocalAccountData, syncProgress, syncPurchases } from "@/lib/account-sync";
-import { subscribeMemoryChipProfile } from "@/lib/memory-chips";
+import { clearLocalAccountData } from "@/lib/account-sync";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
+import { useAccount } from "@/lib/use-account";
 import { BadgeArt } from "./BoutiqueArt";
-
-type Me = { name: string; avatar: string; admin: boolean };
 
 /** Bouton « compte » de l'en-tête : session lue dans le navigateur, les pages restent statiques. */
 export function AccountButton({
@@ -24,49 +22,10 @@ export function AccountButton({
   variant?: "header" | "mobile";
   onNavigate?: () => void;
 }) {
-  const [me, setMe] = useState<Me | null | undefined>(undefined);
+  const account = useAccount();
+  const me = account.status === "user" ? account : account.status === "guest" ? null : undefined;
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const db = getBrowserSupabase();
-    let unsubscribeChips: (() => void) | null = null;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    async function load() {
-      const { data } = await db.auth.getUser();
-      const user = data.user;
-      if (!user) {
-        setMe(null);
-        unsubscribeChips?.();
-        unsubscribeChips = null;
-        return;
-      }
-      const { data: profile } = await db.from("profiles").select("display_name, avatar, role").eq("id", user.id).maybeSingle();
-      setMe({
-        name: profile?.display_name ?? user.email?.split("@")[0] ?? "",
-        avatar: profile?.avatar ?? "explorateur",
-        admin: profile?.role === "admin",
-      });
-      // Progression : synchronisée à la connexion, puis à chaque gain de jeton.
-      if (await syncProgress()) void syncPurchases();
-      if (!unsubscribeChips)
-        unsubscribeChips = subscribeMemoryChipProfile(() => {
-          clearTimeout(timer);
-          timer = setTimeout(() => void syncProgress(), 1500);
-        });
-    }
-
-    void load();
-    const { data: sub } = db.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") void load();
-    });
-    return () => {
-      sub.subscription.unsubscribe();
-      unsubscribeChips?.();
-      clearTimeout(timer);
-    };
-  }, []);
 
   useEffect(() => {
     if (!open) return;
