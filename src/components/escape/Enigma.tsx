@@ -8,17 +8,16 @@ import {
   characters,
   enigmas,
   enigmaStageId,
-  exifFields,
-  INTERCEPTED_MESSAGE,
+  evidence,
   quickStagesOf,
   stages,
-  VISITOR_TOKEN,
   type CharacterId,
   type EnigmaId,
   type EscapeDict,
+  type Level,
 } from "@/data/escape";
 import type { Locale } from "@/data/museum";
-import { b64decode, b64encode, normalize, shake, verify, vigenereDecrypt, writeSave, type Save } from "@/lib/escape";
+import { b64decode, b64encode, hexDecode, normalize, shake, verify, vigenereDecrypt, writeSave, type Save } from "@/lib/escape";
 
 const field =
   "w-full rounded-xl border border-white/15 bg-nuit-2 px-4 py-3 text-sable placeholder:text-brume/60 focus:outline-none focus:ring-2 focus:ring-lune";
@@ -63,6 +62,7 @@ export function Enigma({
   const stage = stages[enigmaStageId[id] - 1];
   const solved = save.solved[id];
   const gateOpen = save.gates.includes(id) || Boolean(solved);
+  const level: Level = save.level ?? "avance";
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -86,7 +86,7 @@ export function Enigma({
           <span aria-hidden="true">{stage.icon} </span>
           {en.title[lang]}
         </h2>
-        <p className="mt-3 max-w-3xl text-lg leading-relaxed text-brume">{en.intro[lang]}</p>
+        <p className="mt-3 max-w-3xl text-lg leading-relaxed text-brume">{en.levels[level].intro[lang]}</p>
       </header>
 
       {!gateOpen ? (
@@ -176,6 +176,7 @@ function Gate({ id, t, save }: { id: EnigmaId; lang: Locale; t: EscapeDict; save
 // ——— Énigme ouverte : pièce à conviction, outil, réponse, indices
 function Puzzle({ id, lang, t, save, onContinue }: { id: EnigmaId; lang: Locale; t: EscapeDict; save: Save; onContinue: () => void }) {
   const en = enigmas[id];
+  const level: Level = save.level ?? "avance";
   const solved = save.solved[id];
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -211,9 +212,9 @@ function Puzzle({ id, lang, t, save, onContinue }: { id: EnigmaId; lang: Locale;
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-6">
-        {id === "forensics" && <Forensics t={t} />}
-        {id === "crypto" && <Crypto t={t} />}
-        {id === "web" && <WebConsole t={t} save={save} />}
+        {id === "forensics" && <Forensics t={t} level={level} />}
+        {id === "crypto" && <Crypto t={t} lang={lang} level={level} />}
+        {id === "web" && <WebConsole t={t} save={save} level={level} />}
 
         {solved ? (
           <div className={`${card} border-lune/60`}>
@@ -231,7 +232,7 @@ function Puzzle({ id, lang, t, save, onContinue }: { id: EnigmaId; lang: Locale;
               <span aria-hidden="true">🛡️ </span>
               {t.protectTitle}
             </h3>
-            <p className="mt-2 leading-relaxed text-sable/90">{en.protection[lang]}</p>
+            <p className="mt-2 leading-relaxed text-sable/90">{en.levels[level].protection[lang]}</p>
             <button type="button" onClick={onContinue} className={`${btnPrimary} mt-6`}>
               {t.continue}
             </button>
@@ -269,13 +270,14 @@ function Puzzle({ id, lang, t, save, onContinue }: { id: EnigmaId; lang: Locale;
 }
 
 function Hints({ id, lang, t, save }: { id: EnigmaId; lang: Locale; t: EscapeDict; save: Save }) {
-  const en = enigmas[id];
+  const content = enigmas[id].levels[save.level ?? "avance"];
   const character: CharacterId = save.character ?? "elissa";
-  const shown = save.hints[id] ?? 0; // 0..4 : l'indice du personnage, puis les 3 indices
+  const shown = save.hints[id] ?? 0; // nombre d'indices dévoilés : celui du personnage (s'il existe), puis les 3 indices
   const items: { label: string; text: string; free?: boolean }[] = [
-    { label: `${t.freeHint} (${characters[character].name[lang]})`, text: en.free[character][lang], free: true },
-    ...en.hints.map((h, i) => ({ label: `${t.hint} ${i + 1}`, text: h[lang] })),
+    ...(content.free ? [{ label: `${t.freeHint} (${characters[character].name[lang]})`, text: content.free[character][lang], free: true }] : []),
+    ...content.hints.map((h, i) => ({ label: `${t.hint} ${i + 1}`, text: h[lang] })),
   ];
+  const used = items.slice(0, shown).filter((h) => !h.free).length;
 
   return (
     <aside className={`${card} h-fit`} aria-labelledby={`hints-${id}`}>
@@ -297,12 +299,13 @@ function Hints({ id, lang, t, save }: { id: EnigmaId; lang: Locale; t: EscapeDic
           onClick={() => writeSave((s) => ({ ...s, hints: { ...s.hints, [id]: Math.min(items.length, (s.hints[id] ?? 0) + 1) } }))}
           className={`${btnSecondary} mt-4 w-full`}
         >
-          {shown === 0 ? t.freeHint : t.showHint}
+          {shown === 0 && content.free ? t.freeHint : t.showHint}
         </button>
       )}
       <p className="mt-3 text-sm text-brume">
-        {Math.max(0, shown - 1)} / 3 {t.hintsUsed}
+        {used} / 3 {t.hintsUsed}
       </p>
+      {!content.free && <p className="mt-2 text-sm text-brume">{t.noFreeHint}</p>}
     </aside>
   );
 }
@@ -346,6 +349,16 @@ function Base64Tool({ t, value, onChange }: { t: EscapeDict; value: string; onCh
         </button>
         <button type="button" className={btnSecondary} onClick={() => setOut({ ok: true, text: b64encode(value) })}>
           {t.encode}
+        </button>
+        <button
+          type="button"
+          className={btnSecondary}
+          onClick={() => {
+            const d = hexDecode(value);
+            setOut(d === null ? { ok: false, text: t.hexError } : { ok: true, text: d });
+          }}
+        >
+          {t.hexDecode}
         </button>
         {out?.ok && (
           <button type="button" className={btnSecondary} onClick={() => onChange(out.text)}>
@@ -401,7 +414,7 @@ function Artwork({ alt }: { alt: string }) {
   );
 }
 
-function Forensics({ t }: { t: EscapeDict }) {
+function Forensics({ t, level }: { t: EscapeDict; level: Level }) {
   const [meta, setMeta] = useState(false);
   const [tool, setTool] = useState("");
   return (
@@ -419,18 +432,21 @@ function Forensics({ t }: { t: EscapeDict }) {
             <table className="w-full text-start font-mono text-sm">
               <caption className="px-4 pt-3 text-start font-sans font-semibold text-brume">{t.metaTitle}</caption>
               <tbody>
-                {exifFields.map((f) => (
+                {evidence[level].exif.map((f) => (
                   <tr key={f.key} className="border-t border-white/5">
                     <th scope="row" className="px-4 py-2 text-start font-normal text-brume">
                       {f.key}
                     </th>
                     <td className="px-4 py-2 break-all text-sable">
                       {f.value}
-                      {f.key === "UserComment" && (
-                        <button type="button" onClick={() => setTool(f.value)} className="ms-3 rounded-full border border-lune/60 px-2 py-0.5 font-sans text-xs text-lune hover:bg-lune hover:text-nuit">
-                          {t.copyHere}
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setTool(f.value)}
+                        aria-label={`${t.copyHere} : ${f.key}`}
+                        className="ms-3 rounded-full border border-lune/60 px-2 py-0.5 font-sans text-xs text-lune hover:bg-lune hover:text-nuit"
+                      >
+                        {t.copyHere}
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -444,16 +460,27 @@ function Forensics({ t }: { t: EscapeDict }) {
   );
 }
 
-function Crypto({ t }: { t: EscapeDict }) {
-  const [text, setText] = useState(INTERCEPTED_MESSAGE);
+function Crypto({ t, lang, level }: { t: EscapeDict; lang: Locale; level: Level }) {
+  const { intercepted, cryptoNote } = evidence[level];
+  // Débutant : le message est directement chiffré (pas de couche Base64), il est prérempli dans le déchiffreur.
+  const layered = level !== "debutant";
+  const [text, setText] = useState(layered ? "" : intercepted);
   const [key, setKey] = useState("");
+  const [tool, setTool] = useState("");
   return (
     <>
       <Panel title={<><span aria-hidden="true">📜 </span>{t.intercepted}</>}>
-        <p dir="ltr" className="rounded-2xl border border-carthage/60 bg-nuit px-4 py-4 text-center font-mono text-lg tracking-widest text-sable sm:text-xl">
-          {INTERCEPTED_MESSAGE}
+        <p dir="ltr" className="rounded-2xl border border-carthage/60 bg-nuit px-4 py-4 text-center font-mono text-base tracking-wider break-all text-sable sm:text-lg">
+          {intercepted}
         </p>
+        {cryptoNote && <p className="mt-3 italic text-brume">{cryptoNote[lang]}</p>}
+        {layered && (
+          <button type="button" onClick={() => setTool(intercepted)} className={`${btnSecondary} mt-4`}>
+            {t.copyHere}
+          </button>
+        )}
       </Panel>
+      {layered && <Base64Tool t={t} value={tool} onChange={setTool} />}
       <Panel title={<><span aria-hidden="true">🗝️ </span>{t.vigTool}</>}>
         <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
           <div>
@@ -479,7 +506,8 @@ function Crypto({ t }: { t: EscapeDict }) {
   );
 }
 
-function WebConsole({ t, save }: { t: EscapeDict; save: Save }) {
+function WebConsole({ t, save, level }: { t: EscapeDict; save: Save; level: Level }) {
+  const { token: visitorToken, consoleConfig } = evidence[level];
   const [tool, setTool] = useState("");
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
@@ -491,15 +519,21 @@ function WebConsole({ t, save }: { t: EscapeDict; save: Save }) {
     setBusy(true);
     const echo = { text: `$ open /coffre-souvenirs --token ${token.trim().slice(0, 80)}`, tone: "info" as const };
     try {
-      const res = (await verify({ kind: "token", token })) as
+      const res = (await verify({ kind: "token", token, level })) as
         | { ok: true; code: string }
         | { ok: false; reason: "decode" }
+        | { ok: false; reason: "signature" }
+        | { ok: false; reason: "alg"; alg: string | null }
         | { ok: false; reason: "role"; role: string | null };
       if (res.ok) {
         writeSave((s) => ({ ...s, consoleCode: res.code }));
         setLog((l) => [...l, echo]);
       } else if (res.reason === "decode") {
         setLog((l) => [...l, echo, { text: `${t.tokenRefused} — ${t.tokenBad}`, tone: "error" }]);
+      } else if (res.reason === "signature") {
+        setLog((l) => [...l, echo, { text: `${t.tokenRefused} — ${t.tokenSig}`, tone: "error" }]);
+      } else if (res.reason === "alg") {
+        setLog((l) => [...l, echo, { text: `${t.tokenRefused} — ${t.tokenAlg} : ${res.alg ?? "∅"}`, tone: "error" }]);
       } else {
         setLog((l) => [...l, echo, { text: `${t.tokenRefused} (${t.roleIs} : ${res.role ?? "∅"} ; ${t.roleNeeded})`, tone: "error" }]);
       }
@@ -517,7 +551,13 @@ function WebConsole({ t, save }: { t: EscapeDict; save: Save }) {
           <p className="text-brume">$ whoami</p>
           <p>mirage</p>
           <p className="mt-2 text-brume">$ cat session.token</p>
-          <p className="break-all text-lune">{VISITOR_TOKEN}</p>
+          <p className="break-all text-lune">{visitorToken}</p>
+          {consoleConfig && (
+            <>
+              <p className="mt-2 text-brume">$ grep jwt /etc/coffre/serveur.conf</p>
+              <p className="break-all">{consoleConfig}</p>
+            </>
+          )}
           <p className="mt-2 text-brume">$ open /coffre-souvenirs</p>
           <p className="text-[#ff9b8a]">
             {t.tokenRefused} ({t.roleIs} : visiteur ; {t.roleNeeded})
@@ -533,7 +573,7 @@ function WebConsole({ t, save }: { t: EscapeDict; save: Save }) {
             </p>
           )}
         </div>
-        <button type="button" onClick={() => setTool(VISITOR_TOKEN)} className={`${btnSecondary} mt-4`}>
+        <button type="button" onClick={() => setTool(visitorToken)} className={`${btnSecondary} mt-4`}>
           {t.copyHere} (session.token)
         </button>
         <form onSubmit={present} className="mt-4">
