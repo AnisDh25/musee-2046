@@ -18,7 +18,7 @@ const copy = {
       ]},
       { title: "Hébergement et services techniques", rows: [
         ["Hébergement de l’application", "Vercel Inc. — le projet indique une région de déploiement cdg1 (Paris). Configuration de production à confirmer."],
-        ["Base de données", "Supabase — le dépôt indique la région eu-west-3 (Paris), si le service est configuré. Configuration de production à confirmer."],
+        ["Base de données", "Supabase — fournisseur de base de données utilisé si le service est configuré. Région, localisation réelle des données et configuration de production à confirmer dans le tableau de bord Supabase."],
         ["Nom de domaine", "Domaine de production utilisé par l’équipe ; titulaire et bureau d’enregistrement à confirmer."],
       ]},
       { title: "Propriété intellectuelle", paragraphs: [
@@ -50,7 +50,7 @@ const copy = {
       ]},
       { title: "الاستضافة والخدمات التقنية", rows: [
         ["استضافة التطبيق", "Vercel Inc. — يشير المشروع إلى منطقة نشر cdg1 (باريس). يجب التحقق من إعدادات الإنتاج."],
-        ["قاعدة البيانات", "Supabase — يشير المستودع إلى المنطقة eu-west-3 (باريس) عند إعداد الخدمة. يجب التحقق من إعدادات الإنتاج."],
+        ["قاعدة البيانات", "Supabase — مزود قاعدة البيانات عند إعداد الخدمة. يجب تأكيد المنطقة وموقع البيانات وإعدادات الإنتاج من لوحة تحكم Supabase."],
         ["اسم النطاق", "نطاق الإنتاج الذي يستخدمه الفريق؛ يجب تأكيد صاحبه ومسجل النطاق."],
       ]},
       { title: "الملكية الفكرية", paragraphs: [
