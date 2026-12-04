@@ -1,7 +1,6 @@
+import { connection } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { getAdminSupabase } from "@/lib/supabase-server";
-
-export const dynamic = "force-dynamic";
 
 function safeEqual(actual: string, expected: string): boolean {
   const left = Buffer.from(actual);
@@ -19,6 +18,7 @@ function monthsAgo(months: number): string {
 }
 
 export async function GET(request: Request) {
+  await connection(); // toujours exécuté à la demande, jamais mis en cache
   const secret = process.env.CRON_SECRET;
   const match = /^Bearer (.+)$/.exec(request.headers.get("authorization") ?? "");
   if (!secret || !match || !safeEqual(match[1], secret)) {

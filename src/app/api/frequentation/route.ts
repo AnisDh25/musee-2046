@@ -1,7 +1,6 @@
+import { connection } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { getAdminSupabase } from "@/lib/supabase-server";
-
-export const dynamic = "force-dynamic";
 
 function safeEqual(actual: string, expected: string): boolean {
   const left = Buffer.from(actual);
@@ -10,6 +9,7 @@ function safeEqual(actual: string, expected: string): boolean {
 }
 
 export async function GET(request: Request) {
+  await connection(); // toujours exécuté à la demande, jamais mis en cache
   const expected = process.env.MUSEE_STATS_ACCESS_TOKEN;
   if (!expected || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return Response.json({ error: "NOT_CONFIGURED" }, { status: 503, headers: { "Cache-Control": "no-store" } });
