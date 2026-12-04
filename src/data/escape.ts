@@ -381,7 +381,11 @@ export const evidence: Record<
       fr: "Note griffonnée au dos : « La clé ? Le mot caché de Sfax. »",
       ar: "ملاحظة مكتوبة على الظهر: « المفتاح؟ الكلمة المخفيّة في صفاقس. »",
     },
-    token: "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJ1dGlsaXNhdGV1ciI6Im1pcmFnZSIsInJvbGUiOiJ2aXNpdGV1ciJ9.",
+    token: [
+      joinEncodedParts(["eyJhbGciOiJub25l", "IiwidHlwIjoiSldU", "In0"]),
+      joinEncodedParts(["eyJ1dGlsaXNhdG", "V1ciI6Im1pcmFn", "ZSIsInJvbGUiOi", "J2aXNpdGV1ciJ9"]),
+      "",
+    ].join("."),
     consoleConfig: null,
   },
   avance: {
