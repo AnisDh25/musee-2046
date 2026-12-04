@@ -56,7 +56,7 @@ export function AnalyticsConsentBanner({ lang }: { lang: Locale }) {
   return (
     <aside
       aria-labelledby="analytics-consent-title"
-      className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-2xl rounded-xl border border-brass-500/50 bg-navy-900 p-4 text-stone-100 shadow-2xl sm:inset-x-6 sm:bottom-6 sm:p-5"
+      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-xl border border-brass-500/50 bg-navy-900 p-4 text-stone-100 shadow-2xl sm:inset-x-6 sm:bottom-6 sm:p-5"
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       <h2 id="analytics-consent-title" className="font-display text-xl font-semibold text-brass-400">
