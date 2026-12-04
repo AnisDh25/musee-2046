@@ -3,9 +3,12 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { OwnedItems } from "@/components/Boutique";
 import { BadgeArt } from "@/components/BoutiqueArt";
+import { McpAccessPanel } from "@/components/auth/McpAccessPanel";
 import { ChipsPanel, DangerZone, IdentityForm, SecurityPanel } from "@/components/auth/ProfileSections";
 import type { Locale } from "@/data/museum";
 import { getDict, isLocale } from "@/i18n/dict";
+import { latestRequest, toEtat } from "@/lib/mcp-tokens";
+import { SITE_URL } from "@/lib/site";
 import { getAdminSupabase, requireUser } from "@/lib/supabase-server";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/profil">): Promise<Metadata> {
@@ -19,12 +22,15 @@ async function Profile({ lang, searchParams }: { lang: Locale; searchParams: SP 
   const [session, sp] = await Promise.all([requireUser(lang, `/${lang}/profil`), searchParams]);
   const t = getDict(lang);
   const c = t.compte;
-  const { data: messages } = await getAdminSupabase()
-    .from("livre_or")
-    .select("id, message, created_at, masque")
-    .eq("user_id", session.user.id)
-    .order("created_at", { ascending: false })
-    .limit(20);
+  const [{ data: messages }, mcpRequest] = await Promise.all([
+    getAdminSupabase()
+      .from("livre_or")
+      .select("id, message, created_at, masque")
+      .eq("user_id", session.user.id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    latestRequest(session.user.id),
+  ]);
   const fmt = new Intl.DateTimeFormat(lang === "ar" ? "ar-TN" : "fr-FR", { dateStyle: "long" });
 
   return (
@@ -75,6 +81,7 @@ async function Profile({ lang, searchParams }: { lang: Locale; searchParams: SP 
         <aside className="space-y-8">
           <IdentityForm lang={lang} copy={c} name={session.profile.display_name} avatar={session.profile.avatar ?? "explorateur"} />
           <SecurityPanel copy={c} required={sp.mfa === "requis" || session.profile.role === "admin"} />
+          <McpAccessPanel lang={lang} copy={c} initial={toEtat(mcpRequest)} endpoint={`${SITE_URL}/api/mcp`} />
           <DangerZone lang={lang} copy={c} />
         </aside>
       </div>
