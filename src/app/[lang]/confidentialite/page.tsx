@@ -90,7 +90,7 @@ const copy = {
       {
         title: "8. Combien de temps les données sont-elles conservées ?",
         paragraphs: [
-          "localStorage : les préférences d’accessibilité, les souvenirs restaurés, la progression du jeu et votre choix de mesure d’audience restent sur l’appareil jusqu’à leur suppression par vous-même ou par le navigateur.",
+          "localStorage : les préférences d’accessibilité, les souvenirs restaurés et la progression du jeu restent sur l’appareil jusqu’à leur suppression par vous-même ou par le navigateur. Le choix de mesure d’audience expire après 180 jours, sauf si vous le modifiez avant.",
           "sessionStorage : le marqueur de l’introduction et le marqueur anti-comptage des expositions sont conservés pendant la session du navigateur, selon le comportement de celui-ci.",
           "Base de données : les signatures du livre d’or restent conservées jusqu’à leur retrait manuel ; aucune suppression automatique ni durée maximale n’est actuellement implémentée. Les statistiques de fréquentation sont conservées sous forme de totaux agrégés par exposition, sans historique individuel. Le responsable doit fixer une durée de conservation et une procédure de suppression adaptées, puis les appliquer. Ces durées ne sont pas encore définies dans le projet.",
           "Journaux des prestataires : leur durée dépend des paramètres et des politiques de Vercel, Supabase et des autres fournisseurs éventuellement utilisés. Elle doit être confirmée séparément.",
@@ -100,8 +100,8 @@ const copy = {
       {
         title: "9. Vos choix et vos droits",
         paragraphs: [
-          "Vous pouvez refuser la mesure d’audience ou retirer votre accord à tout moment depuis les réglages ci-dessous. Ce choix n’a aucun effet sur l’accès au musée. Vous pouvez aussi effacer les données locales depuis les paramètres de votre navigateur ; cela réinitialisera certaines préférences et la progression du Cyber Escape.",
-          "Selon les conditions prévues par la loi applicable, vous pouvez notamment demander l’accès aux données qui vous concernent, leur rectification ou leur mise à jour, demander leur effacement ou leur destruction lorsque les conditions sont réunies, et vous opposer à certains traitements. Vous pouvez retirer l’accord donné pour la publication d’une signature et demander son retrait du livre d’or.",
+          "Vous pouvez refuser la mesure d’audience ou retirer votre accord à tout moment depuis les réglages ci-dessous. Ce choix n’a aucun effet sur l’accès au musée. Votre choix de mesure d’audience expire au bout de 180 jours ; vous pouvez aussi effacer les données locales depuis les paramètres de votre navigateur, ce qui réinitialisera certaines préférences et la progression du Cyber Escape.",
+          "La loi tunisienne n° 2004-63 reconnaît notamment le droit d’accéder aux données et de les compléter, rectifier, mettre à jour ou effacer lorsqu’elles sont inexactes, équivoques ou traitées illicitement (article 32). Vous pouvez également retirer un consentement et vous opposer à un traitement dans les conditions prévues par la loi. Pour une signature du livre d’or, vous pouvez demander le retrait de sa publication. Les totaux d’audience déjà agrégés ne peuvent pas être reliés à une personne ni isolés pour supprimer une contribution individuelle.",
           "Pour exercer ces droits, une adresse de contact officielle du responsable doit être ajoutée ici par l’équipe. Elle ne figure pas encore dans le dépôt. Vous pouvez également vous informer auprès de l’Instance Nationale de Protection des Données Personnelles (INPDP) en Tunisie.",
         ],
         bullets: [],
@@ -157,7 +157,7 @@ const copy = {
         title: "2. ما البيانات التي تُستخدم؟",
         paragraphs: [
           "سجل الزوار: عند اختيارك نشر توقيع، يعالج الموقع الاسم المستعار ونص الرسالة وتاريخ إنشائها. كما يحتفظ داخليًا بإثبات الموافقة على النشر: حالة الموافقة وتاريخها وإصدار السياسة. لا يطلب النموذج الاسم الحقيقي أو البريد الإلكتروني. ويظهر للزوار الاسم المستعار والرسالة والتاريخ المعروض.",
-          "قياس مشاهدة المعارض: لا يحدث ذلك إلا بعد موافقتك الاختيارية. يرسل الموقع إلى الخادم معرّف المعرض الذي تمت زيارته، وتسجل قاعدة البيانات هذا المعرّف وتوقيت الحدث. ولا يتضمن جدول الأحداث التطبيقي حسابًا للزائر أو معرّفًا لشخص أو حقلًا لعنوان IP. ويمنع مؤشر الجلسة احتساب المعرض نفسه مع كل إعادة تحميل ضمن جلسة علامة تبويب واحدة.",
+          "قياس مشاهدة المعارض: لا يحدث ذلك إلا بعد موافقتك الاختيارية. يزيد الخادم العدد الإجمالي للمعرض الذي تمت زيارته. وتحتفظ قاعدة البيانات بعدد تراكمي لكل معرض، دون سجل منفصل لكل زيارة أو معرّف للزائر أو توقيت لكل مشاهدة. ويمنع مؤشر الجلسة احتساب المعرض نفسه أكثر من مرة خلال جلسة علامة التبويب الواحدة. وتظل سجلات مزودي الاستضافة التقنية منفصلة عن هذا العداد الإجمالي.",
           "لعبة الهروب السيبراني: تُحفظ الشخصية المختارة والمراحل المكتملة والتلميحات والإجابات المحلولة وحالة وحدة التحكم في التخزين المحلي للمتصفح. وعند إرسال إجابة أو رمز، يُرسل إلى نقطة النهاية /api/escape للتحقق منه. وتتحقق الشيفرة من الإجابة دون تسجيلها في قاعدة بيانات المتحف.",
           "بيانات محلية أخرى: تُحفظ خيارات إمكانية النفاذ ومعرّفات الذكريات المستعادة على جهازك. كما تحفظ بيانات الجلسة ما إذا كانت مقدمة الباب قد عُرضت من قبل.",
           "بيانات الاتصال التقنية: قد تعالج البنية التحتية للاستضافة معلومات الطلب اللازمة للنقل والأمن وتشخيص الأعطال، مثل عنوان IP ونوع المتصفح وبعض ترويسات الاتصال ووقت الطلب. وتعتمد السجلات ومدد الاحتفاظ بها على إعدادات وسياسات مزودي الخدمات، ويتعين على الفريق التحقق منها.",
@@ -220,7 +220,7 @@ const copy = {
       {
         title: "8. مدة الاحتفاظ بالبيانات",
         paragraphs: [
-          "localStorage: تبقى إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة واختيار قياس الزيارات على الجهاز إلى أن تحذفها أنت أو المتصفح.",
+          "localStorage: تبقى إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة على الجهاز إلى أن تحذفها أنت أو المتصفح. وتنتهي صلاحية اختيار قياس الزيارات بعد 180 يومًا ما لم تغيّره قبل ذلك.",
           "sessionStorage: يبقى مؤشر المقدمة ومؤشر منع تكرار احتساب المعارض خلال جلسة المتصفح، وفق سلوك المتصفح.",
           "قاعدة البيانات: تبقى توقيعات سجل الزوار محفوظة إلى حين حذفها يدويًا؛ ولا توجد حاليًا آلية حذف تلقائي أو مدة قصوى محددة. أما إحصاءات الزيارات فتحفظ في شكل أعداد إجمالية لكل معرض دون سجل فردي. ويتعين على المسؤول تحديد مدة احتفاظ مناسبة وإجراء حذف واضح ثم تطبيقهما. لم يتم تحديد هذه المدد بعد في المشروع.",
           "سجلات مزودي الخدمات: تعتمد مدد الاحتفاظ بها على إعدادات وسياسات Vercel وSupabase وأي مزود آخر يُستخدم، ويتعين التحقق منها بصورة مستقلة.",
@@ -230,7 +230,7 @@ const copy = {
       {
         title: "9. اختياراتك وحقوقك",
         paragraphs: [
-          "يمكنك رفض قياس الزيارات أو سحب موافقتك في أي وقت من الإعدادات أدناه. ولا يؤثر ذلك على إمكانية دخول المتحف. كما يمكنك حذف البيانات المحلية من إعدادات المتصفح، لكن ذلك قد يعيد ضبط بعض التفضيلات وتقدم لعبة الهروب السيبراني.",
+          "يمكنك رفض قياس الزيارات أو سحب موافقتك في أي وقت من الإعدادات أدناه. ولا يؤثر ذلك على إمكانية دخول المتحف. وتنتهي صلاحية اختيار قياس الزيارات بعد 180 يومًا. كما يمكنك حذف البيانات المحلية من إعدادات المتصفح، لكن ذلك قد يعيد ضبط بعض التفضيلات وتقدم لعبة الهروب السيبراني.",
           "ينص القانون التونسي عدد 2004-63 على حق الاطلاع على المعطيات، وحق إتمامها أو تصحيحها أو تحيينها أو محوها عندما تكون غير دقيقة أو ملتبسة أو تعالج بصورة غير قانونية (الفصل 32). ويمكنك كذلك سحب الموافقة والاعتراض على المعالجة في الحالات التي يحددها القانون. وبالنسبة إلى توقيع سجل الزوار، يمكنك طلب إيقاف نشره. أما الأعداد الإجمالية السابقة للزيارات فلا يمكن ربطها بفرد أو مساهمة محددة.",
           "لممارسة هذه الحقوق، يجب على الفريق إضافة عنوان اتصال رسمي بالمسؤول إلى هذه الصفحة. وهو غير موجود حاليًا في المستودع. ويمكنك أيضًا الاستعلام لدى الهيئة الوطنية لحماية المعطيات الشخصية في تونس.",
         ],
