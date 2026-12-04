@@ -219,7 +219,7 @@ export function createMuseumMcpServer(): McpServer {
       const cleanMessage = safeText(message, 500);
       if (!cleanPseudo || !cleanMessage) return errorResult("invalid pseudo or message");
 
-      const ok = await signerLivreOr(cleanPseudo, cleanMessage, "1.2", true);
+      const ok = await signerLivreOr(cleanPseudo, cleanMessage, true);
       if (!ok) return errorResult("guestbook write failed");
 
       revalidatePath(`/${lang}/livre-or`);
