@@ -10,7 +10,7 @@ const copy = {
     description: "Informations sur les données utilisées par Musée 2046, les finalités, les choix de mesure d’audience et les droits des visiteurs.",
     intro:
       "Musée 2046 applique un principe de minimisation : le parcours du musée ne nécessite pas de compte visiteur. Cette politique décrit les traitements identifiés dans le code du site au 4 décembre 2026 et les choix proposés.",
-    updated: "Version 1.2 · Mise à jour : 4 décembre 2026",
+    updated: "Version 1.3 · Mise à jour : 4 décembre 2026",
     noticeTitle: "Points qui doivent encore être validés par l’équipe",
     notice:
       "Le nom et les coordonnées du responsable du traitement, un contact permettant d’exercer vos droits, les durées de conservation et les journaux des prestataires restent à confirmer. Le dépôt configure Vercel en région cdg1 (Paris). Il ne prouve pas la région réellement utilisée par le projet Supabase : celle-ci doit être vérifiée dans le tableau de bord de production. La déclaration préalable requise par le droit tunisien, le fondement et la forme du consentement, l’autorisation de transfert à l’étranger et le régime applicable aux données d’enfants doivent être examinés avec l’INPDP et un conseil compétent. Cette page reste une version de travail tant que ces points ne sont pas validés.",
@@ -26,8 +26,8 @@ const copy = {
       {
         title: "2. Quelles données sont utilisées ?",
         paragraphs: [
-          "Livre d’or : lorsque vous choisissez de publier une signature, le site traite le pseudonyme, le texte du message et la date de création. Il conserve également en interne la preuve de l’accord de publication : statut, date de l’accord et version de la politique. Le formulaire ne demande ni nom civil ni adresse e-mail. Le pseudonyme, le message et la date affichée sont visibles par tous les visiteurs.",
-          "Mesure des expositions : uniquement après votre accord facultatif, le serveur incrémente un total agrégé pour l’exposition consultée. La base conserve un nombre cumulé par exposition, sans ligne individuelle par visite, sans identifiant de visiteur et sans horodatage de consultation. Un marqueur de session évite de recompter la même exposition dans une même session d’onglet. Les journaux techniques des fournisseurs d’hébergement restent distincts de ce compteur agrégé.",
+          "Livre d’or : lorsque vous choisissez de publier une signature, le site traite le pseudonyme, le texte du message et la date de création. Le formulaire demande une autorisation de publication avant l’envoi, mais la configuration Supabase actuelle ne conserve pas de preuve distincte de cet accord ni de version de politique. Le formulaire ne demande ni nom civil ni adresse e-mail. Le pseudonyme, le message et la date affichée sont visibles par tous les visiteurs.",
+          "Mesure des expositions : après votre accord facultatif, le serveur ajoute un événement à la table « vues » avec l’identifiant de l’exposition et l’horodatage créé par la base. Aucun identifiant de visiteur n’est enregistré dans cette table. Un marqueur de session évite de recompter la même exposition dans une même session d’onglet. Le schéma SQL initial fourni dans le dépôt autorise les rôles publics à lire et à insérer des événements dans cette table ; cette permission reste à revoir séparément.",
           "Jeu Cyber Escape : les préférences de personnage, les étapes terminées, les indices, les réponses résolues et l’état de la console sont conservés dans le stockage local de votre navigateur. Lorsqu’une réponse ou un jeton est soumis, il est envoyé au point de terminaison du site /api/escape pour vérification. Le code de cette route vérifie la réponse sans l’enregistrer dans la base de données du musée.",
           "Autres données locales : les options d’accessibilité et les identifiants des souvenirs restaurés sont conservés sur votre appareil. Une donnée de session mémorise également si l’introduction de la porte a déjà été affichée.",
           "Données techniques de connexion : comme tout service web hébergé, les infrastructures techniques peuvent traiter des informations de requête nécessaires à la transmission, à la sécurité et au diagnostic, par exemple l’adresse IP, le type de navigateur, des en-têtes techniques et l’heure de la requête. Les journaux et leurs durées dépendent des paramètres et politiques des fournisseurs ; l’équipe doit les vérifier.",
@@ -39,22 +39,22 @@ const copy = {
         title: "3. Pourquoi ces données sont-elles utilisées ?",
         paragraphs: [
           "Les traitements ont des finalités limitées aux fonctions suivantes :",
-          "La loi tunisienne prévoit en principe un consentement exprès et écrit pour le traitement des données personnelles, sous réserve des exceptions prévues par la loi (article 27). Le livre d’or et la mesure d’audience disposent d’un choix distinct, non précoché. La validité de la case électronique et de la preuve conservée doit cependant être confirmée par le responsable et son conseil. Le fondement des journaux techniques et des opérations d’infrastructure doit également être déterminé et documenté ; il ne peut pas être déduit du code seul.",
+          "La loi tunisienne prévoit en principe un consentement exprès et écrit pour le traitement des données personnelles, sous réserve des exceptions prévues par la loi (article 27). Le livre d’or et la mesure d’audience proposent des choix distincts, non précochés. Le serveur vérifie le choix effectué dans les parcours du site, mais le code actuel ne conserve pas de preuve de consentement au livre d’or et le schéma SQL initial du dépôt autorise les écritures directes utilisant la clé publique. La validité de la forme électronique et les mesures complémentaires à prévoir doivent être confirmées par le responsable et son conseil.",
         ],
         bullets: [
           "afficher les expositions, les salles, les visites et les contenus bilingues ;",
           "mémoriser sur votre appareil les préférences d’accessibilité, les souvenirs restaurés et la progression du jeu ;",
           "publier dans le livre d’or le pseudonyme et le message que vous avez expressément accepté de rendre publics ;",
-          "produire, si vous l’autorisez, des statistiques agrégées sur les expositions consultées ;",
+          "établir, si vous l’autorisez, un classement des expositions à partir des consultations ;",
           "vérifier les réponses du Cyber Escape et protéger le fonctionnement du service.",
         ],
       },
       {
         title: "4. Livre d’or : publication volontaire",
         paragraphs: [
-          "La signature est facultative. Avant l’envoi, une case non cochée par défaut vous demande d’autoriser séparément la publication publique de votre pseudonyme et de votre message. Sans cette autorisation, le serveur refuse la signature. La version actuelle enregistre la date et la version de politique associées à cet accord.",
-          "Seules les signatures portant l’accord de publication sont destinées à être affichées. Les visiteurs publics peuvent lire uniquement le pseudonyme, le message et la date nécessaires à l’affichage ; les champs internes de preuve du consentement ne sont pas exposés dans la lecture publique. L’écriture publique directe dans la table est désactivée : l’enregistrement doit passer par le serveur après vérification de l’accord.",
-          "N’ajoutez pas d’adresse, de numéro de téléphone, d’information médicale, de mot de passe, de donnée sensible ou d’information privée concernant une autre personne. Vous pouvez demander le retrait d’une signature via le contact officiel du responsable, qui reste à publier.",
+          "La signature est facultative. Avant l’envoi, une case non cochée par défaut vous demande d’autoriser séparément la publication publique de votre pseudonyme et de votre message. Le parcours normal du site refuse l’envoi si cette case n’est pas cochée. La configuration Supabase actuelle ne conserve toutefois pas l’horodatage ni la version de politique de cet accord.",
+          "Le livre d’or utilise la table publique existante : les visiteurs peuvent lire les signatures et les règles RLS du schéma initial du dépôt autorisent les insertions avec la clé publique. Le contrôle de la case est donc appliqué par le parcours de l’application, mais pas comme une restriction distincte au niveau de la base contre les appels directs. Les règles réellement appliquées à la base de production doivent être vérifiées. N’ajoutez pas d’adresse, de numéro de téléphone, d’information médicale, de mot de passe, de donnée sensible ou d’information privée concernant une autre personne.",
+          "Vous pouvez demander le retrait d’une signature via le contact officiel du responsable, qui reste à publier.",
         ],
         bullets: [],
       },
@@ -62,8 +62,8 @@ const copy = {
         title: "5. Stockage local et mesure d’audience",
         paragraphs: [
           "Le site n’utilise pas de compte visiteur. Les préférences fonctionnelles et la progression du jeu restent sur l’appareil, sauf les réponses du Cyber Escape envoyées au serveur pour vérification. Les stockages du navigateur ne sont pas des cookies publicitaires ; ils peuvent néanmoins relever des règles applicables à l’accès aux informations d’un terminal.",
-          "La mesure d’audience est désactivée par défaut. La bannière affichée lors de la première visite propose « Autoriser » ou « Refuser ». Votre choix est conservé sur cet appareil pendant 180 jours et également dans un cookie HttpOnly de même durée, inaccessible aux scripts du navigateur, afin que le serveur puisse vérifier l’autorisation avant d’incrémenter un total. Le refus ne bloque aucune page et ne limite aucune fonctionnalité du musée. Vous pouvez modifier votre choix dans le panneau ci-dessous.",
-          "Si vous retirez votre accord, les nouvelles consultations ne sont plus comptées. Les totaux déjà agrégés ne permettent pas d’isoler ni de retirer votre contribution individuelle, car aucune ligne par visiteur ou par consultation n’est conservée. Le responsable doit fixer et documenter la durée pendant laquelle ces totaux sont utiles au classement des expositions.",
+          "La mesure d’audience est désactivée par défaut. La bannière affichée lors de la première visite propose « Autoriser » ou « Refuser ». Votre choix est conservé sur cet appareil pendant 180 jours et également dans un cookie HttpOnly de même durée, inaccessible aux scripts du navigateur, afin que le serveur puisse vérifier l’autorisation avant d’enregistrer une consultation. Le refus ne bloque aucune page et ne limite aucune fonctionnalité du musée. Vous pouvez modifier votre choix dans le panneau ci-dessous.",
+          "Si vous retirez votre accord, le parcours normal du site cesse d’envoyer de nouveaux événements. Les événements déjà enregistrés contiennent l’exposition et l’heure, mais aucun identifiant de visiteur permettant de retrouver vos consultations personnelles. Le schéma SQL initial fourni dans le dépôt autorise aussi les écritures publiques directes : le contrôle de consentement est donc appliqué par l’application et non imposé à tous les appels possibles à la base.",
           "Aucun outil publicitaire, pixel de publicité ou SDK externe de mesure d’audience n’a été identifié dans le code applicatif examiné. La configuration réellement chargée en production doit néanmoins être vérifiée.",
         ],
         bullets: [],
@@ -92,7 +92,7 @@ const copy = {
         paragraphs: [
           "localStorage : les préférences d’accessibilité, les souvenirs restaurés et la progression du jeu restent sur l’appareil jusqu’à leur suppression par vous-même ou par le navigateur. Le choix de mesure d’audience expire après 180 jours, sauf si vous le modifiez avant.",
           "sessionStorage : le marqueur de l’introduction et le marqueur anti-comptage des expositions sont conservés pendant la session du navigateur, selon le comportement de celui-ci.",
-          "Base de données : les signatures du livre d’or restent conservées jusqu’à leur retrait manuel ; aucune suppression automatique ni durée maximale n’est actuellement implémentée. Les statistiques de fréquentation sont conservées sous forme de totaux agrégés par exposition, sans historique individuel. Le responsable doit fixer une durée de conservation et une procédure de suppression adaptées, puis les appliquer. Ces durées ne sont pas encore définies dans le projet.",
+          "Base de données : les signatures du livre d’or et les événements de consultation (identifiant d’exposition et horodatage, sans identifiant de visiteur) restent conservés jusqu’à leur suppression manuelle ; aucune suppression automatique ni durée maximale n’est actuellement implémentée. Le responsable doit fixer une durée de conservation et une procédure de suppression adaptées, puis les appliquer. Ces durées ne sont pas encore définies dans le projet.",
           "L’article 45 de la loi tunisienne n° 2004-63 prévoit la destruction des données à l’expiration de la durée fixée dans la déclaration ou l’autorisation, lorsque les finalités sont réalisées ou lorsque les données deviennent inutiles. Aucune durée de suppression automatique du livre d’or n’est actuellement implémentée : ce point reste à corriger avant de présenter le traitement comme conforme. Les journaux des prestataires ont des durées propres à confirmer dans les paramètres et politiques de Vercel, Supabase et des autres fournisseurs.",
         ],
         bullets: [],
@@ -101,7 +101,7 @@ const copy = {
         title: "9. Vos choix et vos droits",
         paragraphs: [
           "Vous pouvez refuser la mesure d’audience ou retirer votre accord à tout moment depuis les réglages ci-dessous. Ce choix n’a aucun effet sur l’accès au musée. Votre choix de mesure d’audience expire au bout de 180 jours ; vous pouvez aussi effacer les données locales depuis les paramètres de votre navigateur, ce qui réinitialisera certaines préférences et la progression du Cyber Escape.",
-          "La loi tunisienne n° 2004-63 reconnaît notamment le droit d’accéder aux données et de les compléter, rectifier, mettre à jour ou effacer lorsqu’elles sont inexactes, équivoques ou traitées illicitement (article 32). Vous pouvez également retirer un consentement et vous opposer à un traitement dans les conditions prévues par la loi. Pour une signature du livre d’or, vous pouvez demander le retrait de sa publication. Les totaux d’audience déjà agrégés ne peuvent pas être reliés à une personne ni isolés pour supprimer une contribution individuelle.",
+          "La loi tunisienne n° 2004-63 reconnaît notamment le droit d’accéder aux données et de les compléter, rectifier, mettre à jour ou effacer lorsqu’elles sont inexactes, équivoques ou traitées illicitement (article 32). Vous pouvez également retirer un consentement et vous opposer à un traitement dans les conditions prévues par la loi. Pour une signature du livre d’or, vous pouvez demander le retrait de sa publication. Les événements de consultation ne comportent aucun identifiant de visiteur et ne peuvent donc pas être rattachés à une personne déterminée par le site.",
           "Pour exercer ces droits, une adresse de contact officielle du responsable doit être ajoutée ici par l’équipe. Elle ne figure pas encore dans le dépôt. Vous pouvez également vous informer auprès de l’Instance Nationale de Protection des Données Personnelles (INPDP) en Tunisie.",
         ],
         bullets: [],
@@ -110,8 +110,8 @@ const copy = {
         title: "10. Enfants, sécurité et décisions automatisées",
         paragraphs: [
           "Le site ne demande pas de compte ni de date de naissance et aucun parcours de consentement parental n’est intégré. L’article 28 de la loi tunisienne n° 2004-63 prévoit que le traitement de données personnelles concernant un enfant requiert le consentement de son tuteur et l’autorisation du juge de la famille. Le projet ne doit donc pas solliciter de données personnelles d’enfants tant que le responsable n’a pas obtenu un avis juridique sur les autorisations et procédures applicables. Les journaux techniques pouvant concerner des visiteurs mineurs doivent également être examinés avec les prestataires et le conseil juridique.",
-          "Le projet applique des contrôles d’accès côté base de données : les signatures sans accord de publication ne sont pas visibles dans la projection publique, les champs internes de consentement ne sont pas exposés et aucun historique individuel des consultations n’est conservé. Ces protections dépendent de l’application effective des migrations SQL sur la base de production.",
-          "Le musée ne réalise pas de profilage des visiteurs ni de décision automatisée produisant un effet juridique ou un effet similaire à leur égard. Le classement des expositions les plus consultées repose sur des totaux agrégés.",
+          "Le schéma SQL initial fourni dans le dépôt définit les règles RLS suivantes : les contenus du musée et du livre d’or sont publiquement lisibles, les insertions publiques dans le livre d’or et la table « vues » sont autorisées, et aucun champ de preuve du consentement au livre d’or n’est stocké. Le parcours applicatif vérifie les choix exprimés dans son interface, mais ces vérifications ne remplacent pas une restriction RLS dédiée. Les événements de consultation stockent l’exposition et l’horodatage, sans identifiant de visiteur. Les règles réellement appliquées à la base de production n’ont pas été vérifiées depuis le dépôt.",
+          "Le musée ne réalise pas de profilage des visiteurs ni de décision automatisée produisant un effet juridique ou un effet similaire à leur égard. Le classement des expositions les plus consultées est calculé à partir des événements de la table « vues ».",
           "Cette politique sera mise à jour si les traitements changent. La version et la date figurent en haut de page.",
         ],
         bullets: [],
@@ -141,7 +141,7 @@ const copy = {
     description: "معلومات حول البيانات التي يستخدمها متحف 2046 وأغراض استخدامها وخيارات قياس الزيارات وحقوق الزوار.",
     intro:
       "يعتمد متحف 2046 مبدأ تقليل البيانات: لا يتطلب تصفح المتحف إنشاء حساب للزائر. وتصف هذه السياسة المعالجات المحددة في شيفرة الموقع بتاريخ 4 ديسمبر 2026 والخيارات المتاحة.",
-    updated: "الإصدار 1.2 · آخر تحديث: 4 ديسمبر 2026",
+    updated: "الإصدار 1.3 · آخر تحديث: 4 ديسمبر 2026",
     noticeTitle: "نقاط لا يزال على الفريق تأكيدها",
     notice:
       "لا يمكن التحقق من هوية المسؤول عن المعالجة وبيانات اتصاله أو وسيلة ممارسة الحقوق أو مدد الاحتفاظ أو سجلات مزودي الخدمات من مستودع المشروع. يضبط المستودع استضافة Vercel في المنطقة cdg1 (باريس)، ويجب تأكيدها في إعدادات الإنتاج. أما المنطقة الفعلية لخدمة Supabase فلا يمكن التحقق منها من الشيفرة، ويتعين على الفريق مراجعتها في لوحة تحكم الإنتاج. كما يجب مراجعة التصريح المسبق والأساس القانوني وشكل الموافقة وترخيص النقل إلى الخارج والنظام القانوني لمعالجة بيانات الأطفال مع الهيئة الوطنية لحماية المعطيات الشخصية ومستشار مختص. وتظل هذه الصفحة نسخة عمل إلى حين تأكيد هذه النقاط.",
@@ -157,8 +157,8 @@ const copy = {
       {
         title: "2. ما البيانات التي تُستخدم؟",
         paragraphs: [
-          "سجل الزوار: عند اختيارك نشر توقيع، يعالج الموقع الاسم المستعار ونص الرسالة وتاريخ إنشائها. كما يحتفظ داخليًا بإثبات الموافقة على النشر: حالة الموافقة وتاريخها وإصدار السياسة. لا يطلب النموذج الاسم الحقيقي أو البريد الإلكتروني. ويظهر للزوار الاسم المستعار والرسالة والتاريخ المعروض.",
-          "قياس مشاهدة المعارض: لا يحدث ذلك إلا بعد موافقتك الاختيارية. يزيد الخادم العدد الإجمالي للمعرض الذي تمت زيارته. وتحتفظ قاعدة البيانات بعدد تراكمي لكل معرض، دون سجل منفصل لكل زيارة أو معرّف للزائر أو توقيت لكل مشاهدة. ويمنع مؤشر الجلسة احتساب المعرض نفسه أكثر من مرة خلال جلسة علامة التبويب الواحدة. وتظل سجلات مزودي الاستضافة التقنية منفصلة عن هذا العداد الإجمالي.",
+          "سجل الزوار: عند اختيارك نشر توقيع، يعالج الموقع الاسم المستعار ونص الرسالة وتاريخ إنشائها. يطلب النموذج موافقة على النشر قبل الإرسال، لكن إعداد Supabase الحالي لا يحتفظ بإثبات مستقل لهذه الموافقة أو بإصدار السياسة المرتبط بها. لا يطلب النموذج الاسم الحقيقي أو البريد الإلكتروني. ويظهر للزوار الاسم المستعار والرسالة والتاريخ المعروض.",
+          "قياس مشاهدة المعارض: بعد موافقتك الاختيارية، يضيف الخادم حدثًا إلى جدول «vues» يتضمن معرّف المعرض والتوقيت الذي تنشئه قاعدة البيانات. ولا يُسجل في هذا الجدول معرّف للزائر. ويمنع مؤشر الجلسة احتساب المعرض نفسه أكثر من مرة خلال جلسة علامة التبويب الواحدة. ويسمح مخطط SQL الأولي الموجود في المستودع للأدوار العامة بقراءة أحداث هذا الجدول وإضافتها؛ ويجب مراجعة هذا الإذن بصورة مستقلة.",
           "لعبة الهروب السيبراني: تُحفظ الشخصية المختارة والمراحل المكتملة والتلميحات والإجابات المحلولة وحالة وحدة التحكم في التخزين المحلي للمتصفح. وعند إرسال إجابة أو رمز، يُرسل إلى نقطة النهاية /api/escape للتحقق منه. وتتحقق الشيفرة من الإجابة دون تسجيلها في قاعدة بيانات المتحف.",
           "بيانات محلية أخرى: تُحفظ خيارات إمكانية النفاذ ومعرّفات الذكريات المستعادة على جهازك. كما تحفظ بيانات الجلسة ما إذا كانت مقدمة الباب قد عُرضت من قبل.",
           "بيانات الاتصال التقنية: قد تعالج البنية التحتية للاستضافة معلومات الطلب اللازمة للنقل والأمن وتشخيص الأعطال، مثل عنوان IP ونوع المتصفح وبعض ترويسات الاتصال ووقت الطلب. وتعتمد السجلات ومدد الاحتفاظ بها على إعدادات وسياسات مزودي الخدمات، ويتعين على الفريق التحقق منها.",
@@ -170,22 +170,22 @@ const copy = {
         title: "3. لماذا تُستخدم هذه البيانات؟",
         paragraphs: [
           "تقتصر أغراض المعالجة على الوظائف التالية:",
-          "ينص القانون التونسي، من حيث المبدأ، على أن معالجة المعطيات الشخصية تتطلب موافقة صريحة وكتابية، مع مراعاة الاستثناءات القانونية (الفصل 27). ويتيح سجل الزوار وقياس الزيارات اختيارًا مستقلًا غير محدد مسبقًا. ومع ذلك، يجب على المسؤول ومستشاره التحقق من صلاحية الموافقة الإلكترونية وإثباتها المحفوظ. كما يجب تحديد وتوثيق الأساس القانوني لسجلات الاتصال والعمليات التقنية؛ إذ لا يمكن استنتاجه من الشيفرة وحدها.",
+          "ينص القانون التونسي، من حيث المبدأ، على أن معالجة المعطيات الشخصية تتطلب موافقة صريحة وكتابية، مع مراعاة الاستثناءات القانونية (الفصل 27). ويتيح سجل الزوار وقياس الزيارات اختيارين مستقلين غير محددين مسبقًا. ويتحقق الخادم من الاختيار ضمن مسارات الموقع، لكن الشيفرة الحالية لا تحتفظ بإثبات موافقة مستقل لسجل الزوار، كما يسمح مخطط SQL الأولي في المستودع بعمليات الإدراج المباشرة باستخدام المفتاح العام. ويجب على المسؤول ومستشاره التحقق من صلاحية شكل الموافقة الإلكتروني والتدابير الإضافية المطلوبة.",
         ],
         bullets: [
           "عرض المعارض والقاعات والجولات والمحتوى باللغتين؛",
           "حفظ إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة على جهازك؛",
           "نشر الاسم المستعار والرسالة اللذين وافقت صراحة على عرضهما في سجل الزوار؛",
-          "إعداد إحصاءات مجمعة عن المعارض التي تمت مشاهدتها، إذا وافقت على ذلك؛",
+          "إعداد ترتيب للمعارض استنادًا إلى الزيارات، إذا وافقت على ذلك؛",
           "التحقق من إجابات لعبة الهروب وحماية تشغيل الخدمة.",
         ],
       },
       {
         title: "4. سجل الزوار: النشر اختياري",
         paragraphs: [
-          "المشاركة في سجل الزوار اختيارية. قبل الإرسال، يطلب منك مربع غير محدد مسبقًا الموافقة على نشر اسمك المستعار ورسالتك للعموم بصورة مستقلة. يرفض الخادم التوقيع دون هذه الموافقة. ويسجل الإصدار الحالي تاريخ الموافقة وإصدار السياسة المرتبط بها.",
-          "لا يُفترض عرض سوى التوقيعات التي تحمل موافقة على النشر. ولا يمكن للزوار قراءة سوى الاسم المستعار والرسالة والتاريخ اللازم للعرض؛ ولا تُعرض حقول إثبات الموافقة الداخلية في القراءة العامة. كما تم تعطيل الإدراج العام المباشر في الجدول، ويجب أن تمر الكتابة عبر الخادم بعد التحقق من الموافقة.",
-          "يرجى عدم إدراج عنوان أو رقم هاتف أو معلومات طبية أو كلمة مرور أو بيانات حساسة أو معلومات خاصة تخص شخصًا آخر. يمكنك طلب إزالة توقيعك عبر وسيلة الاتصال الرسمية للمسؤول، التي لا يزال يتعين على الفريق نشرها.",
+          "المشاركة في سجل الزوار اختيارية. قبل الإرسال، يطلب منك مربع غير محدد مسبقًا الموافقة على نشر اسمك المستعار ورسالتك للعموم بصورة مستقلة. ويرفض مسار الموقع إرسال التوقيع إذا لم تحدد هذا المربع. لكن إعداد Supabase الحالي لا يحفظ توقيت هذه الموافقة أو إصدار السياسة المرتبط بها.",
+          "يستخدم سجل الزوار جدول Supabase العام الموجود: يستطيع الزوار قراءة التوقيعات، وتسمح قواعد RLS في المخطط الأولي للمشروع بالإدراج باستخدام المفتاح العام. لذلك يُطبّق التحقق من المربع في مسار التطبيق، وليس كقيد منفصل في قاعدة البيانات يمنع الطلبات المباشرة. ويجب التحقق من القواعد المطبقة فعليًا في قاعدة الإنتاج. لا تضف عنوانًا أو رقم هاتف أو معلومات طبية أو كلمة مرور أو بيانات حساسة أو معلومات خاصة بشخص آخر.",
+          "يمكنك طلب إزالة توقيعك عبر وسيلة الاتصال الرسمية للمسؤول، التي لا يزال يتعين على الفريق نشرها.",
         ],
         bullets: [],
       },
@@ -193,8 +193,8 @@ const copy = {
         title: "5. التخزين المحلي وقياس الزيارات",
         paragraphs: [
           "لا يستخدم الموقع حسابًا للزائر. تبقى الإعدادات الوظيفية وتقدم اللعبة على جهازك، باستثناء إجابات لعبة الهروب التي تُرسل إلى الخادم للتحقق منها. ولا تُستخدم تقنيات التخزين في المتصفح لأغراض الإعلانات، لكنها قد تخضع للقواعد المتعلقة بالوصول إلى معلومات الجهاز.",
-          "قياس الزيارات معطّل افتراضيًا. وتتيح اللافتة التي تظهر في الزيارة الأولى اختيار «موافقة» أو «رفض». يُحفظ اختيارك على هذا الجهاز لمدة 180 يومًا، كما يُحفظ في ملف تعريف ارتباط HttpOnly بالمدة نفسها، لا تستطيع نصوص المتصفح قراءته، حتى يتمكن الخادم من التحقق من الموافقة قبل زيادة العدد الإجمالي. ولا يمنع الرفض فتح أي صفحة أو استخدام أي وظيفة في المتحف. ويمكنك تغيير اختيارك من الإعدادات أدناه.",
-          "عند سحب الموافقة، تتوقف الزيارات الجديدة عن زيادة العدد. ولا يمكن عزل مساهمتك الفردية أو حذفها من الإجمالي السابق، لأن قاعدة البيانات لا تحتفظ بسجل لكل زيارة أو زائر. ويتعين على المسؤول تحديد وتوثيق المدة التي تظل فيها هذه الأعداد مفيدة لترتيب المعارض.",
+          "قياس الزيارات معطّل افتراضيًا. وتتيح اللافتة التي تظهر في الزيارة الأولى اختيار «موافقة» أو «رفض». يُحفظ اختيارك على هذا الجهاز لمدة 180 يومًا، كما يُحفظ في ملف تعريف ارتباط HttpOnly بالمدة نفسها، لا تستطيع نصوص المتصفح قراءته، حتى يتمكن الخادم من التحقق من الموافقة قبل تسجيل الزيارة. ولا يمنع الرفض فتح أي صفحة أو استخدام أي وظيفة في المتحف. ويمكنك تغيير اختيارك من الإعدادات أدناه.",
+          "عند سحب الموافقة، يتوقف مسار الموقع المعتاد عن إرسال أحداث جديدة. وتحتوي الأحداث المسجلة سابقًا على معرّف المعرض والتوقيت، دون معرّف للزائر يمكن من خلاله تحديد زياراتك الشخصية. كما يسمح مخطط SQL الأولي الموجود في المستودع بالإدراج العام المباشر؛ لذلك يطبق التطبيق التحقق من الموافقة، لكنه لا يفرضه على كل طلب ممكن إلى قاعدة البيانات.",
           "لم يتم العثور في الشيفرة التطبيقية التي تمت مراجعتها على أداة إعلانية أو بكسل إعلاني أو مكتبة خارجية لقياس الزيارات. ومع ذلك، يجب التحقق من الإعدادات المحمّلة فعليًا في بيئة الإنتاج.",
         ],
         bullets: [],
@@ -223,7 +223,7 @@ const copy = {
         paragraphs: [
           "localStorage: تبقى إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة على الجهاز إلى أن تحذفها أنت أو المتصفح. وتنتهي صلاحية اختيار قياس الزيارات بعد 180 يومًا ما لم تغيّره قبل ذلك.",
           "sessionStorage: يبقى مؤشر المقدمة ومؤشر منع تكرار احتساب المعارض خلال جلسة المتصفح، وفق سلوك المتصفح.",
-          "قاعدة البيانات: تبقى توقيعات سجل الزوار محفوظة إلى حين حذفها يدويًا؛ ولا توجد حاليًا آلية حذف تلقائي أو مدة قصوى محددة. أما إحصاءات الزيارات فتحفظ في شكل أعداد إجمالية لكل معرض دون سجل فردي. ويتعين على المسؤول تحديد مدة احتفاظ مناسبة وإجراء حذف واضح ثم تطبيقهما. لم يتم تحديد هذه المدد بعد في المشروع.",
+          "قاعدة البيانات: تبقى توقيعات سجل الزوار وأحداث الزيارة (معرّف المعرض والتوقيت، دون معرّف للزائر) محفوظة إلى حين حذفها يدويًا؛ ولا توجد حاليًا آلية حذف تلقائي أو مدة قصوى محددة. ويتعين على المسؤول تحديد مدة احتفاظ مناسبة وإجراء حذف واضح ثم تطبيقهما. لم يتم تحديد هذه المدد بعد في المشروع.",
           "ينص الفصل 45 من القانون التونسي عدد 2004-63 على إتلاف المعطيات عند انتهاء المدة المحددة في التصريح أو الترخيص، أو عند تحقيق الأغراض التي جُمعت من أجلها، أو عندما تصبح غير لازمة. ولا توجد حاليًا آلية حذف تلقائي لتوقيعات سجل الزوار؛ لذلك تبقى هذه نقطة يجب معالجتها قبل اعتبار المعالجة مطابقة. أما سجلات مزودي الخدمات فلها مدد خاصة يجب التحقق منها في إعدادات وسياسات Vercel وSupabase وأي مزود آخر.",
         ],
         bullets: [],
@@ -232,7 +232,7 @@ const copy = {
         title: "9. اختياراتك وحقوقك",
         paragraphs: [
           "يمكنك رفض قياس الزيارات أو سحب موافقتك في أي وقت من الإعدادات أدناه. ولا يؤثر ذلك على إمكانية دخول المتحف. وتنتهي صلاحية اختيار قياس الزيارات بعد 180 يومًا. كما يمكنك حذف البيانات المحلية من إعدادات المتصفح، لكن ذلك قد يعيد ضبط بعض التفضيلات وتقدم لعبة الهروب السيبراني.",
-          "ينص القانون التونسي عدد 2004-63 على حق الاطلاع على المعطيات، وحق إتمامها أو تصحيحها أو تحيينها أو محوها عندما تكون غير دقيقة أو ملتبسة أو تعالج بصورة غير قانونية (الفصل 32). ويمكنك كذلك سحب الموافقة والاعتراض على المعالجة في الحالات التي يحددها القانون. وبالنسبة إلى توقيع سجل الزوار، يمكنك طلب إيقاف نشره. أما الأعداد الإجمالية السابقة للزيارات فلا يمكن ربطها بفرد أو مساهمة محددة.",
+          "ينص القانون التونسي عدد 2004-63 على حق الاطلاع على المعطيات، وحق إتمامها أو تصحيحها أو تحيينها أو محوها عندما تكون غير دقيقة أو ملتبسة أو تعالج بصورة غير قانونية (الفصل 32). ويمكنك كذلك سحب الموافقة والاعتراض على المعالجة في الحالات التي يحددها القانون. وبالنسبة إلى توقيع سجل الزوار، يمكنك طلب إيقاف نشره. ولا تتضمن أحداث الزيارة معرّفًا للزائر يمكن من خلاله ربطها بشخص محدد عبر الموقع.",
           "لممارسة هذه الحقوق، يجب على الفريق إضافة عنوان اتصال رسمي بالمسؤول إلى هذه الصفحة. وهو غير موجود حاليًا في المستودع. ويمكنك أيضًا الاستعلام لدى الهيئة الوطنية لحماية المعطيات الشخصية في تونس.",
         ],
         bullets: [],
@@ -241,8 +241,8 @@ const copy = {
         title: "10. الأطفال والأمن والقرارات الآلية",
         paragraphs: [
           "لا يطلب الموقع إنشاء حساب أو إدخال تاريخ الميلاد، ولا يتضمن مسارًا للحصول على موافقة الولي. وينص الفصل 28 من القانون التونسي عدد 2004-63 على أن معالجة المعطيات الشخصية المتعلقة بطفل تستوجب موافقة وليه وإذن قاضي الأسرة. لذلك يجب ألا يطلب المشروع بيانات شخصية تخص الأطفال قبل أن يتحقق المسؤول قانونيًا من التراخيص والإجراءات اللازمة. كما ينبغي مراجعة سجلات الاتصال التقنية التي قد تشمل زوارًا قُصّرًا مع مزودي الخدمات والمستشار القانوني.",
-          "يطبق المشروع ضوابط وصول على مستوى قاعدة البيانات: لا يُفترض أن تكون التوقيعات غير المصرح بنشرها مرئية للعموم، وتكون حقول الموافقة الداخلية محدودة الوصول، ولا تُحفظ مشاهدات المعارض كسجلات فردية؛ بل تُحدّث أعداد إجمالية فقط. وتعتمد هذه الحماية على تطبيق ترحيلات SQL على قاعدة الإنتاج.",
-          "لا ينشئ المتحف ملفات تعريف للزوار ولا يتخذ قرارات آلية ذات آثار قانونية أو آثار مماثلة عليهم. ويعتمد ترتيب المعارض الأكثر مشاهدة على إجماليات مجمعة.",
+          "يحدد مخطط SQL الأولي الموجود في المستودع قواعد RLS التالية: محتوى المتحف وسجل الزوار قابلان للقراءة العامة، كما يُسمح بالإدراج العام في سجل الزوار وجدول «vues»، ولا يُخزّن حقل مستقل لإثبات موافقة النشر. ويتحقق مسار التطبيق من الاختيارات التي تتم عبر الواجهة، لكن هذه الفحوص لا تحل محل قيد RLS مخصص. وتخزن أحداث الزيارة معرّف المعرض والتوقيت دون معرّف للزائر. ولم يتم التحقق من القواعد المطبقة فعليًا في قاعدة الإنتاج من خلال المستودع.",
+          "لا ينشئ المتحف ملفات تعريف للزوار ولا يتخذ قرارات آلية ذات آثار قانونية أو آثار مماثلة عليهم. ويُحسب ترتيب المعارض الأكثر مشاهدة من أحداث جدول «vues».",
           "سيتم تحديث هذه السياسة إذا تغيرت المعالجات. ويظهر الإصدار وتاريخ التحديث في أعلى الصفحة.",
         ],
         bullets: [],

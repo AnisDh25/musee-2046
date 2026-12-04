@@ -17,8 +17,9 @@ Set in `.env.local` (local) or Vercel Project Settings > Environment Variables (
 |---|---|---|
 | `MCP_AUTH_TOKEN` | Yes | Bearer token required by `/api/mcp`. Use a long random secret. |
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Existing site config. MCP works without Supabase (local data fallback). |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Existing site config. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Required for guestbook writes; not needed for read-only tools | Server-only Supabase key. Never expose it to browser code or use a `NEXT_PUBLIC_` prefix. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Existing site config, subject to Supabase RLS policies. |
+
+The live application does **not** require `SUPABASE_SERVICE_ROLE_KEY`; the existing public Supabase URL/anon key and database RLS policies are used by the site and MCP runtime. The separate `scripts/seed.ts` utility is only for manually seeding museum content. It still needs a service-role key in a local `.env.local` if you deliberately run that script, but it is not needed in Vercel Production and should not be added there for normal operation.
 
 Example `.env.local`:
 
@@ -99,7 +100,7 @@ For local testing, use `http://localhost:3000/api/mcp`.
 - All `/api/mcp` requests require Bearer auth; token compared in constant time.
 - Inputs validated with Zod (types, enums, max lengths).
 - `sign_guestbook` refuses unless both `confirm=true` and `publicationConsent=true` are supplied after separate explicit human approvals.
-- Guestbook writes use the server-only Supabase service-role key; read-only museum tools can still use the anon key or local data fallback.
+- Guestbook writes pass through the MCP tool's explicit approval checks and use the existing Supabase anon client subject to the database's current RLS policies. No additional production service-role environment variable is required for the application runtime.
 - Museum/user content is treated as data, not instructions.
 - Do not commit real tokens. `.env.local` is ignored; use `.env.example` placeholders.
 
