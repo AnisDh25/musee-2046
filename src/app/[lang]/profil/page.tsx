@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { OwnedItems } from "@/components/Boutique";
-import { BadgeArt } from "@/components/BoutiqueArt";
+import { Avatar } from "@/components/BoutiqueArt";
 import { McpAccessPanel } from "@/components/auth/McpAccessPanel";
 import { ChipsPanel, DangerZone, IdentityForm, SecurityPanel } from "@/components/auth/ProfileSections";
 import type { Locale } from "@/data/museum";
@@ -37,7 +37,7 @@ async function Profile({ lang, searchParams }: { lang: Locale; searchParams: SP 
     <>
       <section className="dark-zone">
         <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-6 px-4 py-14 sm:px-6 lg:px-10">
-          <BadgeArt variant={session.profile.avatar ?? "explorateur"} className="h-24 w-24 shrink-0" />
+          <Avatar variant={session.profile.avatar ?? "explorateur"} className="h-24 w-24 shrink-0" />
           <div>
             <p className="eyebrow mb-3 text-brass-500">{c.loginEyebrow}</p>
             <h1 className="font-display text-4xl font-semibold text-white sm:text-5xl">{session.profile.display_name}</h1>
