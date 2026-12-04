@@ -60,7 +60,7 @@ create or replace view public.top_vues as
   select exhibit_id, count(*)::int as total
   from public.vues group by exhibit_id order by total desc;
 
--- Classement du Cyber Escape Challenge (voir supabase/migrations/202612040004_escape_scores.sql)
+-- Classement du Cyber Escape Challenge (voir supabase/migrations/202612040005_escape_scores.sql)
 create table if not exists public.escape_scores (
   id          bigint generated always as identity primary key,
   run_id      text not null unique,

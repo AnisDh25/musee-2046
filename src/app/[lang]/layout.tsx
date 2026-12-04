@@ -4,6 +4,7 @@ import { Atkinson_Hyperlegible, Cormorant_Garamond, IBM_Plex_Mono, IBM_Plex_Sans
 import "../globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { AnalyticsConsentBanner } from "@/components/AnalyticsConsent";
 import { dirOf, getDict, isLocale, locales } from "@/i18n/dict";
 import { getExhibits } from "@/lib/museum";
 
@@ -76,6 +77,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
           {children}
         </main>
         <Footer lang={lang} t={t} />
+        <AnalyticsConsentBanner lang={lang} />
         {/* Emplacement réservé : widget flottant (guide IA, défi d'un·e coéquipier·e) */}
         <div id="widget-slot" />
       </body>

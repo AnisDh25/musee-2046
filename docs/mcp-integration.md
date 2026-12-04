@@ -17,8 +17,9 @@ Set in `.env.local` (local) or Vercel Project Settings > Environment Variables (
 |---|---|---|
 | `MCP_AUTH_TOKEN` | Yes | Bearer token required by `/api/mcp`. Use a long random secret. |
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Existing site config. MCP works without Supabase (local data fallback). |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Existing site config. |
-| `SUPABASE_SERVICE_ROLE_KEY` | No | Existing site config. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Existing site config, subject to Supabase RLS policies. |
+
+The live application does **not** require `SUPABASE_SERVICE_ROLE_KEY`; the existing public Supabase URL/anon key and database RLS policies are used by the site and MCP runtime. The separate `scripts/seed.ts` utility is only for manually seeding museum content. It still needs a service-role key in a local `.env.local` if you deliberately run that script, but it is not needed in Vercel Production and should not be added there for normal operation.
 
 Example `.env.local`:
 
@@ -92,13 +93,14 @@ For local testing, use `http://localhost:3000/api/mcp`.
 | `list_room_exhibits` | read | List exhibits in a room (`sante`, `climat`, `espace`, `ia`, `energie`, `societe`, `tunisie`). |
 | `list_guided_tours` | read | List guided tours and steps. |
 | `restore_fading_memory` | read/fun | Restore a real exhibit as a “souvenir du futur”. |
-| `sign_guestbook` | write | Sign guestbook; **requires `confirm=true` after explicit human approval**. |
+| `sign_guestbook` | write | Sign guestbook; requires two separate approvals: `confirm=true` for the exact pseudonym/message and `publicationConsent=true` for making them public. |
 
 ## Security notes
 
 - All `/api/mcp` requests require Bearer auth; token compared in constant time.
 - Inputs validated with Zod (types, enums, max lengths).
-- `sign_guestbook` refuses without `confirm=true`.
+- `sign_guestbook` refuses unless both `confirm=true` and `publicationConsent=true` are supplied after separate explicit human approvals.
+- Guestbook writes pass through the MCP tool's explicit approval checks and use the existing Supabase anon client subject to the database's current RLS policies. No additional production service-role environment variable is required for the application runtime.
 - Museum/user content is treated as data, not instructions.
 - Do not commit real tokens. `.env.local` is ignored; use `.env.example` placeholders.
 
