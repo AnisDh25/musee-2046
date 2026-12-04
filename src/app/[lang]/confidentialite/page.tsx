@@ -83,7 +83,7 @@ const copy = {
         paragraphs: [
           "Le dépôt du projet indique Vercel cdg1 et Supabase eu-west-3, tous deux à Paris. L’équipe doit confirmer ces régions, les éventuels accès de support et les pays dans lesquels les données sont hébergées ou accessibles.",
           "La loi organique tunisienne n° 2004-63 prévoit notamment une déclaration préalable pour les traitements entrant dans son champ (article 7), encadre le consentement (article 27) et les transferts à l’étranger (articles 51 et 52). Ces derniers supposent notamment un niveau de protection adéquat du pays destinataire et, dans tous les cas, une autorisation de l’INPDP. L’équipe doit vérifier les formalités applicables au projet ; la présence de serveurs à Paris ne constitue pas en elle-même une autorisation.",
-          "Si le RGPD s’applique au projet, l’article 13 prévoit notamment une information sur l’identité et les coordonnées du responsable, les finalités et bases juridiques, les destinataires, les transferts, les durées de conservation et les droits des personnes. Son applicabilité doit être évaluée séparément : la langue française du site ou l’hébergement en France ne suffisent pas, à eux seuls, à la déterminer.",
+          "Le RGPD s’applique notamment si le responsable ou le sous-traitant dispose d’un établissement dans l’Union et traite les données dans le cadre de ses activités, ou si un responsable établi hors de l’Union propose des biens ou services à des personnes qui s’y trouvent, ou suit leur comportement dans l’Union (article 3). La seule accessibilité du site depuis l’UE, sa langue française ou l’hébergement en France ne suffisent pas à eux seuls. Si le RGPD s’applique, l’article 13 impose notamment d’indiquer l’identité et les coordonnées du responsable, les finalités et bases juridiques, les destinataires, les transferts, les durées de conservation et les droits.",
         ],
         bullets: [],
       },
@@ -93,7 +93,7 @@ const copy = {
           "localStorage : les préférences d’accessibilité, les souvenirs restaurés et la progression du jeu restent sur l’appareil jusqu’à leur suppression par vous-même ou par le navigateur. Le choix de mesure d’audience expire après 180 jours, sauf si vous le modifiez avant.",
           "sessionStorage : le marqueur de l’introduction et le marqueur anti-comptage des expositions sont conservés pendant la session du navigateur, selon le comportement de celui-ci.",
           "Base de données : les signatures du livre d’or restent conservées jusqu’à leur retrait manuel ; aucune suppression automatique ni durée maximale n’est actuellement implémentée. Les statistiques de fréquentation sont conservées sous forme de totaux agrégés par exposition, sans historique individuel. Le responsable doit fixer une durée de conservation et une procédure de suppression adaptées, puis les appliquer. Ces durées ne sont pas encore définies dans le projet.",
-          "Journaux des prestataires : leur durée dépend des paramètres et des politiques de Vercel, Supabase et des autres fournisseurs éventuellement utilisés. Elle doit être confirmée séparément.",
+          "L’article 45 de la loi tunisienne n° 2004-63 prévoit la destruction des données à l’expiration de la durée fixée dans la déclaration ou l’autorisation, lorsque les finalités sont réalisées ou lorsque les données deviennent inutiles. Aucune durée de suppression automatique du livre d’or n’est actuellement implémentée : ce point reste à corriger avant de présenter le traitement comme conforme. Les journaux des prestataires ont des durées propres à confirmer dans les paramètres et politiques de Vercel, Supabase et des autres fournisseurs.",
         ],
         bullets: [],
       },
@@ -132,6 +132,7 @@ const copy = {
     law: "Consulter la loi organique tunisienne n° 2004-63 du 27 juillet 2004 (texte en français).",
     inpdp: "Site de l’Instance Nationale de Protection des Données Personnelles (INPDP).",
     gdpr: "Consulter le règlement (UE) 2016/679 (RGPD), notamment ses articles 3 et 13.",
+    cnil: "Consulter les règles de la CNIL sur les cookies et traceurs.",
     legal: "Mentions légales",
     home: "Retour au musée",
   },
@@ -213,7 +214,7 @@ const copy = {
         paragraphs: [
           "يشير مستودع المشروع إلى منطقتي Vercel cdg1 وSupabase eu-west-3 في باريس. ويجب على الفريق تأكيد المنطقتين وإمكانية وصول فرق الدعم إلى البيانات وتحديد البلدان التي تُستضاف فيها البيانات أو يمكن الوصول إليها.",
           "ينص القانون الأساسي التونسي عدد 2004-63 على تصريح مسبق لبعض عمليات المعالجة (الفصل 7)، وينظم الموافقة (الفصل 27) ونقل المعطيات إلى الخارج (الفصلان 51 و52). ويشترط النقل إلى الخارج مستوى حماية مناسبًا في البلد المستقبل وترخيصًا من الهيئة الوطنية لحماية المعطيات الشخصية في جميع الحالات. يجب على الفريق التحقق من الإجراءات المنطبقة على المشروع؛ فوجود الخوادم في باريس لا يمثل بحد ذاته ترخيصًا.",
-          "إذا كانت اللائحة العامة لحماية البيانات في الاتحاد الأوروبي (RGPD) تنطبق على المشروع، فإن الفصل 13 يفرض تقديم معلومات تشمل هوية المسؤول وبيانات الاتصال به وأغراض المعالجة وأسسها القانونية والجهات المستلمة وعمليات النقل ومدد الاحتفاظ وحقوق الأفراد. يجب تقييم مدى انطباق اللائحة بشكل مستقل؛ فاللغة الفرنسية أو الاستضافة في فرنسا لا تكفي وحدها لتحديد ذلك.",
+          "تنطبق اللائحة العامة لحماية البيانات في الاتحاد الأوروبي (RGPD)، على وجه الخصوص، إذا كان المسؤول أو المعالج له مؤسسة في الاتحاد وتتم المعالجة في إطار أنشطتها، أو إذا كان مسؤول خارج الاتحاد يعرض سلعًا أو خدمات لأشخاص موجودين فيه، أو يتابع سلوكهم داخل الاتحاد (الفصل 3). ولا يكفي مجرد إمكانية الوصول إلى الموقع من الاتحاد أو استعمال الفرنسية أو الاستضافة في فرنسا وحدها. وإذا انطبقت اللائحة، يفرض الفصل 13 تقديم معلومات تشمل هوية المسؤول وبيانات الاتصال به وأغراض المعالجة وأسسها القانونية والجهات المستلمة وعمليات النقل ومدد الاحتفاظ والحقوق.",
         ],
         bullets: [],
       },
@@ -223,7 +224,7 @@ const copy = {
           "localStorage: تبقى إعدادات إمكانية النفاذ والذكريات المستعادة وتقدم اللعبة على الجهاز إلى أن تحذفها أنت أو المتصفح. وتنتهي صلاحية اختيار قياس الزيارات بعد 180 يومًا ما لم تغيّره قبل ذلك.",
           "sessionStorage: يبقى مؤشر المقدمة ومؤشر منع تكرار احتساب المعارض خلال جلسة المتصفح، وفق سلوك المتصفح.",
           "قاعدة البيانات: تبقى توقيعات سجل الزوار محفوظة إلى حين حذفها يدويًا؛ ولا توجد حاليًا آلية حذف تلقائي أو مدة قصوى محددة. أما إحصاءات الزيارات فتحفظ في شكل أعداد إجمالية لكل معرض دون سجل فردي. ويتعين على المسؤول تحديد مدة احتفاظ مناسبة وإجراء حذف واضح ثم تطبيقهما. لم يتم تحديد هذه المدد بعد في المشروع.",
-          "سجلات مزودي الخدمات: تعتمد مدد الاحتفاظ بها على إعدادات وسياسات Vercel وSupabase وأي مزود آخر يُستخدم، ويتعين التحقق منها بصورة مستقلة.",
+          "ينص الفصل 45 من القانون التونسي عدد 2004-63 على إتلاف المعطيات عند انتهاء المدة المحددة في التصريح أو الترخيص، أو عند تحقيق الأغراض التي جُمعت من أجلها، أو عندما تصبح غير لازمة. ولا توجد حاليًا آلية حذف تلقائي لتوقيعات سجل الزوار؛ لذلك تبقى هذه نقطة يجب معالجتها قبل اعتبار المعالجة مطابقة. أما سجلات مزودي الخدمات فلها مدد خاصة يجب التحقق منها في إعدادات وسياسات Vercel وSupabase وأي مزود آخر.",
         ],
         bullets: [],
       },
@@ -262,6 +263,7 @@ const copy = {
     law: "الاطلاع على القانون الأساسي التونسي عدد 2004-63 المؤرخ في 27 جويلية 2004 (النص بالفرنسية).",
     inpdp: "موقع الهيئة الوطنية لحماية المعطيات الشخصية (INPDP).",
     gdpr: "الاطلاع على اللائحة الأوروبية 2016/679 (RGPD)، ولا سيما الفصلين 3 و13.",
+    cnil: "الاطلاع على إرشادات CNIL بشأن ملفات تعريف الارتباط وأدوات التتبع.",
     legal: "البيانات القانونية",
     home: "العودة إلى المتحف",
   },
@@ -354,6 +356,11 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/confide
           <li>
             <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/fra" target="_blank" rel="noreferrer" className="text-museum-blue underline underline-offset-4 hover:text-navy-900">
               {t.gdpr}
+            </a>
+          </li>
+          <li>
+            <a href="https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi" target="_blank" rel="noreferrer" className="text-museum-blue underline underline-offset-4 hover:text-navy-900">
+              {t.cnil}
             </a>
           </li>
         </ul>
