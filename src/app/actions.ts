@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { addVue, getExhibit, signerLivreOr } from "@/lib/museum";
+import { getAdminSupabase, userForAction } from "@/lib/supabase-server";
 
 export async function enregistrerVue(exhibitId: string) {
   if (typeof exhibitId !== "string" || exhibitId.length > 64) return;
@@ -18,7 +19,13 @@ export async function signer(_prev: LivreState, form: FormData): Promise<LivreSt
   const publicationConsent = form.get("publicationConsent") === "on";
   if (!publicationConsent) return { status: "consent" };
   if (!pseudo || pseudo.length > 40 || !message || message.length > 500) return { status: "error" };
-  const ok = await signerLivreOr(pseudo, message, "1.0");
+  const session = await userForAction();
+  const ok = await signerLivreOr(
+    pseudo,
+    message,
+    "1.0",
+    session ? { userId: session.user.id, client: getAdminSupabase() } : undefined,
+  );
   if (ok) revalidatePath(`/${lang}/livre-or`);
   return { status: ok ? "ok" : "error" };
 }

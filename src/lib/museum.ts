@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "./supabase";
 import {
   salles as localSalles,
@@ -97,7 +98,8 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
   if (db) {
     const { data } = await db
       .from("livre_or")
-      .select("*")
+      // Colonnes publiques uniquement (pas d'identifiant de compte) ; les messages masqués sont filtrés par la RLS.
+      .select("id, pseudo, message, created_at")
       .order("created_at", { ascending: false })
       .limit(limit);
     if (data) return data as Signature[];
@@ -105,10 +107,17 @@ export async function getLivreOr(limit = 50): Promise<Signature[]> {
   return memLivre.slice(0, limit);
 }
 
-export async function signerLivreOr(pseudo: string, message: string, privacyPolicyVersion = "1.0"): Promise<boolean> {
-  const db = getSupabase();
+/** Signature : anonyme (clé publique), ou liée au compte via `account.client` (clé service, côté serveur uniquement). */
+export async function signerLivreOr(
+  pseudo: string,
+  message: string,
+  privacyPolicyVersion = "1.0",
+  account?: { userId: string; client: SupabaseClient },
+): Promise<boolean> {
+  const db = account?.client ?? getSupabase();
   if (db) {
     const { error } = await db.from("livre_or").insert({
+      ...(account ? { user_id: account.userId } : {}),
       pseudo,
       message,
       publication_consent: true,
