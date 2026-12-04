@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { signer, type LivreState } from "@/app/actions";
 import type { Dict } from "@/i18n/dict";
 import type { Locale } from "@/data/museum";
@@ -30,6 +31,15 @@ export function LivreForm({ t, lang }: { t: Dict["livre"]; lang: Locale }) {
           {t.message}
         </label>
         <textarea id="message" name="message" required maxLength={500} rows={5} className={field} />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="publicationConsent" className="flex items-start gap-3 text-sm leading-relaxed text-charcoal">
+          <input id="publicationConsent" name="publicationConsent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-[#9b783d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-museum-blue" />
+          <span>{t.publicationConsent}</span>
+        </label>
+        <Link href={`/${lang}/confidentialite`} className="inline-block text-xs text-museum-blue underline underline-offset-4 hover:text-navy-900">
+          {t.privacyLink}
+        </Link>
       </div>
       <button
         type="submit"
