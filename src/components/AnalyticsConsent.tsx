@@ -51,8 +51,6 @@ export function AnalyticsConsentBanner({ lang }: { lang: Locale }) {
     };
   }, []);
 
-  if (choice !== null) return null;
-
   const [saving, setSaving] = useState(false);
 
   const choose = async (next: AnalyticsChoice) => {
@@ -68,6 +66,8 @@ export function AnalyticsConsentBanner({ lang }: { lang: Locale }) {
       setSaving(false);
     }
   };
+
+  if (choice !== null) return null;
 
   return (
     <aside
